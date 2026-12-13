@@ -31,3 +31,8 @@ Aktionen: light, heavy, defense, dodge, deflect, martial, special, dual, execute
 ## Update 2 (Import + Icons)
 `supabase/update-2-import-icons.sql` einmal im SQL Editor ausführen. Danach als Mitglied unter
 `#import` die Import-Datei hochladen (Icons und Standard-Builds; liegt nicht im Repo).
+
+## Update 4 (Online-Anzeige, Import gesperrt)
+- `supabase/update-4-online-und-import-sperre.sql` im SQL Editor ausführen.
+- Supabase → Realtime → Settings: „Allow public access to channels“ ausschalten (nur private Kanäle).
+- Icons und Standard-Builds werden nur noch direkt über den SQL Editor eingespielt, nicht über die Website.
