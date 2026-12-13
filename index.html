@@ -7,7 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@600;700&family=Noto+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<script>(()=>{let t="auto",st="neon";try{t=localStorage.getItem("wwm-theme")||"auto";st=localStorage.getItem("wwm-style")||"neon";const q=new URLSearchParams(location.search).get("stil");if(["ink","klar","neon"].includes(q)){st=q;localStorage.setItem("wwm-style",q)}}catch(e){}
+<script>(()=>{let t="auto",st="ink";try{t=localStorage.getItem("wwm-theme")||"auto";localStorage.removeItem("wwm-style");const q=new URLSearchParams(location.search).get("stil");if(["klar","neon"].includes(q))st=q}catch(e){}
 const d=document.documentElement;d.dataset.style=st;d.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t})()</script>
 <style>
 
