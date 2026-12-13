@@ -3,8 +3,7 @@
 Gilden-Builds für Where Winds Meet: Must-haves, Rotationen, eigene Tastenbelegung und Rotations-Trainer.
 Gear, Inner Ways und Mystic Skills verlinken auf den [Build-Planer](https://www.wherewindsmeetgame.org/tools/build-planner).
 
-- Lesen: für alle
-- Eintragen/Bearbeiten: nur mit Discord-Login und Mitgliedschaft auf dem Gilden-Discord
+- Lesen und Eintragen: nur nach Discord-Login für Mitglieder des Gilden-Discords (per Datenbankregeln abgesichert)
 - Tastenbelegung: bleibt im eigenen Browser, teilbar als Code
 
 ## Aufbau

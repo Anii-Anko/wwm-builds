@@ -91,7 +91,7 @@ th{font-weight:600;font-size:14px;color:var(--mute)}
 <div class="wrap">
 <div class="top">
 <div class="brand"><span class="seal">风</span>Gilden-Builds</div>
-<nav id="nav">
+<nav id="nav" class="hide">
 <a href="#builds">Builds</a>
 <a href="#neu">Eintragen</a>
 <a href="#tasten">Meine Tasten</a>
@@ -99,13 +99,15 @@ th{font-weight:600;font-size:14px;color:var(--mute)}
 </nav>
 <div id="auth" class="row"></div>
 </div>
-<p class="proto" id="status">Lade Builds …</p>
+<p class="proto" id="status"></p>
 </div>
 </header>
 
 <main class="band"><div class="wrap">
 
-<section id="v-builds">
+<section id="v-gate" class="card" style="max-width:640px"></section>
+
+<section id="v-builds" class="hide">
 <h1>Builds der Gilde</h1>
 <div class="filters">
 <div><label for="q">Suche</label><input id="q" placeholder="Titel, Autor, Waffe …"></div>
@@ -217,17 +219,13 @@ const HOLD=400;
 const def=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:null,m:null}]));
 const EX=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:a[2]?{in:a[2],hold:false}:null,m:a[3]?{in:a[3],hold:false}:null}]));
 const PL="https://www.wherewindsmeetgame.org/tools/build-planner";
-const SAMPLE=[
-{id:"beispiel-splendor",beispiel:true,titel:"Nameless Sword PvE Allround",autor:"Beispiel",path:"Bellstrike - Splendor",tags:["PvE"],patch:"2.4",link:PL,
- eintraege:[["Sword Morph","must","Legendärer Inner Way, Kern des Builds"],["Battle Anthem","must",""],["Mountain's Might","optional","mehr Standfestigkeit im Raid"]],
- rot:[{name:"Opener Boss",sit:"Beispiel",s:["martial","light","light","light","light:h","swap","special","dual"]}],
- tipp:"Beispiel-Build, verschwindet sobald echte Builds eingetragen sind."}];
 
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let kb=Object.assign(def(),ls.get("wwm-kb2",{}));
 let builds=[];      // aus der Datenbank
 let user=null,member=false,dname="";
-const all=()=>builds.length?builds:SAMPLE;
+const all=()=>builds;
+let authReady=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const step=x=>{const [a,h]=String(x).split(":");return {a,h:h==="h"}};
@@ -250,7 +248,7 @@ async function loadBuilds(){
  const {data,error}=await sb.from("builds").select("*").order("geaendert_am",{ascending:false});
  if(error){status("Builds konnten nicht geladen werden: "+error.message);return}
  builds=data.map(fromRow);
- status(builds.length?builds.length+" Build"+(builds.length===1?"":"s")+" der Gilde":"Noch keine Builds eingetragen. Unten siehst du ein Beispiel.");
+ status(builds.length?builds.length+" Build"+(builds.length===1?"":"s")+" der Gilde":"Noch keine Builds eingetragen.");
 }
 
 // Login
@@ -270,6 +268,7 @@ async function checkMember(session){
   const {data:m}=await sb.from("mitglieder").select("discord_name").eq("user_id",user.id).maybeSingle();
   member=!!m;if(m?.discord_name)dname=m.discord_name;
  }
+ authReady=true;builds=[];if(member)await loadBuilds();else status("");
  renderAuth();route();
 }
 if(sb)sb.auth.onAuthStateChange((ev,session)=>{if(["INITIAL_SESSION","SIGNED_IN","SIGNED_OUT"].includes(ev))setTimeout(()=>checkMember(session),0)});
@@ -283,7 +282,7 @@ $("n-acts").textContent="Mögliche Aktionen: "+ACTS.map(a=>a[0]).join(", ");
 function renderList(){
  const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value;
  const r=all().filter(b=>(!p||b.path===p)&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path).toLowerCase().includes(q)));
- $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta">von ${esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}${b.beispiel?'<span class="tag">Beispiel</span>':""}</div></a>`).join(""):'<p>Keine Builds gefunden.</p>';
+ $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta">von ${esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<p>Keine Builds gefunden.</p>';
 }
 ["q","fp","ft"].forEach(i=>$(i).addEventListener("input",renderList));
 
@@ -420,8 +419,22 @@ tr.addEventListener("blur",()=>{if(on&&held)fail("Fokus verloren.")});
 $("tr-sel").addEventListener("change",loadSeq);
 $("tr-go").addEventListener("click",start);
 
+// Zugang nur für Gildenmitglieder
+function renderGate(){
+ const g=$("v-gate");
+ if(!authReady)g.innerHTML='<h1>Gilden-Builds</h1><p>Prüfe Anmeldung …</p>';
+ else if(!user)g.innerHTML='<h1>Nur für Gildenmitglieder</h1><p>Diese Seite ist nur für Mitglieder unseres Gilden-Discords. Melde dich mit Discord an, um Builds, Rotationen und den Trainer zu sehen.</p><button class="pri" id="gate-login">Mit Discord anmelden</button>';
+ else g.innerHTML='<h1>Kein Zugang</h1><p>Du bist angemeldet, aber nicht als Mitglied unseres Gilden-Discords erkannt. Falls du gerade erst beigetreten bist, melde dich ab und wieder an.</p><button id="gate-logout">Abmelden</button>';
+ $("gate-login")?.addEventListener("click",()=>$("login")?.click());
+ $("gate-logout")?.addEventListener("click",()=>$("logout")?.click());
+}
+
 // Navigation
 function route(){
+ const ok=user&&member;
+ $("nav").classList.toggle("hide",!ok);
+ $("v-gate").classList.toggle("hide",ok);
+ if(!ok){["builds","detail","neu","tasten","trainer"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
  const h=location.hash.slice(1)||"builds";
  const v=h.startsWith("build-")?"detail":["builds","neu","tasten","trainer"].includes(h)?h:"builds";
  ["builds","detail","neu","tasten","trainer"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
@@ -436,7 +449,8 @@ function route(){
 }
 window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
 renderAuth();
-loadBuilds().then(route);
+route();
+if(!sb){authReady=true;route()}
 }
 </script>
 </body>
