@@ -78,7 +78,7 @@ table{border-collapse:collapse;width:100%}
 td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 tr:last-child td{border-bottom:0}
 th{font-weight:500;font-size:13px;color:var(--mute)}
-.cap{min-width:120px;justify-content:center}.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slot label{display:inline-flex;gap:4px;align-items:center;margin:0;font-size:13px}.slot input{width:18px;min-height:18px;accent-color:var(--acc)}.x{min-width:44px;padding:0;justify-content:center}.key .h{font-size:11px;color:var(--hot);font-weight:600;text-transform:none}.trainer .key.now .h{color:#7a0f22}.bar{height:4px;background:rgba(0,0,0,.25);border-radius:2px;margin-top:4px;width:100%;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#04110e}
+.cap{min-width:120px;justify-content:center}.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slot label{display:inline-flex;gap:4px;align-items:center;margin:0;font-size:13px}.slot input{width:18px;min-height:18px;accent-color:var(--acc)}.x{min-width:44px;padding:0;justify-content:center}.trainer .key.now .h{color:#7a0f22}.bar{height:4px;background:rgba(0,0,0,.25);border-radius:2px;margin-top:4px;width:100%;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#04110e}
 .cap.wait{background:var(--grad);color:#04110e;border-color:transparent}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hide{display:none!important}
@@ -108,6 +108,18 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .seg button:disabled{opacity:.35}.seg button.on[data-t]{background:rgba(79,157,255,.18);color:#8ec0ff}
 .badge.set{background:rgba(79,157,255,.16);color:#8ec0ff}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.statcol{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);display:grid;gap:8px;align-content:start}.statcol h4{margin:0 0 4px;font:600 15px Sora,sans-serif}.st-row{flex-wrap:nowrap;gap:8px}
+.kg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:34px}
+.ii{display:inline-flex;align-items:center;gap:4px}
+.kc{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;font:600 14px Inter,sans-serif;color:var(--ink);background:linear-gradient(180deg,#2a3240,#1a2029);border:1px solid rgba(255,255,255,.18);box-shadow:0 2px 0 #05070a,inset 0 1px 0 rgba(255,255,255,.12)}
+.kc.w{font-size:13px}.kc.none{border-style:dashed;color:var(--mute);background:transparent;box-shadow:none}
+.plus,.or{font-size:12px;color:var(--mute)}
+.mi{display:inline-flex;align-items:center;gap:3px}.mi em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc)}
+.ms{width:24px;height:34px;overflow:visible}.ms .bd{fill:#151a22;stroke:rgba(255,255,255,.5);stroke-width:1.5}.ms path{fill:transparent;stroke:rgba(255,255,255,.35);stroke-width:1}.ms .hl{fill:var(--acc);stroke:var(--acc)}.ms .wh{fill:#2a3240;stroke:rgba(255,255,255,.4)}.ms .sd{fill:#2a3240;stroke:rgba(255,255,255,.4)}.ms .ar{fill:var(--acc);stroke:none}
+.hb{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--hot);margin-left:2px}.hd{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.trainer .kc{height:38px;min-width:38px;font-size:16px}.trainer .ms{width:30px;height:42px}
+.trainer .key.now .kc{background:#fff;color:#04110e;border-color:#fff}.trainer .key.now .ms .bd{fill:#fff;stroke:#04110e}.trainer .key.now .ms .hl,.trainer .key.now .ms .ar{fill:#ff5f7a;stroke:#ff5f7a}.trainer .key.now .hb,.trainer .key.now .mi em,.trainer .key.now .or,.trainer .key.now .plus{color:#04110e}
+.cap .ms{width:20px;height:28px}.cap .kc{height:26px;min-width:26px;font-size:13px}
+.chip .ii{margin-right:2px}.chip .kc{height:22px;min-width:22px;font-size:12px;padding:0 5px}.chip .ms{width:16px;height:22px}.chip .mi em{font-size:11px}
 /* Login */
 .gate{min-height:calc(100vh - 160px);display:grid;place-items:center;position:relative}
 .orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:-1}
@@ -299,7 +311,20 @@ const combo=e=>{const p=[];if(e.ctrlKey&&e.key!=="Control")p.push("STRG");if(e.a
 const mouseOf=b=>({0:"Maus links",1:"Mausrad-Klick",2:"Maus rechts",3:"Maus 4",4:"Maus 5"}[b]||"Maus "+(b+1));
 const wheelOf=e=>e.deltaY<0?"Mausrad hoch":"Mausrad runter";
 const slots=a=>[kb[a]?.k,kb[a]?.m].filter(Boolean);
-function keyChip(x,cls=""){const {a,h}=step(x);const s=slots(a);const txt=s.length?s.map(z=>z.in).join(" / "):"?";const hold=h||s.some(z=>z.hold);return `<span class="key ${cls}">${esc(txt)}${hold?'<span class="h">halten</span>':""}<small>${esc(AN[a]||a)}</small></span>`}
+// Icons für Tasten, Maus und Halten
+const KL={STRG:"Strg",SHIFT:"⇧ Shift",TAB:"Tab ⇥",LEERTASTE:"Leertaste",ESC:"Esc",CAPS:"⇪ Caps",ALT:"Alt",META:"Win",ENTER:"Enter ↵",BACKSPACE:"⌫","PFEIL HOCH":"↑","PFEIL RUNTER":"↓","PFEIL LINKS":"←","PFEIL RECHTS":"→"};
+const MS={"Maus links":"L","Maus rechts":"R","Mausrad-Klick":"M","Maus 4":"4","Maus 5":"5","Mausrad hoch":"U","Mausrad runter":"D"};
+function mouseSvg(w){const on=c=>c?'class="hl"':'';
+ return `<svg class="ms" viewBox="0 0 30 42" aria-hidden="true"><rect x="5" y="3" width="22" height="36" rx="11" class="bd"/><path d="M16 3A11 11 0 0 0 5 14v4h11z" ${on(w==="L")}/><path d="M16 3a11 11 0 0 1 11 11v4H16z" ${on(w==="R")}/><rect x="13.5" y="7" width="5" height="8" rx="2.5" class="${"MUD".includes(w)?"hl":"wh"}"/><rect x="1.5" y="20" width="4" height="6" rx="1.5" class="${w==="5"?"hl":"sd"}"/><rect x="1.5" y="27.5" width="4" height="6" rx="1.5" class="${w==="4"?"hl":"sd"}"/>${w==="U"?'<path d="M16 0l-3 4h6z" class="ar"/>':""}${w==="D"?'<path d="M16 22l-3-4h6z" class="ar"/>':""}</svg>`}
+const kc=k=>`<kbd class="kc${(KL[k]||k).length>3?" w":""}">${esc(KL[k]||k)}</kbd>`;
+const holdSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
+function inputIcon(v,hold){if(!v)return '<kbd class="kc none">?</kbd>';
+ const m=MS[v];const lab=m==="L"?"L":m==="R"?"R":m==="4"?"M4":m==="5"?"M5":m==="U"?"Rad ↑":m==="D"?"Rad ↓":m==="M"?"Rad":"";
+ const ic=m?`<span class="mi">${mouseSvg(m)}${lab?`<em>${lab}</em>`:""}</span>`:v.split("+").map(kc).join('<span class="plus">+</span>');
+ return `<span class="ii" title="${esc(v)}${hold?" (halten)":""}">${ic}${hold?`<span class="hb">${holdSvg}halten</span>`:""}</span>`}
+function keyChip(x,cls=""){const {a,h}=step(x);const s=slots(a);
+ const body=s.length?s.map(z=>inputIcon(z.in,h||z.hold)).join('<span class="or">oder</span>'):inputIcon("",false);
+ return `<span class="key ${cls}"><span class="kg">${body}</span><small>${esc(AN[a]||a)}</small></span>`}
 
 // Datenbank
 async function loadBuilds(){
@@ -439,7 +464,7 @@ const readSlots=k=>[...document.querySelectorAll(`.slotrow[data-k="${k}"]`)].map
 function updPath(){const a=W2P[$("n-w1").value],b=W2P[$("n-w2").value];$("n-path").innerHTML=a?`Martial Path: <b>${esc(a)}</b>${b&&b!==a?` + ${esc(b)}`:""}`:"Wähle zwei Waffen, der Martial Path ergibt sich daraus."}
 function drawRots(){
  $("n-rot").innerHTML=rots.map((r,ri)=>`<div class="rotbox" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="Name, z. B. Opener Boss" aria-label="Name der Rotation" style="flex:1"><button type="button" class="x r-del" aria-label="Rotation entfernen">×</button></div>
- <div class="steps" style="margin:12px 0">${r.s.length?r.s.map((x,si)=>{const {a,h}=step(x);return `<span class="chip">${esc(AN[a]||a)}${h?' <i>halten</i>':""}<button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`}).join('<span class="arrow">→</span>'):'<span class="meta">Noch keine Schritte.</span>'}</div>
+ <div class="steps" style="margin:12px 0">${r.s.length?r.s.map((x,si)=>{const {a,h}=step(x);return `<span class="chip">${slots(a)[0]?inputIcon(slots(a)[0].in,false):""}${esc(AN[a]||a)}${h?' <i>halten</i>':""}<button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`}).join('<span class="arrow">→</span>'):'<span class="meta">Noch keine Schritte.</span>'}</div>
  <div class="row"><select class="r-act" aria-label="Aktion" style="flex:1;min-width:200px">${actOpts()}</select><label class="hold"><input type="checkbox" class="r-hold">halten</label><button type="button" class="r-add">+ Schritt</button></div></div>`).join("");
  document.querySelectorAll(".rotbox").forEach(bx=>{const r=rots[+bx.dataset.r];
   bx.querySelector(".r-name").oninput=e=>r.name=e.target.value;
@@ -511,7 +536,7 @@ $("nf").addEventListener("submit",async e=>{
 let cap=null,capMod=null;
 const save=()=>ls.set("wwm-kb2",kb);
 function slotHtml(a,t){const s=kb[a][t];const w=cap&&cap.a===a&&cap.t===t;
- return `<div class="slot"><button class="cap ${w?"wait":""}" data-a="${a}" data-t="${t}">${w?(t==="k"?"Taste drücken …":"Klicken / scrollen …"):esc(s?s.in:"—")}</button>${s?`<label><input type="checkbox" data-hold="${a}|${t}" ${s.hold?"checked":""} ${/Mausrad (hoch|runter)/.test(s.in)?"disabled":""}>halten</label><button class="x" data-clr="${a}|${t}" aria-label="Leeren">×</button>`:""}</div>`}
+ return `<div class="slot"><button class="cap ${w?"wait":""}" data-a="${a}" data-t="${t}">${w?(t==="k"?"Taste drücken …":"Klicken / scrollen …"):(s?inputIcon(s.in,false):"—")}</button>${s?`<label><input type="checkbox" data-hold="${a}|${t}" ${s.hold?"checked":""} ${/Mausrad (hoch|runter)/.test(s.in)?"disabled":""}>halten</label><button class="x" data-clr="${a}|${t}" aria-label="Leeren">×</button>`:""}</div>`}
 function renderKb(){
  $("kb").innerHTML=ACTS.map(([a,n])=>`<tr><td>${esc(n)}</td><td>${slotHtml(a,"k")}</td><td>${slotHtml(a,"m")}</td></tr>`).join("");
  document.querySelectorAll(".cap").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const n={a:b.dataset.a,t:b.dataset.t};cap=cap&&cap.a===n.a&&cap.t===n.t?null:n;capMod=null;renderKb()}));
