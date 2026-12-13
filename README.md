@@ -1,2 +1,30 @@
 # wwm-builds
-Gilden-Builds für Where Winds Meet: Rotationen, Tastenbelegung, Rotations-Trainer
+
+Gilden-Builds für Where Winds Meet: Must-haves, Rotationen, eigene Tastenbelegung und Rotations-Trainer.
+Gear, Inner Ways und Mystic Skills verlinken auf den [Build-Planer](https://www.wherewindsmeetgame.org/tools/build-planner).
+
+- Lesen: für alle
+- Eintragen/Bearbeiten: nur mit Discord-Login und Mitgliedschaft auf dem Gilden-Discord
+- Tastenbelegung: bleibt im eigenen Browser, teilbar als Code
+
+## Aufbau
+
+| Datei | Zweck |
+|---|---|
+| `index.html` | Die komplette Website (GitHub Pages) |
+| `supabase/schema.sql` | Tabellen, Datenbankregeln (RLS) und Rechte |
+| `supabase/functions/verify-guild/index.ts` | Prüft nach dem Login, ob die Person auf dem Gilden-Discord ist |
+
+## Einrichtung (einmalig)
+
+1. **Datenbank:** Supabase → SQL Editor → Inhalt von `supabase/schema.sql` einfügen → Run.
+2. **Edge Function:** Supabase → Edge Functions → Deploy a new function → Via Editor → Name `verify-guild` → Code aus `supabase/functions/verify-guild/index.ts` einfügen → Deploy.
+3. **Discord-App:** [Discord Developer Portal](https://discord.com/developers/applications) → New Application → OAuth2 → Redirects:
+   `https://fshmxedxfzbtusfyvbze.supabase.co/auth/v1/callback`
+4. **Discord in Supabase:** Authentication → Sign In / Providers → Discord → aktivieren, Client ID und Client Secret aus Schritt 3 eintragen.
+5. **Weiterleitung:** Authentication → URL Configuration → Site URL `https://anii-anko.github.io/wwm-builds/` und dieselbe Adresse unter Redirect URLs.
+
+## Rotationen eintragen
+
+Eine Zeile pro Rotation: `Name = aktion, aktion, aktion:h` (`:h` = halten).
+Aktionen: light, heavy, defense, dodge, deflect, martial, special, dual, execute, swap, bow, mystic_1–4, still_water, lock, bow_shoot, bow_aim, team_1–5.
