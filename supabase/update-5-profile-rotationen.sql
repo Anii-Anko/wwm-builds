@@ -28,3 +28,7 @@ create policy "rotationen eigene" on public.rotationen for all to authenticated
   with check (owner = auth.uid() and public.ist_mitglied());
 revoke all on public.rotationen from anon;
 grant select, insert, update, delete on public.rotationen to authenticated;
+
+-- Nachtrag: Waffen (Weapon 1/2) je privater Rotation
+alter table public.rotationen add column if not exists waffen jsonb not null default '[]'::jsonb
+  check (jsonb_typeof(waffen) = 'array' and jsonb_array_length(waffen) <= 2);
