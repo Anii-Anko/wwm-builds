@@ -63,7 +63,8 @@ ul.list li:last-child{border:0}
 .must{color:var(--hot)}.opt{color:var(--acc)}
 .steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .key{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:66px;min-height:58px;padding:6px 12px;border-radius:12px;background:linear-gradient(180deg,#1b212c,#12161e);border:1px solid var(--line2);box-shadow:0 3px 0 #05070a,inset 0 1px 0 rgba(255,255,255,.06);font-weight:600}
-.key small{font-weight:400;font-size:12px;color:var(--mute)}
+.key small{font-weight:400;font-size:12px;color:var(--mute)}.key .ctx{font-style:normal;font-size:11px;color:#5fd8ff;max-width:130px;text-align:center;line-height:1.2}.trainer .key.now .ctx{color:#04110e}
+.trinfo{margin:0 0 14px;padding:14px 16px}.trinfo .trw{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trinfo .trw .meta{min-width:100px}.trinfo .tag .ico{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
 .arrow{color:#4b5566}
 .trainer{background:linear-gradient(160deg,rgba(60,224,192,.08),rgba(79,157,255,.06)),var(--bg2);border:1px solid var(--line2);border-radius:22px;padding:clamp(18px,3vw,34px);user-select:none;outline:none}
 .trainer:focus-visible{outline:2px solid var(--acc)}
@@ -295,6 +296,7 @@ details.card summary{cursor:pointer}
 <div><label for="tr-sel">Rotation</label><select id="tr-sel"></select></div>
 <div style="align-self:end"><button class="pri" id="tr-go" style="width:100%;justify-content:center">Start</button></div>
 </div>
+<div class="card trinfo" id="tr-info"></div>
 <div class="trainer" id="tr" tabindex="0">
 <div class="steps" id="tr-steps"></div>
 <p class="msg" id="tr-msg">Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu.</p>
@@ -404,9 +406,9 @@ function inputIcon(v,hold){if(!v)return '<kbd class="kc none">?</kbd>';
  const m=MS[v];const lab=m==="L"?"L":m==="R"?"R":m==="4"?"M4":m==="5"?"M5":m==="U"?"Rad ↑":m==="D"?"Rad ↓":m==="M"?"Rad":"";
  const ic=m?`<span class="mi">${mouseSvg(m)}${lab?`<em>${lab}</em>`:""}</span>`:v.split("+").map(kc).join('<span class="plus">+</span>');
  return `<span class="ii" title="${esc(v)}${hold?" (halten)":""}">${ic}${hold?`<span class="hb">${holdSvg}halten</span>`:""}</span>`}
-function keyChip(x,cls=""){const {a,h}=step(x);const s=slots(a);
+function keyChip(x,cls="",sub=""){const {a,h}=step(x);const s=slots(a);
  const body=s.length?s.map(z=>inputIcon(z.in,h||z.hold)).join('<span class="or">oder</span>'):inputIcon("",false);
- return `<span class="key ${cls}"><span class="kg">${body}</span><small>${esc(AN[a]||a)}</small></span>`}
+ return `<span class="key ${cls}"><span class="kg">${body}</span><small>${esc(AN[a]||a)}</small>${sub?`<em class="ctx">${esc(sub)}</em>`:""}</span>`}
 
 // Datenbank
 async function loadBuilds(){
@@ -809,8 +811,24 @@ function fillSel(){
  if(pick&&opts.some(o=>o[0]===pick))$("tr-sel").value=pick;
  loadSeq();
 }
-function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);seq=r?r.s.slice():[]}else{const b=all().find(x=>x.id===id);seq=b?b.rot[+i].s:[]}on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
-function drawSteps(bad=-1){$("tr-steps").innerHTML=seq.map((a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"")).join('<span class="arrow">→</span>');const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
+function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);seq=r?r.s.slice():[];trB=null}else{const b=all().find(x=>x.id===id);seq=b?b.rot[+i].s:[];trB=b||null}drawInfo();on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
+let trB=null;
+const WACT=new Set(["light","heavy","special","martial","deflect","execute"]);
+function stepCtx(){const ws=trB?trB.waffen.filter(Boolean):[];let w=0;return seq.map(x=>{const {a}=step(x);
+ if(a==="swap"&&ws.length>1){w=1-w;return "→ "+ws[w]}
+ if(WACT.has(a)&&ws.length)return ws[w];
+ if(a==="dual"&&ws.length>1)return ws.join(" + ");
+ if(a==="bow"||a==="bow_shoot"||a==="bow_aim")return "Bow";
+ const m=/^mystic_(\d)$/.exec(a);if(m&&trB){const ms=(trB.ms||[]).filter(z=>z&&z.name)[+m[1]-1];return ms?ms.name:""}
+ return ""})}
+function drawInfo(){const el=$("tr-info");if(!el)return;
+ if(!trB){el.innerHTML=seq.length?'<span class="meta">Private Rotation, keinem Build zugeordnet. Waffen-Hinweise gibt es, wenn du sie in einen Build übernimmst.</span>':"";el.classList.toggle("hide",!seq.length);return}
+ el.classList.remove("hide");const ws=trB.waffen.filter(Boolean),ms=(trB.ms||[]).filter(z=>z&&z.name);
+ el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b><a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a></b><span class="tag">${esc(trB.path||"")}</span></div>
+ <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${i+1}. ${esc(w)}</span>`).join(" ")||"–"}</div>
+ ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
+ <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welcher Waffe er ausgeführt wird (Start mit Waffe 1, „Switch Weapon“ wechselt).</p>`}
+function drawSteps(bad=-1){const cx=stepCtx();$("tr-steps").innerHTML=seq.map((a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i])).join('<span class="arrow">→</span>');const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h||s.some(z=>z.hold)?" (halten)":"")};
 function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML="Erst Tasten belegen für: "+miss.map(a=>esc(AN[a]||a)).join(", ")+'. <a href="#tasten">Zur Tastaturbelegung</a>';return}on=true;pos=0;t0=0;held=null;drawSteps();$("tr").focus();$("tr-msg").textContent="Los geht's: "+hint()}
@@ -1008,7 +1026,7 @@ function route(){
  if(v==="neu")renderForm();
  if(v==="tasten"){renderKbp();renderKb()}
  if(v==="rotationen")drawPRots();
- if(v==="trainer")fillSel();
+ if(v==="trainer"){fillSel();kbNote()}
  if(v==="lexikon"){lexFilters();renderLex()}
  if(v==="feedback"){$("fb-msg").textContent="";loadFeedback()}
 }
