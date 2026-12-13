@@ -36,3 +36,6 @@ Aktionen: light, heavy, defense, dodge, deflect, martial, special, dual, execute
 - `supabase/update-4-online-und-import-sperre.sql` im SQL Editor ausführen.
 - Supabase → Realtime → Settings: „Allow public access to channels“ ausschalten (nur private Kanäle).
 - Icons und Standard-Builds werden nur noch direkt über den SQL Editor eingespielt, nicht über die Website.
+
+## Update 5 (Profile + private Rotationen)
+- `supabase/update-5-profile-rotationen.sql` im SQL Editor ausführen (Tabellen `nutzer_tasten`, `rotationen`, nur Besitzer).
