@@ -39,9 +39,9 @@ drop trigger if exists builds_geaendert on public.builds;
 create trigger builds_geaendert before update on public.builds
 for each row execute function public.setze_geaendert();
 
--- Regeln
+-- Regeln: Lesen und Schreiben nur für geprüfte Gildenmitglieder
 drop policy if exists "builds lesen" on public.builds;
-create policy "builds lesen" on public.builds for select to anon, authenticated using (true);
+create policy "builds lesen" on public.builds for select to authenticated using (public.ist_mitglied());
 
 drop policy if exists "builds anlegen" on public.builds;
 create policy "builds anlegen" on public.builds for insert to authenticated
@@ -60,9 +60,11 @@ create policy "eigenen status lesen" on public.mitglieder for select to authenti
   using (user_id = auth.uid());
 
 -- Zugriffe für die Data API (automatische Freigabe ist aus)
-grant usage on schema public to anon, authenticated, service_role;
-grant select on public.builds to anon, authenticated;
+grant usage on schema public to authenticated, service_role;
+revoke all on public.builds from anon;
+grant select on public.builds to authenticated;
 grant insert, update, delete on public.builds to authenticated;
 grant select on public.mitglieder to authenticated;
 grant all on public.mitglieder, public.builds to service_role;
-grant execute on function public.ist_mitglied() to anon, authenticated;
+revoke execute on function public.ist_mitglied() from anon, public;
+grant execute on function public.ist_mitglied() to authenticated;
