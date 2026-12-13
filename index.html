@@ -455,7 +455,7 @@ function drawOnline(){const n=$("onl-n"),l=$("onl-l");if(!n||!l)return;
  l.innerHTML=L.map(o=>`<li>${/^https:\/\/cdn\.discordapp\.com\//.test(o.avatar||"")?`<img src="${esc(o.avatar)}" alt="">`:`<span class="av">${esc(String(o.name||"?").slice(0,1).toUpperCase())}</span>`}${esc(o.name||"Mitglied")}</li>`).join("")}
 document.addEventListener("click",e=>{const p=$("onl-p");if(p&&!p.classList.contains("hide")&&!e.target.closest(".onl")){p.classList.add("hide");$("onl-b")?.setAttribute("aria-expanded","false")}});
 function renderAuth(){
- $("auth").innerHTML=user&&member?`<div class="onl"><button id="onl-b" aria-expanded="false" title="Mitglieder, die gerade auf der Website aktiv sind"><i class="dot"></i><b id="onl-n">1</b> gerade aktiv</button><div class="pop hide" id="onl-p"><p>Gerade aktiv auf der Seite (Tab offen)</p><ul id="onl-l"></ul></div></div><span>${esc(dname||"Angemeldet")}</span><button id="logout">Abmelden</button>`:"";
+ $("auth").innerHTML=user&&member?`<div class="onl"><button id="onl-b" aria-expanded="false" title="Mitglieder, die gerade auf der Website aktiv sind"><i class="dot"></i><b id="onl-n">1</b> on</button><div class="pop hide" id="onl-p"><ul id="onl-l"></ul></div></div><span>${esc(dname||"Angemeldet")}</span><button id="logout">Abmelden</button>`:"";
  $("logout")?.addEventListener("click",logout);
  $("onl-b")?.addEventListener("click",e=>{e.stopPropagation();const p=$("onl-p");p.classList.toggle("hide");$("onl-b").setAttribute("aria-expanded",!p.classList.contains("hide"))});
  drawOnline();
