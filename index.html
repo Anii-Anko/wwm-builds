@@ -547,9 +547,14 @@ function setCap(v){const old=kb[cap.a][cap.t];kb[cap.a][cap.t]={in:v,hold:/Mausr
 document.addEventListener("keydown",e=>{if(!cap)return;e.preventDefault();if(e.key==="Escape"){cap=null;renderKb();return}
  if(cap.t!=="k")return;if(MODS[e.key]){capMod=MODS[e.key];return}capMod=null;setCap(combo(e))},true);
 document.addEventListener("keyup",e=>{if(!cap||cap.t!=="k")return;if(MODS[e.key]&&capMod===MODS[e.key])setCap(capMod)},true);
-document.addEventListener("mousedown",e=>{if(!cap||cap.t!=="m"||e.target.closest(".cap"))return;e.preventDefault();setCap(mouseOf(e.button))},true);
-document.addEventListener("wheel",e=>{if(!cap||cap.t!=="m")return;e.preventDefault();setCap(wheelOf(e))},{passive:false,capture:true});
-document.addEventListener("contextmenu",e=>{if(cap)e.preventDefault()});
+// Maustasten erfassen: jeder Klick zählt (auch auf den Knopf selbst), Folge-Events werden verschluckt
+let swallowUntil=0;
+const swallow=e=>{if(cap&&cap.t==="m"||performance.now()<swallowUntil){e.preventDefault();e.stopPropagation()}};
+document.addEventListener("mousedown",e=>{if(!cap||cap.t!=="m")return;e.preventDefault();e.stopPropagation();swallowUntil=performance.now()+700;setCap(mouseOf(e.button))},true);
+["mouseup","click","auxclick","contextmenu"].forEach(t=>document.addEventListener(t,swallow,true));
+document.addEventListener("wheel",e=>{if(!cap||cap.t!=="m")return;e.preventDefault();e.stopPropagation();swallowUntil=performance.now()+400;setCap(wheelOf(e))},{passive:false,capture:true});
+// Seitentasten (Zurück/Vor) im Erfassungsmodus und im Trainer nicht als Browser-Navigation werten
+window.addEventListener("mouseup",e=>{if((e.button===3||e.button===4)&&(cap||on||performance.now()<swallowUntil))e.preventDefault()},true);
 $("kb-copy").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(kb))));try{await navigator.clipboard.writeText(code);$("kb-msg").textContent="Code kopiert."}catch(e){$("kb-msg").textContent="Kopieren nicht möglich. Code: "+code}});
 $("kb-reset").addEventListener("click",()=>{kb=def();save();renderKb();$("kb-msg").textContent="Alle Tasten geleert."});
 $("kb-ex").addEventListener("click",()=>{kb=EX();save();renderKb();$("kb-msg").textContent="Beispielbelegung geladen."});
