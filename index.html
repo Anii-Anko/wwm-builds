@@ -138,6 +138,13 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:6px auto 0}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lxtabs{margin:0 0 18px}.lxtabs button.on{background:var(--grad);color:#04110e;font-weight:600}
+.lxnote{margin-bottom:16px}.lx h3{margin:0;font-size:17px}.lxh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.lxb{margin:6px 0 0;font-size:14px;line-height:1.5}.lxb b{display:inline-block;min-width:34px;margin-right:6px;color:#8ec0ff;font-size:12px}
+.lxd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.lxd dt{color:var(--mute)}.lxd dd{margin:0}
+.tag.miss{background:rgba(255,184,77,.12);border-color:rgba(255,184,77,.35);color:#ffc977}
+.tag.r-0{color:#ffc977;border-color:rgba(255,184,77,.35)}.tag.r-1{color:#c9a6ff;border-color:rgba(170,120,255,.4)}.tag.r-2{color:#8ec0ff;border-color:rgba(79,157,255,.4)}
+details.card summary{cursor:pointer}
 </style>
 </head>
 <body>
@@ -150,6 +157,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 <a href="#neu">Eintragen</a>
 <a href="#tasten">Meine Tasten</a>
 <a href="#trainer">Trainer</a>
+<a href="#lexikon">Lexikon</a>
 </nav>
 <div id="auth" class="row"></div>
 </div>
@@ -246,6 +254,16 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 </div>
 </div>
 <p class="small">Tipp: Klicke und scrolle innerhalb der Trainer-Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu.</p>
+</section>
+<section id="v-lexikon" class="hide">
+<h1>Lexikon</h1>
+<div class="seg lxtabs" id="lx-tabs" role="tablist"><button type="button" data-t="sets" class="on">Gear-Sets</button><button type="button" data-t="waffen">Waffen</button><button type="button" data-t="iw">Inner Ways</button></div>
+<div class="filters">
+<div><label for="lx-q">Suche</label><input id="lx-q" placeholder="Name, Effekt, Wert …"></div>
+<div><label for="lx-f" id="lx-fl">Kategorie</label><select id="lx-f"></select></div>
+<div class="hide"><label for="lx-r">Seltenheit</label><select id="lx-r"><option value="">Alle</option><option>Legendär</option><option>Episch</option><option>Selten</option></select></div>
+</div>
+<div id="lx-out"></div>
 </section>
 
 </div></main>
@@ -620,14 +638,143 @@ function renderGate(){
 }
 
 // Navigation
+// Lexikon-Daten (Quellen: wherewindsmeetgame.org Waffen-Datenbank, bloxodes.com Wiki; Stand 12/2026)
+const WEAP={
+"Trialedge Spear":["Speer","Schaden","Ding Yuan in Kaifengs Martial Fellowship besiegen, dann die Geschichte seines Freundes hören","2.4"],
+"Peakwane Spear":["Speer","Schaden","Gebiet Fairgrounds – Beast Reverie in Kaifeng erkunden","2.4"],
+"Museflow Waist Drum":["Hüfttrommel","Team-Support (Rhythmus)","Qingzhou Jianghu Legacy Vol. II: Sea Shepherd abschließen","2.3"],
+"Willowbend Fan":["Fächer","Team-Support","Qingzhou Jianghu Legacy Vol. I: Riddled Echoes abschließen","2.3"],
+"Nameless Sword":["Schwert","Schaden, mobil","Von Anfang an verfügbar",""],
+"Nameless Spear":["Speer","Schaden, Reichweite","Von Anfang an verfügbar",""],
+"Strategic Sword":["Schwert","Schaden","Skill Theft im Strategic Sword Sanctum (südliches Qinghe)",""],
+"Heavenquaker Spear":["Speer","Schaden, Blutung","Skill Theft im Sanctum bei Wildmane Ranch oder Raging Tides beitreten",""],
+"Infernal Twinblades":["Doppelklingen","Schaden, aggressiver Nahkampf","Erste Oddity an Qi Sheng oder Skill Theft im Midnight Mercy Sanctum",""],
+"Mortal Rope Dart":["Seilpfeil","Schaden, Tempo","In Kaifengs Nine Mortal Ways Martial Hall verkleidet stehlen oder der Sekte beitreten",""],
+"Everspring Umbrella":["Schirm","Schaden","Skill Theft: Unearned Lesson, dann Everspring Umbrella – Sanctum","1.4"],
+"Unfettered Rope Dart":["Seilpfeil","Schaden","Skill Theft: Unearned Lesson, dann Unfettered Rope Dart – Sanctum","1.4"],
+"Heavenwill Gauntlets":["Panzerhandschuhe","Schaden, schnelle Combos","Mohist Hill beitreten oder im Universal Love Shop der Sekte kaufen","2.0"],
+"Skygrasp Rope Dart":["Seilpfeil","Schaden","Hidden Mountain Hauptkapitel 2: Haven Astray abschließen","2.0"],
+"Skystrike Gauntlets":["Panzerhandschuhe","Schaden","Jiu Qiansui in der Hidden Mountain Martial Fellowship besiegen","2.1"],
+"Riven Twinblades":["Doppelklingen","Schaden gegen stehende Bosse","Qinghe Jianghu Legacy „Echoes of Old Battles“ abschließen","2.1"],
+"Vernal Umbrella":["Schirm","Schaden, Fernkampf","Erste Oddity an Qi Sheng oder Skill Theft im Time Tower (Kaifeng)",""],
+"Inkwell Fan":["Fächer","Schaden, Fernkampf","Skill Theft im Inkwell Fan Sanctum oder Silver Needle beitreten",""],
+"Panacea Fan":["Fächer","Heiler","Skill Theft im Silver Needle Sanctum (Drachenschlüssel), erste Oddity oder Silver Needle beitreten",""],
+"Soulshade Umbrella":["Schirm","Heiler","Skill Theft in den Höhlen der Post Station (östliches Kaifeng)",""],
+"Thundercry Blade":["Mo-Klinge","Tank","Erste Oddity, Skill Theft im Well of Heaven Martial Camp oder Well of Heaven beitreten",""],
+"Stormbreaker Spear":["Speer","Tank","Kommt mit Stufe 3 per Ingame-Post",""],
+"Snowparting Blade":["Heng-Klinge","Schaden","„Little Treasury of the Martial Heir“ von Shi Yimo per Post abholen","1.5"],
+"Phalanxbane Blade":["Mo-Klinge","Schaden","Gleicher Brief wie Snowparting Blade","1.5"]};
+// Inner Ways: [Seltenheit, Beschreibung]; Pfad kommt aus G.paths, sonst „Universell“
+const IWD={
+"Blossom Barrage":["Legendär","Spring Sorrow hat 2 Ladungen; getroffene Gegner erleiden 10 s lang +10% Projektil-Skill-Schaden."],
+"Echoes of Oblivion":["Legendär","Light Attacks der Infernal Twinblades setzen Sin (unter Flamelash: Karma); Treffer auf markierte Ziele ignorieren einen Teil der Physical Defense bzw. Bamboocut-Resistenz."],
+"Eonpour":["Legendär","Während Inebriated machen Draught-Skills mehr Grundschaden; in Deepdaze können die Skystrike Gauntlets bis zu vier Folgeschläge mit Tenacity verketten."],
+"Exquisite Scenery":["Legendär","Nach erfolgreicher Abwehr mit der Thundercry Blade ein Spezial-Konter (alle 10 s); Abwehr gegen Online-Bosse gibt Cadence-Stapel, die Battle Will auffüllen."],
+"Frost-Clad Night":["Legendär","Deflects, volle Ladungen oder Heng-Blade-Dual-Weapon-Skills der Snowparting Blade lösen einen Tenacity-Schlag aus; Bonus-HP-Schaden gegen Nicht-Spieler; Iron Guards rufen einen Soldaten."],
+"Harmony Song":["Legendär","Während Rustling gibt Rippling Dew Verbündeten 4 s Radiant Drum (Angriffs- und Lauftempo) und dir Tenacity."],
+"Morale Chant":["Legendär","80% Chance pro Angriff/Heilung auf Yi-River-Stapel (max. 5), jeder erhöht physischen Schaden und Heilung."],
+"Phantom Rally":["Legendär","Der erste zurückkehrende Schirm von Scarlet Spin ruft einen Phantom-Schirm, danach jeder dritte Wurf; Perfect Catches lösen Flächenschaden aus."],
+"Royal Remedy":["Legendär","Wasser-Klon von Cloudburst Healing (Panacea Fan) +10%; in seiner Reichweite gibt Heilung über Zeit Dew."],
+"Seasonal Edge":["Legendär","Jeder Dual-Weapon-Skill gibt zufällig einen von vier Jahreszeiten-Effekten (Frühling, Sommer, Herbst, Winter) mit unterschiedlichen Buffs."],
+"Soaring High":["Legendär","Bei 3 Heaven's-Will-Balken wird der schwere Ladeskill zu Vile Condemned: End mit Unverwundbarkeit (18 s CD); Extra-HP-Schaden gegen Nicht-Spieler durch Falcon's Pursuit und Vile Condemned."],
+"Sword Horizon":["Legendär","Nach einem Strategic-Sword-Skill löst ein getimter Tastendruck Crisscrossing Swords aus; bei 5 Blutungsstapeln werden sie für einen starken Blutungs-Burst verbraucht."],
+"Sword Morph":["Legendär","Mit aktivem Qi-Schild entlädt das Aufladen von Vagrant Sword (Nameless Sword) mehrere Schwertenergie-Angriffe; zusätzliche Ausdauer erhöht den Schaden um bis zu 30%."],
+"Adaptive Steel":["Episch","Gibt einen waffenspezifischen Mastery-Effekt passend zur ausgerüsteten Klinge (Schwert, Speer, Doppelklingen, Mo, Heng)."],
+"Art of Resistance":["Episch","Verlängert deinen HP-Schild und die Boni seines Quell-Skills um 4 s."],
+"Battle Anthem":["Episch","Charged Skills machen 10% mehr Schaden gegen Bosse."],
+"Bitter Seasons":["Episch","10% Chance bei Schaden, Ziele zu vergiften; senkt pro Stapel ihre Physical Defense (max. 5)."],
+"Blade's Will":["Episch","Trommel- oder Combo-Angriffe auf 3+ Gegner setzen Blade-of-Grass-Stapel: du zahlst mehr Ausdauer und machst weniger Schaden, Gegner erleiden mehr."],
+"Breaking Point":["Episch","Krits gegen Gegner mit Spirit Depletion geben Collapse-Stapel (max. 3): mehr Physical Penetration und Crit-Schaden für 3 s."],
+"Celestial Vigor":["Episch","Nach Perfect Dodge Unceasing-Stapel (max. 5, 5 s): mehr Schaden und Heilung für dich und Verbündete in der Nähe."],
+"Divine Roulette":["Episch","Erfolgreicher Deflect gibt dem nächsten Skill einen von drei Boni: mehr Schaden, garantierter Krit oder garantierte Affinity (alle 30 s)."],
+"Empirical Edge":["Episch","Martial-Art-Schaden gibt Cognition-Stapel (max. 3): mehr Attribute Attack Penetration für Martial-Art-Effekte."],
+"Envigorated Warrior":["Episch","+5% Schaden und Heilung, 5 s deaktiviert nach erlittenem Treffer; Treffer erhöhen zusätzlich den erlittenen Schaden."],
+"Esoteric Revival":["Episch","Heilung von Resurrection (Panacea Fan) auf das wiederbelebte Ziel +50%."],
+"Evasive Charge":["Episch","Nach Perfect Dodge 50% Chance, die verbrauchte Ausdauer komplett zu erstatten."],
+"Flying Gourds":["Episch","Springless Silence bekommt 2 Ladungen, Abklingzeit +3 s."],
+"Fury Harvest":["Episch","Bestimmte Erholungsaktionen geben mit 50% Chance 1 zusätzliche Vitality (nicht durch Angreifen, Getroffenwerden oder Deflect)."],
+"Heart of Fire":["Episch","Unter 30% HP stellt Vigilance 20% HP her und senkt erlittenen Schaden 10 s um 20% (alle 120 s)."],
+"Ink and Strings":["Episch","Während eines Angriffs-Buffs: über 50% HP mehr Attribute Penetration, unter 50% HP mehr HP-Entzug."],
+"Insightful Strike":["Episch","Affinity-Schaden füllt Focus; voller Focus startet Concentration (Affinity-Bonus und Chance auf weniger erlittenen Schaden)."],
+"Light Anew":["Episch","Treffer auf 3+ Gegner setzen Candlelight-Stapel (max. 5): verlangsamen und erhöhen erlittenen Schaden."],
+"Light and Shadow Alike":["Episch","Das Righteous-Return-Banner erhöht direkten Schaden, stärker gegen verwundete Ziele (bis +2%)."],
+"Mending Loom":["Episch","Echoing Grow stellt 5 Dew her und heilt 10% Max HP je 100 verbrauchtem Dew."],
+"Mistwing":["Episch","Physical Penetration steigt, je mehr HP das Ziel verliert, bis +4."],
+"Mountain's Might":["Episch","Endless Gale von Qiankun's Lock dauert 12 s; Ausdauer-Kostensenkung 20% (plus 10% für Sprint und Charged Skills)."],
+"Restoring Blossom":["Episch","Kritische Heilung setzt Nurturing-Stapel (max. 3): erhöhen erhaltene Heilung."],
+"Riptide Reflex":["Episch","Kontrolltreffer senken die Abklingzeit der aktuellen Martial Art um 1 s (alle 10 s)."],
+"Rock Solid":["Episch","Schadensreduktion von Storm Roar steigt nach Spott (bis 20%), dafür −10% eigener Schaden solange aktiv."],
+"Sky Gripped":["Episch","Snaring Lash setzt Heaven's Might: mehr HP-Schaden durch Falcon's Pursuit und Vile Condemned; mit Heavenwill Gauntlets auch Heaven's Will zurück."],
+"Skyspeak":["Episch","In Inebriate – Deepdaze können die Riven Twinblades einen Dash mit Luft-Schlaghagel und Tenacity auslösen."],
+"Song of Tang":["Episch","Martial-Art-Schaden gibt Tang-Melody-Stapel (max. 5): über 50% HP Crit-Schaden, darunter HP-Entzug."],
+"Star Reacher":["Episch","Lingering Bone gibt Physical-Attack-Bonus, doppelt wenn das Ziel in der Luft ist."],
+"Steadfast Devotion":["Episch","Heart Ablaze (Phalanxbane Blade) bekommt eine dritte, sehr starke Ladung; während Ironclad Soul springt ein Anxi-Soldat mit Hieb ein."],
+"Throat-Piercing Art":["Episch","Abwechslungsreiche Combos geben Throat-Pierced-Stapel (max. 3): Physical Resistance ignorieren und mehr Crit-Schaden."],
+"Thunderous Bloom":["Episch","Abgeschlossene Martial Art gibt 3 Spring-Thunder-Stapel: mehr Physical- und Silkbind-Penetration für die nächsten Treffer."],
+"Towline Sweep":["Episch","Soul Sweep gibt 50 Tokens of Gratitude; der Schwung von Piercing Dart setzt pro Treffer Soul Loss."],
+"Trapped Beast":["Episch","Schaden unter 30% HP erzeugt einen Schild bis 30% Max HP (alle 300 s)."],
+"Vendetta":["Episch","Verlängert Vendetta Token, Rodent Rampage und beschworene Nager um 15 s und stellt 20 Tokens of Gratitude her."],
+"Vital Leech":["Episch","Exhaustion Execution heilt 8% des verursachten Schadens."],
+"Volutefit":["Episch","In Winebound-Zuständen −5% direkter Schaden erlitten, aber +10% Schaden über Zeit."],
+"Wildfire Spark":["Episch","Erstattet 3,5% der verbrauchten Ausdauer."],
+"Wildfire Surge":["Episch","Mit Tenacity +4% Schaden, plus 1% je Gegner im Umkreis von 3 m (max. +3%)."],
+"Wolfchaser's Art":["Episch","Senkt die Combo-Anforderung von Sober Sorrow; Treffer auf blutende Ziele zählen zur Combo."],
+"Zephyr Whispers":["Episch","Nach Treffern von Boundless Bloom wird End of Gale frei: Ansturm auf bis zu 4 Ziele mit Tenacity."],
+"Evening Snow":["Selten","Fallen die HP innerhalb von 12 s nach Kampfbeginn unter 60%, kurze Heilung (alle 300 s)."],
+"Fivefold Bleed":["Selten","Schaden kann Weeping-Blood-Stapel setzen (max. 5); bei 5 platzen sie für durchdringenden Schaden."],
+"Sandswirl Tail":["Selten","In Brokat-Karpfen-Form kosten Sprinten und Springen 50% weniger Ausdauer."],
+"Shadow Assault":["Selten","Touch of Death mit mehr Reichweite und Schaden; Treffer heilen 5% des Schadens."],
+"Steadfast Stance":["Selten","Weniger Taumeln durch Angriffe normaler Gegner (keine Bosse, keine Spieler)."],
+"Wind Beneath Wings":["Selten","Günstigerer Skywalk Dash in der Luft; Tempo-Bonus nach der Landung außerhalb der Arena; Heilung nach jedem besiegten Gegner."]};
+// Lexikon: Gear-Sets, Waffen, Inner Ways
+const IW2P={};G.paths.forEach(([p,,iws])=>iws.forEach(n=>IW2P[n]=p));
+const LEXT={sets:"Gear-Sets",waffen:"Waffen","iw":"Inner Ways"};let lexTab="sets";
+const miss='<span class="tag miss">Noch nicht hinterlegt</span>';
+function lexFilters(){
+ const f=$("lx-f");const opts={sets:["Waffe/Schmuck","Rüstung","Bogen/Ring"],waffen:G.paths.map(p=>p[0]),iw:["Universell",...G.paths.map(p=>p[0])]}[lexTab];
+ f.innerHTML=`<option value="">Alle</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join("");
+ $("lx-fl").textContent=lexTab==="sets"?"Kategorie":"Martial Path";
+ $("lx-r").parentElement.classList.toggle("hide",lexTab!=="iw");
+}
+function renderLex(){
+ document.querySelectorAll("#lx-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===lexTab));
+ const q=$("lx-q").value.trim().toLowerCase(),fv=$("lx-f").value,rv=$("lx-r").value;
+ const hit=(...s)=>!q||s.join(" ").toLowerCase().includes(q);let html="",n=0;
+ if(lexTab==="sets"){
+  for(const [cat,o] of Object.entries(SETS)){if(fv&&fv!==cat)continue;
+   for(const [name,b] of Object.entries(o)){if(!hit(name,cat,b?b.join(" "):""))continue;n++;
+    html+=`<article class="card lx"><div class="lxh"><h3>${esc(name)}</h3><span class="tag">${esc(cat)}</span></div>${b?`<p class="lxb"><b>2er</b>${esc(b[0])}</p>`+(cat==="Bogen/Ring"?"":`<p class="lxb"><b>4er</b>${esc(b[1])}</p>`):miss}</article>`}}
+  html=`<p class="meta lxnote">Basiswerte; die Boni steigen mit der Ausrüstungsstufe. Bogen/Ring-Sets gibt es nur als 2er.</p>`+`<div class="grid">${html}</div>`;
+ }else if(lexTab==="waffen"){
+  html=`<details class="card lxnote"><summary><b>Mögliche Werte auf Waffen</b> <span class="meta">(Zufallswerte beim Ausrüstungsteil Waffe)</span></summary><div class="chips" style="margin-top:12px">${OFF.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div><p class="meta" style="margin-top:10px">Feste Zahlenwerte je Waffe (Angriff, Skalierung) sind in den Quellen noch nicht hinterlegt.</p></details><div class="grid">`;
+  for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
+   for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
+    html+=`<article class="card lx"><div class="lxh"><h3>${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
+    <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${esc(partner)}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>
+    <p class="meta" style="margin:10px 0 6px">Inner Ways des Paths</p><div class="chips">${iws.map(i=>`<span class="tag">${esc(i)}</span>`).join("")}</div></article>`}}
+  html+="</div>";
+ }else{
+  const names=[...new Set([...G.paths.flatMap(p=>p[2]),...G.iwAll,...Object.keys(IWD)])];
+  const order={"Legendär":0,"Episch":1,"Selten":2};
+  names.sort((a,b)=>(order[IWD[a]?.[0]]??3)-(order[IWD[b]?.[0]]??3)||a.localeCompare(b));
+  for(const name of names){const d=IWD[name],p=IW2P[name]||"Universell";
+   if(fv&&fv!==p)continue;if(rv&&rv!==(d?.[0]||""))continue;if(!hit(name,p,d?d.join(" "):""))continue;n++;
+   html+=`<article class="card lx"><div class="lxh"><h3>${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${esc(p)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}</article>`}
+  html=`<div class="grid">${html}</div>`;
+ }
+ $("lx-out").innerHTML=n?html:'<p class="meta">Keine Treffer.</p>';
+}
+document.querySelectorAll("#lx-tabs button").forEach(b=>b.onclick=()=>{lexTab=b.dataset.t;$("lx-q").value="";lexFilters();renderLex()});
+["lx-q","lx-f","lx-r"].forEach(id=>$(id).addEventListener("input",renderLex));
+
 function route(){
  const ok=user&&member;
  $("nav").classList.toggle("hide",!ok);
  $("v-gate").classList.toggle("hide",ok);
- if(!ok){["builds","detail","neu","tasten","trainer"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
+ if(!ok){["builds","detail","neu","tasten","trainer","lexikon"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
  const h=location.hash.slice(1)||"builds";
- const v=h.startsWith("build-")?"detail":["builds","neu","tasten","trainer"].includes(h)?h:"builds";
- ["builds","detail","neu","tasten","trainer"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+ const v=h.startsWith("build-")?"detail":["builds","neu","tasten","trainer","lexikon"].includes(h)?h:"builds";
+ ["builds","detail","neu","tasten","trainer","lexikon"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"?"builds":v)));
  cap=null;on=false;held=null;
  if(v!=="neu"&&v!=="detail")editId=null;
@@ -636,6 +783,7 @@ function route(){
  if(v==="neu")renderForm();
  if(v==="tasten")renderKb();
  if(v==="trainer")fillSel();
+ if(v==="lexikon"){lexFilters();renderLex()}
 }
 window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
 renderAuth();
