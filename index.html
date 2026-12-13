@@ -6,88 +6,108 @@
 <title>Gilden-Builds WWM</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f5,#0b1513);--card:light-dark(#fff,#13211e);--ink:light-dark(#0f1c1a,#e8efec);--mute:light-dark(#5a6b67,#93a8a2);--jade:#123a33;--jade2:light-dark(#1f5a4f,#3f8f7f);--red:#d4372a;--line:light-dark(#dde3e1,#24352f);--ok:#2f9e6f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#07090d;--bg2:#0d1118;--card:rgba(255,255,255,.035);--card2:rgba(255,255,255,.06);--ink:#eef2f7;--mute:#8b95a7;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--acc:#3ce0c0;--acc2:#4f9dff;--hot:#ff5f7a;--ok:#36d399;--grad:linear-gradient(135deg,#3ce0c0,#4f9dff);--red:var(--hot)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .4em}
-h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:21px}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(79,157,255,.12),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(60,224,192,.10),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0 0 .5em;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.6vw,46px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:19px}
 a{color:inherit}
 .band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
 .wrap{max-width:1240px;margin:auto}
-header{background:var(--jade);color:#eaf2ef;position:relative;overflow:hidden}
-header .wrap{position:relative;z-index:1}
-header svg.hills{position:absolute;inset:auto 0 0 0;width:100%;height:100%;z-index:0}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.seal{display:inline-grid;place-items:center;width:44px;height:44px;background:var(--red);color:#fff;font-family:Marcellus,serif;font-size:22px;border-radius:6px;margin-right:12px;vertical-align:middle}
-.brand{display:flex;align-items:center;font-family:Marcellus,serif;font-size:22px}
-nav{display:flex;flex-wrap:wrap;gap:6px}
-nav a{text-decoration:none;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;color:#d6e4df}
-nav a.on{background:#eaf2ef;color:var(--jade)}
-.proto{font-size:13px;color:#b9cec7;margin-top:14px}
-#auth button{background:#eaf2ef;color:var(--jade);border:0}#auth span{font-size:14px;color:#d6e4df}
-button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
-button.pri,.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
-label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+header.band{padding-block:14px}header{position:sticky;top:0;z-index:5;background:rgba(7,9,13,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-block:14px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.seal{display:inline-grid;place-items:center;width:38px;height:38px;background:var(--grad);color:#05110e;font-family:Sora,sans-serif;font-weight:700;font-size:18px;border-radius:11px;margin-right:12px;box-shadow:0 6px 24px rgba(60,224,192,.35)}
+.brand{display:flex;align-items:center;font-family:Sora,sans-serif;font-weight:600;font-size:19px;letter-spacing:-.01em}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+nav a{text-decoration:none;padding:8px 14px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center;color:var(--mute);font-weight:500;font-size:15px;transition:color .15s,background .15s}
+nav a:hover{color:var(--ink)}
+nav a.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+#auth{margin-left:auto}
+#auth span{font-size:14px;color:var(--mute)}
+.proto{font-size:13px;color:var(--mute);margin:10px 0 0}
+.proto:empty{display:none}
+button,.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,background .15s,border-color .15s}
+button:hover,.btn:hover{border-color:rgba(255,255,255,.28)}
+button:active{transform:translateY(1px)}
+button.pri,.btn.pri{background:var(--grad);border:0;color:#04110e;font-weight:600;box-shadow:0 8px 24px rgba(60,224,192,.25)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.35);color:var(--ink);width:100%}
+input::placeholder,textarea::placeholder{color:#5c6678}
+select option{background:#11151c}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
 @media(max-width:640px){.filters{grid-template-columns:minmax(0,1fr)}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-a.card{text-decoration:none;display:block;transition:transform .15s}
-a.card:hover{transform:translateY(-2px);border-color:var(--jade2)}
-.path{font-size:14px;color:var(--jade2);font-weight:600}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.tag{font-size:13px;padding:2px 10px;border-radius:999px;background:light-dark(#e6efec,#1d3530);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+a.card{text-decoration:none;display:block;transition:transform .18s,border-color .18s,background .18s}
+a.card:hover{transform:translateY(-3px);border-color:rgba(60,224,192,.45);background:var(--card2)}
+.path{font-size:13px;font-weight:600;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink)}
 .meta{font-size:14px;color:var(--mute)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 ul.list{list-style:none;padding:0;margin:0}
 ul.list li{padding:10px 0;border-bottom:1px solid var(--line)}
 ul.list li:last-child{border:0}
-.must{color:var(--red);font-weight:600}.opt{color:var(--jade2);font-weight:600}
+.must{color:var(--hot)}.opt{color:var(--acc)}
 .steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.key{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:56px;padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);border-bottom-width:4px;font-weight:600}
-.key small{font-weight:400;font-size:13px;color:var(--mute)}
-.arrow{color:var(--mute)}
-.trainer{background:var(--jade);color:#eaf2ef;border-radius:14px;padding:clamp(18px,3vw,32px);user-select:none;outline:none}
-.trainer .key{background:#1b4d44;border-color:#2c6b5f;color:#eaf2ef;min-width:72px;min-height:68px;font-size:18px}
-.trainer .key small{color:#b9cec7}
-.trainer .key.done{background:var(--ok);border-color:#22805a}
-.trainer .key.now{background:#eaf2ef;color:var(--jade);border-color:var(--red);transform:scale(1.08)}
-.trainer .key.now small{color:#355}
-.trainer .key.bad{background:var(--red);border-color:#a3241a}
+.key{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:66px;min-height:58px;padding:6px 12px;border-radius:12px;background:linear-gradient(180deg,#1b212c,#12161e);border:1px solid var(--line2);box-shadow:0 3px 0 #05070a,inset 0 1px 0 rgba(255,255,255,.06);font-weight:600}
+.key small{font-weight:400;font-size:12px;color:var(--mute)}
+.arrow{color:#4b5566}
+.trainer{background:linear-gradient(160deg,rgba(60,224,192,.08),rgba(79,157,255,.06)),var(--bg2);border:1px solid var(--line2);border-radius:22px;padding:clamp(18px,3vw,34px);user-select:none;outline:none}
+.trainer:focus-visible{outline:2px solid var(--acc)}
+.trainer .key{min-width:76px;min-height:72px;font-size:18px;transition:transform .12s,background .12s}
+.trainer .key.done{background:linear-gradient(180deg,#1f6b55,#185443);border-color:#2a8a6e}
+.trainer .key.now{background:var(--grad);color:#04110e;border-color:transparent;transform:translateY(-4px) scale(1.06);box-shadow:0 10px 30px rgba(60,224,192,.35)}
+.trainer .key.now small{color:#0b2a25}
+.trainer .key.bad{background:linear-gradient(180deg,#ff5f7a,#d9445d);border-color:#ff8297}
+.trainer .key.bad small{color:#3b0b14}
 .trainer.shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media(prefers-reduced-motion:reduce){.trainer.shake{animation:none}a.card{transition:none}}
-.stats{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}
-.stat b{display:block;font-family:Marcellus,serif;font-size:34px;font-weight:400}
-.stat span{font-size:14px;color:#b9cec7}
-.msg{min-height:28px;margin:14px 0 0;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:Sora,sans-serif;font-size:30px;font-weight:600}
+.stat span{font-size:13px;color:var(--mute)}
+.msg{min-height:28px;margin:16px 0 0;font-size:17px}
 table{border-collapse:collapse;width:100%}
-td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-weight:600;font-size:14px;color:var(--mute)}
-.cap{min-width:120px;justify-content:center}.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slot label{display:inline-flex;gap:4px;align-items:center;margin:0;font-size:13px}.slot input{width:18px;min-height:18px}.x{min-width:44px;padding:0;justify-content:center}.key .h{font-size:12px;color:var(--red);font-weight:600}.trainer .key .h{color:#ffb4a8}.bar{height:4px;background:#ffffff33;border-radius:2px;margin-top:4px;width:100%;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red)}
-.cap.wait{background:var(--red);color:#fff;border-color:var(--red)}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{font-weight:500;font-size:13px;color:var(--mute)}
+.cap{min-width:120px;justify-content:center}.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slot label{display:inline-flex;gap:4px;align-items:center;margin:0;font-size:13px}.slot input{width:18px;min-height:18px;accent-color:var(--acc)}.x{min-width:44px;padding:0;justify-content:center}.key .h{font-size:11px;color:var(--hot);font-weight:600;text-transform:none}.trainer .key.now .h{color:#7a0f22}.bar{height:4px;background:rgba(0,0,0,.25);border-radius:2px;margin-top:4px;width:100%;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#04110e}
+.cap.wait{background:var(--grad);color:#04110e;border-color:transparent}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hide{display:none!important}
-.dlg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
-.dlg .card{max-width:520px;width:100%}
-.form{display:grid;gap:12px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg .card{max-width:520px;width:100%;background:#11151c}
+.form{display:grid;gap:14px}
 .small{font-size:13px;color:var(--mute)}
+/* Login */
+.gate{min-height:calc(100vh - 160px);display:grid;place-items:center;position:relative}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:-1}
+.orb.a{width:420px;height:420px;background:#3ce0c0;top:12%;left:8%;animation:fl 14s ease-in-out infinite}
+.orb.b{width:380px;height:380px;background:#4f9dff;bottom:6%;right:10%;animation:fl 18s ease-in-out infinite reverse}
+.orb.c{width:240px;height:240px;background:#ff5f7a;top:55%;left:45%;opacity:.25;animation:fl 22s ease-in-out infinite}
+@keyframes fl{50%{transform:translate(40px,-30px) scale(1.08)}}
+.login{width:min(440px,100%);text-align:center;padding:40px 32px 32px;border-radius:26px;background:rgba(17,21,28,.6);border:1px solid var(--line2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.login .seal{width:64px;height:64px;font-size:30px;border-radius:18px;margin:0 auto 20px;display:grid}
+.login h1{font-size:30px;margin-bottom:10px}
+.login p{color:var(--mute);margin:0 0 26px}
+.dc{width:100%;justify-content:center;min-height:52px;border:0;border-radius:14px;background:#5865F2;color:#fff;font-weight:600;font-size:16px;box-shadow:0 10px 30px rgba(88,101,242,.4)}
+.dc:hover{background:#4752c4}
+.dc svg{width:22px;height:22px}
+.login .fine{font-size:13px;color:#5c6678;margin:18px 0 0}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:6px auto 0}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="band">
-<svg class="hills" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0 230 C150 150 260 200 380 160 C520 110 620 190 760 150 C900 110 1020 170 1200 130 V300 H0Z" fill="#174840"/>
-<path d="M0 270 C180 220 300 260 460 230 C640 195 760 255 940 225 C1060 205 1140 235 1200 220 V300 H0Z" fill="#1c5248"/>
-<circle cx="1040" cy="70" r="34" fill="#d4372a" opacity=".85"/>
-</svg>
 <div class="wrap">
 <div class="top">
 <div class="brand"><span class="seal">风</span>Gilden-Builds</div>
@@ -105,7 +125,7 @@ th{font-weight:600;font-size:14px;color:var(--mute)}
 
 <main class="band"><div class="wrap">
 
-<section id="v-gate" class="card" style="max-width:640px"></section>
+<section id="v-gate" class="gate"></section>
 
 <section id="v-builds" class="hide">
 <h1>Builds der Gilde</h1>
@@ -161,7 +181,7 @@ th{font-weight:600;font-size:14px;color:var(--mute)}
 <h1>Rotations-Trainer</h1>
 <div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
 <div><label for="tr-sel">Rotation</label><select id="tr-sel"></select></div>
-<div style="align-self:end"><button class="pri" id="tr-go" style="width:100%">Start</button></div>
+<div style="align-self:end"><button class="pri" id="tr-go" style="width:100%;justify-content:center">Start</button></div>
 </div>
 <div class="trainer" id="tr" tabindex="0">
 <div class="steps" id="tr-steps"></div>
@@ -173,7 +193,7 @@ th{font-weight:600;font-size:14px;color:var(--mute)}
 <div class="stat"><b id="s-fail">0</b><span>Neustarts</span></div>
 </div>
 </div>
-<p class="small">Tipp: Klicke und scrolle innerhalb der grünen Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu.</p>
+<p class="small">Tipp: Klicke und scrolle innerhalb der Trainer-Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu.</p>
 </section>
 
 </div></main>
@@ -252,10 +272,11 @@ async function loadBuilds(){
 }
 
 // Login
+const login=()=>sb&&sb.auth.signInWithOAuth({provider:"discord",options:{scopes:"identify guilds",redirectTo:location.origin+location.pathname}});
+const logout=async()=>{await sb.auth.signOut()};
 function renderAuth(){
- $("auth").innerHTML=user?`<span>${esc(dname||"Angemeldet")}${member?"":" (kein Mitglied)"}</span><button id="logout">Abmelden</button>`:`<button id="login">Mit Discord anmelden</button>`;
- $("login")?.addEventListener("click",()=>sb.auth.signInWithOAuth({provider:"discord",options:{scopes:"identify guilds",redirectTo:location.origin+location.pathname}}));
- $("logout")?.addEventListener("click",async()=>{await sb.auth.signOut();});
+ $("auth").innerHTML=user&&member?`<span>${esc(dname||"Angemeldet")}</span><button id="logout">Abmelden</button>`:"";
+ $("logout")?.addEventListener("click",logout);
 }
 async function checkMember(session){
  user=session?.user||null;member=false;dname=user?.user_metadata?.full_name||user?.user_metadata?.name||"";
@@ -325,7 +346,7 @@ function renderForm(){
  $("n-gate").classList.toggle("hide",ok);
  if(!user)$("n-gate").innerHTML='<p>Zum Eintragen melde dich mit Discord an. Nur Mitglieder unseres Gilden-Discords können Builds anlegen.</p><button class="pri" id="g-login">Mit Discord anmelden</button>';
  else if(!member)$("n-gate").innerHTML='<p>Du bist angemeldet, aber nicht als Mitglied unseres Gilden-Discords erkannt. Melde dich ab und wieder an, falls du gerade erst beigetreten bist.</p>';
- $("g-login")?.addEventListener("click",()=>$("login")?.click());
+ $("g-login")?.addEventListener("click",login);
  if(!ok)return;
  const b=editId&&builds.find(x=>x.id===editId);
  $("n-h").textContent=b?"Build bearbeiten":"Build eintragen";
@@ -420,13 +441,17 @@ $("tr-sel").addEventListener("change",loadSeq);
 $("tr-go").addEventListener("click",start);
 
 // Zugang nur für Gildenmitglieder
+const DC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>';
 function renderGate(){
  const g=$("v-gate");
- if(!authReady)g.innerHTML='<h1>Gilden-Builds</h1><p>Prüfe Anmeldung …</p>';
- else if(!user)g.innerHTML='<h1>Nur für Gildenmitglieder</h1><p>Diese Seite ist nur für Mitglieder unseres Gilden-Discords. Melde dich mit Discord an, um Builds, Rotationen und den Trainer zu sehen.</p><button class="pri" id="gate-login">Mit Discord anmelden</button>';
- else g.innerHTML='<h1>Kein Zugang</h1><p>Du bist angemeldet, aber nicht als Mitglied unseres Gilden-Discords erkannt. Falls du gerade erst beigetreten bist, melde dich ab und wieder an.</p><button id="gate-logout">Abmelden</button>';
- $("gate-login")?.addEventListener("click",()=>$("login")?.click());
- $("gate-logout")?.addEventListener("click",()=>$("logout")?.click());
+ const orbs='<span class="orb a"></span><span class="orb b"></span><span class="orb c"></span>';
+ let inner;
+ if(!authReady)inner='<span class="seal">风</span><h1>Gilden-Builds</h1><p>Prüfe Anmeldung …</p><div class="spin"></div>';
+ else if(!user)inner='<span class="seal">风</span><h1>Willkommen zurück</h1><p>Builds, Rotationen und der Trainer sind nur für Mitglieder unseres Gilden-Discords.</p><button class="dc" id="gate-login">'+DC+'Mit Discord anmelden</button><p class="fine">Wir lesen nur deinen Namen und deine Server-Liste, um die Mitgliedschaft zu prüfen.</p>';
+ else inner='<span class="seal">风</span><h1>Kein Zugang</h1><p>Du bist angemeldet, aber nicht als Mitglied unseres Gilden-Discords erkannt. Falls du gerade erst beigetreten bist, melde dich ab und wieder an.</p><button id="gate-logout" style="width:100%;justify-content:center">Abmelden</button>';
+ g.innerHTML=orbs+'<div class="login">'+inner+'</div>';
+ $("gate-login")?.addEventListener("click",login);
+ $("gate-logout")?.addEventListener("click",logout);
 }
 
 // Navigation
