@@ -86,6 +86,24 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .dlg .card{max-width:520px;width:100%;background:#11151c}
 .form{display:grid;gap:14px}
 .small{font-size:13px;color:var(--mute)}
+.fs h3{margin-bottom:14px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.three,.four{grid-template-columns:minmax(0,1fr)}}
+.hint{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--card2);color:var(--mute);font-size:14px}.hint b{color:var(--ink)}
+.slots{display:grid;gap:10px}.slotrow{display:grid;grid-template-columns:32px minmax(0,1.4fr) auto minmax(0,1fr);gap:10px;align-items:center}
+@media(max-width:760px){.slotrow{grid-template-columns:32px minmax(0,1fr)}.slotrow .seg,.slotrow .s-alt{grid-column:2}}
+.num{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--card2);color:var(--mute);font-weight:600;font-size:14px}
+.seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid var(--line2)}
+.seg button{min-height:36px;border:0;background:transparent;color:var(--mute);border-radius:9px;padding:6px 12px;font-size:14px}
+.seg button.on[data-p=must]{background:rgba(255,95,122,.18);color:#ff8ea1}.seg button.on[data-p=optional]{background:rgba(60,224,192,.16);color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chk{display:inline-flex;margin:0;cursor:pointer}.chk input{position:absolute;opacity:0;pointer-events:none}.chk span{padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--mute);font-size:14px;min-height:40px;display:inline-flex;align-items:center}.chk input:checked+span{background:var(--grad);color:#04110e;border-color:transparent;font-weight:600}.chk input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.rotbox{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-radius:10px;background:linear-gradient(180deg,#1b212c,#12161e);border:1px solid var(--line2);font-size:14px}.chip i{font-style:normal;color:var(--hot);font-size:12px}.chip button{min-height:28px;min-width:28px;padding:0;justify-content:center;border:0;background:transparent;color:var(--mute)}
+.hold{display:inline-flex;gap:6px;align-items:center;margin:0;color:var(--ink)}.hold input{width:18px;min-height:18px;accent-color:var(--acc)}
+.badge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}.badge.must{background:rgba(255,95,122,.16);color:#ff8ea1}.badge.opt{background:rgba(60,224,192,.14);color:var(--acc)}
+.leg{font-size:12px;color:#ffd27a;font-weight:500}
+.sl{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.sl:last-child{border:0}
+.stats-l{margin:6px 0 0;padding-left:20px;color:var(--ink)}
+.empty{text-align:center;padding:36px}.empty .btn{margin-top:8px}
 /* Login */
 .gate{min-height:calc(100vh - 160px);display:grid;place-items:center;position:relative}
 .orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:-1}
@@ -142,23 +160,47 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 <section id="v-neu" class="hide">
 <h1 id="n-h">Build eintragen</h1>
 <div id="n-gate" class="card"></div>
-<form class="form card hide" id="nf">
+<form class="form hide" id="nf">
+<div class="card fs"><h3>Grunddaten</h3>
 <div class="two">
-<div><label for="n-t">Titel</label><input id="n-t" required placeholder="z. B. Umbrella PvE Burst"></div>
-<div><label for="n-a">Autor</label><input id="n-a" required placeholder="Ingame- oder Discord-Name"></div>
+<div><label for="n-t">Titel</label><input id="n-t" required maxlength="100" placeholder="z. B. Umbrella PvE Burst"></div>
+<div><label for="n-a">Autor</label><input id="n-a" required maxlength="60"></div>
 </div>
 <div class="two">
-<div><label for="n-p">Martial Path</label><select id="n-p"></select></div>
-<div><label for="n-l">Link zum Build-Planer</label><input id="n-l" type="url" placeholder="https://www.wherewindsmeetgame.org/tools/build-planner…"></div>
+<div><label>Einsatz</label><div class="chips" id="n-tags"></div></div>
+<div><label for="n-v">Patch</label><select id="n-v"></select></div>
 </div>
-<div><label>Tags</label><div class="row" id="n-tags"></div></div>
+</div>
+
+<div class="card fs"><h3>Waffen</h3>
 <div class="two">
-<div><label for="n-m">Must-haves (eine Zeile pro Eintrag, Notiz nach „:“)</label><textarea id="n-m" rows="5" placeholder="Sword Morph: Kern des Builds"></textarea></div>
-<div><label for="n-o">Optional (eine Zeile pro Eintrag)</label><textarea id="n-o" rows="5" placeholder="Wildfire Spark: gegen Gruppen"></textarea></div>
+<div><label for="n-w1">Hauptwaffe</label><select id="n-w1" required></select></div>
+<div><label for="n-w2">Zweitwaffe</label><select id="n-w2" required></select></div>
 </div>
-<div><label for="n-r">Rotationen (eine pro Zeile: Name = Aktionen mit Komma, „:h“ = halten)</label><textarea id="n-r" rows="4" placeholder="Opener Boss = martial, light, light, light:h, swap, special"></textarea><p class="small" id="n-acts"></p></div>
-<div><label for="n-v">Patch</label><input id="n-v" value="2.4" style="max-width:160px"></div>
-<div><label for="n-d">Tipps</label><textarea id="n-d" rows="3"></textarea></div>
+<p class="hint" id="n-path">Wähle zwei Waffen, der Martial Path ergibt sich daraus.</p>
+</div>
+
+<div class="card fs"><h3>Inner Ways</h3><p class="small">Pro Slot: Inner Way wählen und markieren, ob er Pflicht ist oder getauscht werden kann. Bei „Optional“ kannst du eine Alternative angeben.</p><div id="n-iw" class="slots"></div></div>
+
+<div class="card fs"><h3>Mystic Skills</h3><div id="n-ms" class="slots"></div></div>
+
+<div class="card fs"><h3>Gear-Sets und Stats</h3>
+<div class="three">
+<div><label for="n-g1">Waffe und Schmuck</label><select id="n-g1"></select></div>
+<div><label for="n-g2">Rüstung</label><select id="n-g2"></select></div>
+<div><label for="n-g3">Bogen und Ring (optional)</label><select id="n-g3"></select></div>
+</div>
+<label style="margin-top:16px">Stat-Priorität (wichtigster zuerst)</label>
+<div class="four" id="n-st"></div>
+</div>
+
+<div class="card fs"><h3>Rotationen</h3><div id="n-rot"></div><button type="button" id="n-rot-add">+ Rotation hinzufügen</button></div>
+
+<div class="card fs"><h3>Erklärung</h3>
+<label for="n-d">Tipps und Erklärungen zum Build</label><textarea id="n-d" rows="5" placeholder="Worauf kommt es an? Wann welche Alternative?"></textarea>
+<label for="n-l" style="margin-top:14px">Link zum Build-Planer (optional)</label><input id="n-l" type="url" placeholder="https://www.wherewindsmeetgame.org/tools/build-planner…">
+</div>
+
 <div class="row"><button class="pri" type="submit" id="n-s">Build speichern</button><button type="button" id="n-x" class="hide">Abbrechen</button><span class="small" id="n-msg"></span></div>
 </form>
 </section>
@@ -262,7 +304,6 @@ const slots=a=>[kb[a]?.k,kb[a]?.m].filter(Boolean);
 function keyChip(x,cls=""){const {a,h}=step(x);const s=slots(a);const txt=s.length?s.map(z=>z.in).join(" / "):"?";const hold=h||s.some(z=>z.hold);return `<span class="key ${cls}">${esc(txt)}${hold?'<span class="h">halten</span>':""}<small>${esc(AN[a]||a)}</small></span>`}
 
 // Datenbank
-const fromRow=r=>({id:r.id,owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:r.daten?.link||PL,eintraege:r.daten?.eintraege||[],rot:r.daten?.rot||[],tipp:r.daten?.tipp||"",geaendert:r.geaendert_am});
 async function loadBuilds(){
  if(!sb){status("Datenbank nicht erreichbar.");return}
  const {data,error}=await sb.from("builds").select("*").order("geaendert_am",{ascending:false});
@@ -294,36 +335,54 @@ async function checkMember(session){
 }
 if(sb)sb.auth.onAuthStateChange((ev,session)=>{if(["INITIAL_SESSION","SIGNED_IN","SIGNED_OUT"].includes(ev))setTimeout(()=>checkMember(session),0)});
 
+// Spieldaten (Quelle: wherewindsmeetgame.org Build-Planer)
+const G={"paths":[["Bellstrike - Bolt",["Trialedge Spear","Peakwane Spear"],["Sacred Sunderpoint","Fuliang Nocturne","Lucid Judicature","Eternal Spoils"]],["Silkbind - Wings",["Museflow Waist Drum","Willowbend Fan"],["Harmony Song","Blade's Will","Ink and Strings","Zephyr Whispers"]],["Bellstrike - Splendor",["Nameless Sword","Nameless Spear"],["Sword Morph","Battle Anthem","Mountain's Might","Wildfire Spark"]],["Bellstrike - Umbra",["Strategic Sword","Heavenquaker Spear"],["Sword Horizon","Adaptive Steel","Insightful Strike","Wolfchaser's Art"]],["Bamboocut - Wind",["Infernal Twinblades","Mortal Rope Dart"],["Echoes of Oblivion","Breaking Point","Riptide Reflex","Vendetta"]],["Bamboocut - Dust",["Everspring Umbrella","Unfettered Rope Dart"],["Phantom Rally","Light Anew","Song of Tang","Towline Sweep"]],["Bamboocut - Kite",["Heavenwill Gauntlets","Skygrasp Rope Dart"],["Soaring High","Celestial Vigor","Empirical Edge","Sky Gripped"]],["Bamboocut - Draught",["Skystrike Gauntlets","Riven Twinblades"],["Eonpour","Mistwing","Skyspeak","Volutefit"]],["Silkbind - Jade",["Vernal Umbrella","Inkwell Fan"],["Blossom Barrage","Flying Gourds","Star Reacher","Thunderous Bloom"]],["Silkbind - Deluge",["Panacea Fan","Soulshade Umbrella"],["Royal Remedy","Esoteric Revival","Mending Loom","Restoring Blossom"]],["Stonesplit - Might",["Thundercry Blade","Stormbreaker Spear"],["Exquisite Scenery","Art of Resistance","Rock Solid","Trapped Beast"]],["Stonesplit - Strength",["Snowparting Blade","Phalanxbane Blade"],["Frost-Clad Night","Steadfast Devotion","Throat-Piercing Art","Wildfire Surge"]]],"iwAll":["Bitter Seasons","Divine Roulette","Envigorated Warrior","Evasive Charge","Evening Snow","Fivefold Bleed","Fury Harvest","Heart of Fire","Light and Shadow Alike","Moonlit Expanse","Morale Chant","Sandswirl Tail","Seasonal Edge","Shadow Assault","Steadfast Stance","Vital Leech","Wind Beneath Wings"],"mystic":["Blinding Mist","Bursting Nine","Celestial Seize","Cloud Steps","Contortion","Cyclone Spin","Divine Counter","Dragon Head","Dragon's Breath","Drunken Poet","Flaming Meteor","Flute of the Tides","Free Morph","Ghost Bind","Ghostly Steps","Golden Body","Goosy Slide","Guardian Palm","Honking Havoc","Leaping Toad","Lion's Roar","Meridian Touch","Nightborne Glow","Paired Radiance","Serene Breeze","Snow Lion Form","Soaring Spin","Star Shift","Still Waters","Tai Chi","Talon Strike","Touch of Death","Veil of Stillness","Wind Sense","Wolflike Frenzy","World to Sword","Yaksha Rush"],"gear":[["Cloudshear","Etherwrath","Frostgleam","Hawkwing","Ivorybloom","Jadeware","Mistwillow","Rainwhisper","Shattered Ridge","Stars Align","Swallowcall","Swaying Heights","Swift Gale","Tiltrim"],["Agile Steps","Beyond the Chill","Brimflow","Calmwaters","Eaglerise","Flawless Defense","Formbend","Honorbound","Jade Embrace","Moonflare","Obsidian Armor","Reinchime","Ripple Step","Shadecrest","Whirlsnow"],["Fletchlodge","Shadowchase","Stringshock"]],"stats":["Min. Physical Attack","Max. Physical Attack","Precision","Critical","Direct Critical","Critical DMG Bonus","Affinity","Direct Affinity","Affinity DMG Bonus"]};
+const W2P={};G.paths.forEach(([p,ws])=>ws.forEach(w=>W2P[w]=p));
+const LEG=new Set(G.paths.map(x=>x[2][0]));
+const PATCHES=["2.4","2.3","2.2","2.1","2.0"];
+const opt=(v,t,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(t??v)}</option>`;
+const weaponOpts=sel=>opt("","Waffe wählen",!sel)+G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,w===sel)).join("")}</optgroup>`).join("");
+const iwOpts=sel=>opt("","Inner Way wählen",!sel)+`<optgroup label="Allgemein">${G.iwAll.map(n=>opt(n,n,n===sel)).join("")}</optgroup>`+G.paths.map(([p,,iw])=>`<optgroup label="${esc(p)}">${iw.map(n=>opt(n,LEG.has(n)?n+" ★":n,n===sel)).join("")}</optgroup>`).join("");
+const msOpts=sel=>opt("","Mystic Skill wählen",!sel)+G.mystic.map(n=>opt(n,n,n===sel)).join("");
+const listOpts=(arr,ph,sel)=>opt("",ph,!sel)+arr.map(n=>opt(n,n,n===sel)).join("");
+const actOpts=()=>ACTS.filter(a=>!a[0].startsWith("team_")).concat(ACTS.filter(a=>a[0].startsWith("team_"))).map(([a,n])=>opt(a,n)).join("");
+
+const fromRow=r=>{const d=r.daten||{};return {id:r.id,owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],gear:d.gear||["","",""],stats:d.stats||[],rot:d.rot||[],tipp:d.tipp||"",geaendert:r.geaendert_am}};
+
 // Liste
 $("fp").innerHTML='<option value="">Alle</option>'+PATHS.map(p=>`<option>${p}</option>`).join("");
 $("ft").innerHTML='<option value="">Alle</option>'+TAGS.map(t=>`<option>${t}</option>`).join("");
-$("n-p").innerHTML=PATHS.map(p=>`<option>${p}</option>`).join("");
-$("n-tags").innerHTML=TAGS.map(t=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 10px 0 0;color:var(--ink)"><input type="checkbox" value="${t}" style="width:20px;min-height:20px">${t}</label>`).join("");
-$("n-acts").textContent="Mögliche Aktionen: "+ACTS.map(a=>a[0]).join(", ");
 function renderList(){
  const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value;
- const r=all().filter(b=>(!p||b.path===p)&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path).toLowerCase().includes(q)));
- $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta">von ${esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<p>Keine Builds gefunden.</p>';
+ const r=all().filter(b=>(!p||b.path===p)&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
+ $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta">${esc(b.waffen.filter(Boolean).join(" + "))}</div><div class="meta">von ${esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
 }
 ["q","fp","ft"].forEach(i=>$(i).addEventListener("input",renderList));
 
 // Detail
 let pick=null;
+const badge=p=>p==="must"?'<span class="badge must">Pflicht</span>':'<span class="badge opt">Optional</span>';
+const slotCards=arr=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${esc(x.name)}${LEG.has(x.name)?' <span class="leg">★ Legendär</span>':""}</b>${badge(x.prio)}</div>${x.prio!=="must"&&x.alt?`<div class="meta">Alternative: ${esc(x.alt)}</div>`:""}</div>`).join("")||'<p class="meta">Nichts eingetragen.</p>';
 function renderDetail(id){
  const b=all().find(x=>x.id===id);
  if(!b){$("v-detail").innerHTML='<p>Build nicht gefunden. <a href="#builds">Zur Liste</a></p>';return}
  const mine=user&&member&&b.owner===user.id;
- const li=p=>b.eintraege.filter(e=>e[1]===p).map(e=>`<li><b>${esc(e[0])}</b>${e[2]?`<div class="meta">${esc(e[2])}</div>`:""}</li>`).join("")||'<li class="meta">Keine Einträge</li>';
- const safeLink=/^https:\/\//.test(b.link)?b.link:PL;
+ const link=/^https:\/\//.test(b.link)?b.link:"";
+ const gl=[["Waffe und Schmuck",b.gear[0]],["Rüstung",b.gear[1]],["Bogen und Ring",b.gear[2]]].filter(x=>x[1]);
  $("v-detail").innerHTML=`<p><a href="#builds">← Alle Builds</a></p>
  <div class="path">${esc(b.path)}</div><h1>${esc(b.titel)}</h1>
  <div class="row"><span class="meta">von ${esc(b.autor)} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
- <p class="row"><a class="btn" href="${esc(safeLink)}" target="_blank" rel="noopener">Gear, Inner Ways und Mystic Skills im Build-Planer ansehen ↗</a>${mine?'<button id="d-edit">Bearbeiten</button><button id="d-del">Löschen</button>':""}</p>
+ <p class="row" style="margin-top:14px">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Im Build-Planer öffnen ↗</a>`:""}${mine?'<button id="d-edit">Bearbeiten</button><button id="d-del">Löschen</button>':""}</p>
  <p class="small" id="d-msg"></p>
- <div class="two"><div class="card"><h3 class="must">Must-haves</h3><ul class="list">${li("must")}</ul></div><div class="card"><h3 class="opt">Optional</h3><ul class="list">${li("optional")}</ul></div></div>
- <h2 style="margin-top:28px">Rotationen</h2>
- ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><div><h3>${esc(r.name)}</h3><div class="meta">${esc(r.sit||"")}</div></div><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:12px">${r.s.map(a=>keyChip(a)).join('<span class="arrow">→</span>')}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
- ${b.tipp?`<h2 style="margin-top:28px">Tipps</h2><p style="white-space:pre-line">${esc(b.tipp)}</p>`:""}
+ <div class="two">
+  <div class="card"><h3>Waffen</h3>${b.waffen.filter(Boolean).map((w,i)=>`<div class="sl"><span class="meta">${i?"Zweitwaffe":"Hauptwaffe"}</span><b>${esc(w)}</b></div>`).join("")}</div>
+  <div class="card"><h3>Gear-Sets</h3>${gl.map(x=>`<div class="sl"><span class="meta">${x[0]}</span><b>${esc(x[1])}</b></div>`).join("")||'<p class="meta">Nichts eingetragen.</p>'}${b.stats.length?`<div class="meta" style="margin-top:10px">Stat-Priorität</div><ol class="stats-l">${b.stats.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}</div>
+  <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
+  <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms)}</div>
+ </div>
+ <h2 style="margin-top:32px">Rotationen</h2>
+ ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:14px">${r.s.map(a=>keyChip(a)).join('<span class="arrow">→</span>')}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
+ ${b.tipp?`<h2 style="margin-top:32px">Erklärung</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(b.tipp)}</p></div>`:""}
  <p class="small">Tasten nach deiner Belegung. <a href="#tasten">Belegung ändern</a></p>`;
  document.querySelectorAll("[data-tr]").forEach(a=>a.addEventListener("click",()=>{pick=a.dataset.tr}));
  $("d-edit")?.addEventListener("click",()=>{editId=b.id;location.hash="neu"});
@@ -337,39 +396,61 @@ function renderDetail(id){
 }
 
 // Eintragen / Bearbeiten
-let editId=null;
-const rotText=rot=>rot.map(r=>r.name+" = "+r.s.join(", ")).join("\n");
-const entText=(e,p)=>e.filter(x=>x[1]===p).map(x=>x[0]+(x[2]?": "+x[2]:"")).join("\n");
+let editId=null,rots=[],formFor=undefined;
+function slotRow(kind,i,v){v=v||{};const prio=v.prio||"must";const o=kind==="iw"?iwOpts:msOpts;
+ return `<div class="slotrow" data-k="${kind}" data-i="${i}"><span class="num">${i+1}</span><select class="s-name" aria-label="Slot ${i+1}">${o(v.name)}</select><div class="seg" role="group"><button type="button" class="${prio==="must"?"on":""}" data-p="must">Pflicht</button><button type="button" class="${prio!=="must"?"on":""}" data-p="optional">Optional</button></div><select class="s-alt ${prio==="must"?"hide":""}" aria-label="Alternative">${o(v.alt).replace(kind==="iw"?"Inner Way wählen":"Mystic Skill wählen","Alternative (optional)")}</select></div>`}
+function bindSlots(){document.querySelectorAll(".slotrow .seg button").forEach(b=>b.onclick=()=>{const r=b.closest(".slotrow");r.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));r.querySelector(".s-alt").classList.toggle("hide",b.dataset.p==="must")})}
+const readSlots=k=>[...document.querySelectorAll(`.slotrow[data-k="${k}"]`)].map(r=>({name:r.querySelector(".s-name").value,prio:r.querySelector(".seg .on").dataset.p,alt:r.querySelector(".seg .on").dataset.p==="must"?"":r.querySelector(".s-alt").value}));
+function updPath(){const a=W2P[$("n-w1").value],b=W2P[$("n-w2").value];$("n-path").innerHTML=a?`Martial Path: <b>${esc(a)}</b>${b&&b!==a?` + ${esc(b)}`:""}`:"Wähle zwei Waffen, der Martial Path ergibt sich daraus."}
+function drawRots(){
+ $("n-rot").innerHTML=rots.map((r,ri)=>`<div class="rotbox" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="Name, z. B. Opener Boss" aria-label="Name der Rotation" style="flex:1"><button type="button" class="x r-del" aria-label="Rotation entfernen">×</button></div>
+ <div class="steps" style="margin:12px 0">${r.s.length?r.s.map((x,si)=>{const {a,h}=step(x);return `<span class="chip">${esc(AN[a]||a)}${h?' <i>halten</i>':""}<button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`}).join('<span class="arrow">→</span>'):'<span class="meta">Noch keine Schritte.</span>'}</div>
+ <div class="row"><select class="r-act" aria-label="Aktion" style="flex:1;min-width:200px">${actOpts()}</select><label class="hold"><input type="checkbox" class="r-hold">halten</label><button type="button" class="r-add">+ Schritt</button></div></div>`).join("");
+ document.querySelectorAll(".rotbox").forEach(bx=>{const r=rots[+bx.dataset.r];
+  bx.querySelector(".r-name").oninput=e=>r.name=e.target.value;
+  bx.querySelector(".r-del").onclick=()=>{rots.splice(+bx.dataset.r,1);drawRots()};
+  bx.querySelector(".r-add").onclick=()=>{const a=bx.querySelector(".r-act").value;r.s.push(a+(bx.querySelector(".r-hold").checked?":h":""));drawRots();document.querySelector(`.rotbox[data-r="${bx.dataset.r}"] .r-act`).value=a};
+  bx.querySelectorAll(".c-del").forEach(c=>c.onclick=()=>{r.s.splice(+c.dataset.s,1);drawRots()});
+ });
+}
+$("n-rot-add").addEventListener("click",()=>{rots.push({name:"",s:[]});drawRots()});
+$("n-w1").addEventListener("change",updPath);$("n-w2").addEventListener("change",updPath);
+function fillForm(b){
+ $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";$("n-d").value=b?.tipp||"";$("n-l").value=b?.link||"";
+ $("n-v").innerHTML=PATCHES.map(p=>opt(p,p,p===(b?.patch||PATCHES[0]))).join("");
+ $("n-tags").innerHTML=TAGS.map(t=>`<label class="chk"><input type="checkbox" value="${t}" ${b?.tags.includes(t)?"checked":""}><span>${t}</span></label>`).join("");
+ $("n-w1").innerHTML=weaponOpts(b?.waffen[0]);$("n-w2").innerHTML=weaponOpts(b?.waffen[1]);updPath();
+ $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
+ $("n-ms").innerHTML=[0,1,2,3].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();
+ $("n-g1").innerHTML=listOpts(G.gear[0],"Set wählen",b?.gear[0]);$("n-g2").innerHTML=listOpts(G.gear[1],"Set wählen",b?.gear[1]);$("n-g3").innerHTML=listOpts(G.gear[2],"Kein Set",b?.gear[2]);
+ $("n-st").innerHTML=[0,1,2,3].map(i=>`<select class="st" aria-label="Stat ${i+1}">${listOpts(G.stats,(i+1)+". Stat",b?.stats[i])}</select>`).join("");
+ rots=b?JSON.parse(JSON.stringify(b.rot)):[{name:"",s:[]}];drawRots();
+}
 function renderForm(){
  const ok=user&&member;
  $("nf").classList.toggle("hide",!ok);
  $("n-gate").classList.toggle("hide",ok);
- if(!user)$("n-gate").innerHTML='<p>Zum Eintragen melde dich mit Discord an. Nur Mitglieder unseres Gilden-Discords können Builds anlegen.</p><button class="pri" id="g-login">Mit Discord anmelden</button>';
- else if(!member)$("n-gate").innerHTML='<p>Du bist angemeldet, aber nicht als Mitglied unseres Gilden-Discords erkannt. Melde dich ab und wieder an, falls du gerade erst beigetreten bist.</p>';
- $("g-login")?.addEventListener("click",login);
  if(!ok)return;
- const b=editId&&builds.find(x=>x.id===editId);
+ const b=editId&&builds.find(x=>x.id===editId)||null;
  $("n-h").textContent=b?"Build bearbeiten":"Build eintragen";
  $("n-x").classList.toggle("hide",!b);
  $("n-msg").textContent="";
- if(b){$("n-t").value=b.titel;$("n-a").value=b.autor;$("n-p").value=b.path;$("n-l").value=b.link===PL?"":b.link;$("n-m").value=entText(b.eintraege,"must");$("n-o").value=entText(b.eintraege,"optional");$("n-r").value=rotText(b.rot);$("n-d").value=b.tipp;$("n-v").value=b.patch;document.querySelectorAll("#n-tags input").forEach(c=>c.checked=b.tags.includes(c.value))}
- else{if(!$("n-t").value&&!$("n-a").value)$("n-a").value=dname}
+ if(formFor!==editId||!$("n-w1").options.length){fillForm(b);formFor=editId}
 }
-$("n-x").addEventListener("click",()=>{const id=editId;editId=null;$("nf").reset();location.hash=id?"build-"+id:"builds"});
+$("n-x").addEventListener("click",()=>{const id=editId;editId=null;formFor=undefined;location.hash=id?"build-"+id:"builds"});
 $("nf").addEventListener("submit",async e=>{
  e.preventDefault();
- const lines=(t,p)=>$(t).value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf(":");return i>0?[x.slice(0,i).trim(),p,x.slice(i+1).trim()]:[x,p,""]});
- const bad=[];
- const rot=$("n-r").value.split("\n").map(x=>x.trim()).filter(Boolean).map((x,i)=>{const j=x.indexOf("=");const name=j>0?x.slice(0,j).trim():"Rotation "+(i+1);const s=(j>0?x.slice(j+1):x).split(",").map(y=>y.trim()).filter(Boolean);s.forEach(y=>{if(!AN[step(y).a])bad.push(y)});return {name,sit:"",s:s.filter(y=>AN[step(y).a])}}).filter(r=>r.s.length);
- if(bad.length){$("n-msg").textContent="Unbekannte Aktionen: "+bad.join(", ");return}
- const row={titel:$("n-t").value.trim(),autor:$("n-a").value.trim(),martial_path:$("n-p").value,tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value.trim(),
-  daten:{link:$("n-l").value.trim()||PL,eintraege:lines("n-m","must").concat(lines("n-o","optional")),rot,tipp:$("n-d").value.trim()}};
+ const w1=$("n-w1").value,w2=$("n-w2").value;
+ if(!w1||!w2){$("n-msg").textContent="Bitte beide Waffen wählen.";return}
+ const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:r.s})).filter(r=>r.s.length);
+ const row={titel:$("n-t").value.trim(),autor:$("n-a").value.trim(),martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
+  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),gear:[$("n-g1").value,$("n-g2").value,$("n-g3").value],stats:[...document.querySelectorAll("#n-st .st")].map(s=>s.value).filter(Boolean),rot,tipp:$("n-d").value.trim(),link:/^https:\/\//.test($("n-l").value.trim())?$("n-l").value.trim():""}};
  $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
  const {data,error}=await q;
  $("n-s").disabled=false;
  if(error){$("n-msg").textContent="Speichern fehlgeschlagen: "+error.message;return}
- editId=null;$("nf").reset();await loadBuilds();location.hash="build-"+data.id;
+ editId=null;formFor=undefined;await loadBuilds();location.hash="build-"+data.id;
 });
 
 // Tastenbelegung
