@@ -111,6 +111,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .kg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:34px}
 .ii{display:inline-flex;align-items:center;gap:4px}
 .kc{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;font:600 14px Inter,sans-serif;color:var(--ink);background:linear-gradient(180deg,#2a3240,#1a2029);border:1px solid rgba(255,255,255,.18);box-shadow:0 2px 0 #05070a,inset 0 1px 0 rgba(255,255,255,.12)}
+.kbnote.note{padding:10px 14px;border-radius:10px;background:rgba(56,214,196,.08);border:1px solid rgba(56,214,196,.25);margin:0 0 12px}tr.own td:first-child{box-shadow:inset 3px 0 0 #38d6c4}.x.rs{margin-left:6px}
 .kc.w{font-size:13px}.kc.none{border-style:dashed;color:var(--mute);background:transparent;box-shadow:none}
 .plus,.or{font-size:12px;color:var(--mute)}
 .mi{display:inline-flex;align-items:center;gap:3px}.mi em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc)}
@@ -267,19 +268,20 @@ details.card summary{cursor:pointer}
 <section id="v-tasten" class="hide">
 <h1>Meine Tastenbelegung</h1>
 <p>Klicke auf eine Taste und drücke dann die Taste, Maustaste oder scrolle, wie du es im Spiel nutzt. Alle Rotationen werden danach mit deinen Tasten angezeigt.</p>
+<p class="kbnote note"></p>
 <div class="card scroll"><table><thead><tr><th>Aktion</th><th>Tastatur</th><th>Maus</th></tr></thead><tbody id="kb"></tbody></table></div>
 <div class="row" style="margin-top:14px">
 <button id="kb-copy">Belegung als Code kopieren</button>
 <button id="kb-imp">Code importieren</button>
-<button id="kb-ex">Beispielbelegung laden</button>
-<button id="kb-reset">Alle leeren</button>
+<button id="kb-reset">Alles auf Standard zurücksetzen</button>
 <span class="small" id="kb-msg"></span>
 </div>
-<p class="small">Am Anfang ist nichts belegt. Die Beispielbelegung entspricht den Combat-Einstellungen aus dem Spiel und ist nur ein Startpunkt. Beim Ändern einer Maus-Taste kannst du klicken, das Mausrad drücken oder scrollen. Tastatur-Kombinationen wie Strg+1 gehen auch. „Halten“ heißt, die Taste muss gedrückt gehalten werden.</p>
+<p class="small">Solange du nichts änderst, gilt die Standardbelegung des Spiels (PC). Geänderte Aktionen sind markiert und lassen sich mit ↺ einzeln zurücksetzen. Beim Ändern einer Maus-Taste kannst du klicken, das Mausrad drücken oder scrollen. Tastatur-Kombinationen wie Strg+1 gehen auch. „Halten“ heißt, die Taste muss gedrückt gehalten werden.</p>
 </section>
 
 <section id="v-trainer" class="hide">
 <h1>Rotations-Trainer</h1>
+<p class="small"><span class="kbnote"></span> <a href="#tasten">Meine Tasten</a></p>
 <div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
 <div><label for="tr-sel">Rotation</label><select id="tr-sel"></select></div>
 <div style="align-self:end"><button class="pri" id="tr-go" style="width:100%;justify-content:center">Start</button></div>
@@ -327,33 +329,39 @@ const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 
 const PATHS=["Bellstrike - Bolt","Silkbind - Wings","Bellstrike - Splendor","Bellstrike - Umbra","Bamboocut - Wind","Bamboocut - Dust","Bamboocut - Kite","Bamboocut - Draught","Silkbind - Jade","Silkbind - Deluge","Stonesplit - Might","Stonesplit - Strength"];
 const TAGS=["PvE","PvP","Heal","Tank","Support"];
-// [id, Name im Spiel, Beispiel Tastatur, Beispiel Maus]
+// [id, Name im Spiel, Standard Tastatur, Standard Maus] (Standardbelegung PC laut game8, keyboardista, ofzenandcomputing)
 const ACTS=[
 ["light","Light Attack",null,"Maus links"],
-["heavy","Heavy Attack/Charged Skill",null,"Maus 4"],
-["defense","Defense",null,"Mausrad-Klick"],
-["dodge","Dodge/Sprint","SHIFT","Maus 5"],
-["deflect","Deflection",null,"Maus rechts"],
+["heavy","Heavy Attack/Charged Skill","R",null],
+["defense","Defense",null,"Maus rechts"],
+["dodge","Dodge/Sprint","SHIFT",null],
+["deflect","Deflection","E",null],
 ["martial","Martial Art Skill","Q",null],
-["special","Special Skill","E",null],
+["special","Special Skill","`",null],
 ["dual","Dual-Weapon Skill","TAB",null],
 ["execute","Execute / Interact","F",null],
 ["swap","Switch Weapon",null,"Mausrad runter"],
 ["bow","Switch to Bow",null,"Mausrad hoch"],
 ["mystic_1","Mystic Skill 1","1",null],["mystic_2","Mystic Skill 2","2",null],["mystic_3","Mystic Skill 3","3",null],["mystic_4","Mystic Skill 4","4",null],
 ["still_water","Still Water","1",null],
-["lock","Lock","R",null],
+["lock","Lock",null,"Mausrad-Klick"],
 ["bow_shoot","Bow and Arrow - Shoot",null,"Maus links"],
 ["bow_aim","Bow and Arrow - Aiming",null,"Maus rechts"],
 ["team_1","Select Teammate 1","STRG+1",null],["team_2","Select Teammate 2","STRG+2",null],["team_3","Select Teammate 3","STRG+3",null],["team_4","Select Teammate 4","STRG+4",null],["team_5","Select Teammate 5","STRG+5",null]];
 const AN=Object.fromEntries(ACTS.map(a=>[a[0],a[1]]));
 const HOLD=400;
 const def=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:null,m:null}]));
-const EX=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:a[2]?{in:a[2],hold:false}:null,m:a[3]?{in:a[3],hold:false}:null}]));
+const STD=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:a[2]?{in:a[2],hold:false}:null,m:a[3]?{in:a[3],hold:false}:null}]));
 const PL="https://www.wherewindsmeetgame.org/tools/build-planner";
 
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let kb=Object.assign(def(),ls.get("wwm-kb2",{}));
+// Eigene Belegung = nur geänderte Aktionen (ov). Alles andere kommt aus der Standardbelegung.
+let ov=ls.get("wwm-kb2",{});if(!ov||typeof ov!=="object")ov={};
+let kb={};
+function effKb(){const st=STD();kb=Object.fromEntries(ACTS.map(([a])=>[a,ov[a]?ov[a]:st[a]]))}
+effKb();
+const isStd=()=>!ACTS.some(([a])=>ov[a]);
+const touch=a=>{if(!ov[a])ov[a]=JSON.parse(JSON.stringify(kb[a]));kb[a]=ov[a]};
 let builds=[];      // aus der Datenbank
 let user=null,member=false,dname="";
 const all=()=>builds;
@@ -366,13 +374,13 @@ const status=t=>{$("status").textContent=t};
 // Eingaben benennen
 const MODS={Control:"STRG",Alt:"ALT",Shift:"SHIFT",Meta:"META"};
 const SPEC={" ":"LEERTASTE",ArrowUp:"PFEIL HOCH",ArrowDown:"PFEIL RUNTER",ArrowLeft:"PFEIL LINKS",ArrowRight:"PFEIL RECHTS",Escape:"ESC",CapsLock:"CAPS"};
-const baseKey=e=>{if(MODS[e.key])return MODS[e.key];let m=/^Digit(\d)$/.exec(e.code);if(m)return m[1];m=/^Numpad(\w+)$/.exec(e.code);if(m)return "NUM "+m[1].toUpperCase();if(SPEC[e.key])return SPEC[e.key];return e.key.toUpperCase()};
+const baseKey=e=>{if(MODS[e.key])return MODS[e.key];if(e.code==="Backquote")return "`";let m=/^Digit(\d)$/.exec(e.code);if(m)return m[1];m=/^Numpad(\w+)$/.exec(e.code);if(m)return "NUM "+m[1].toUpperCase();if(SPEC[e.key])return SPEC[e.key];return e.key.toUpperCase()};
 const combo=e=>{const p=[];if(e.ctrlKey&&e.key!=="Control")p.push("STRG");if(e.altKey&&e.key!=="Alt")p.push("ALT");if(e.shiftKey&&e.key!=="Shift")p.push("SHIFT");p.push(baseKey(e));return p.join("+")};
 const mouseOf=b=>({0:"Maus links",1:"Mausrad-Klick",2:"Maus rechts",3:"Maus 4",4:"Maus 5"}[b]||"Maus "+(b+1));
 const wheelOf=e=>e.deltaY<0?"Mausrad hoch":"Mausrad runter";
 const slots=a=>[kb[a]?.k,kb[a]?.m].filter(Boolean);
 // Icons für Tasten, Maus und Halten
-const KL={STRG:"Strg",SHIFT:"⇧ Shift",TAB:"Tab ⇥",LEERTASTE:"Leertaste",ESC:"Esc",CAPS:"⇪ Caps",ALT:"Alt",META:"Win",ENTER:"Enter ↵",BACKSPACE:"⌫","PFEIL HOCH":"↑","PFEIL RUNTER":"↓","PFEIL LINKS":"←","PFEIL RECHTS":"→"};
+const KL={"`":"^ / `",STRG:"Strg",SHIFT:"⇧ Shift",TAB:"Tab ⇥",LEERTASTE:"Leertaste",ESC:"Esc",CAPS:"⇪ Caps",ALT:"Alt",META:"Win",ENTER:"Enter ↵",BACKSPACE:"⌫","PFEIL HOCH":"↑","PFEIL RUNTER":"↓","PFEIL LINKS":"←","PFEIL RECHTS":"→"};
 const MS={"Maus links":"L","Maus rechts":"R","Mausrad-Klick":"M","Maus 4":"4","Maus 5":"5","Mausrad hoch":"U","Mausrad runter":"D"};
 function mouseSvg(w){const on=c=>c?'class="hl"':'';
  return `<svg class="ms" viewBox="0 0 30 42" aria-hidden="true"><rect x="5" y="3" width="22" height="36" rx="11" class="bd"/><path d="M16 3A11 11 0 0 0 5 14v4h11z" ${on(w==="L")}/><path d="M16 3a11 11 0 0 1 11 11v4H16z" ${on(w==="R")}/><rect x="13.5" y="7" width="5" height="8" rx="2.5" class="${"MUD".includes(w)?"hl":"wh"}"/><rect x="1.5" y="20" width="4" height="6" rx="1.5" class="${w==="5"?"hl":"sd"}"/><rect x="1.5" y="27.5" width="4" height="6" rx="1.5" class="${w==="4"?"hl":"sd"}"/>${w==="U"?'<path d="M16 0l-3 4h6z" class="ar"/>':""}${w==="D"?'<path d="M16 22l-3-4h6z" class="ar"/>':""}</svg>`}
@@ -688,23 +696,25 @@ $("nf").addEventListener("submit",async e=>{
 
 // Tastenbelegung
 let cap=null,capMod=null;
-const save=()=>ls.set("wwm-kb2",kb);
+const save=()=>{ls.set("wwm-kb2",ov);kbNote()};
+function kbNote(){const n=ACTS.filter(([a])=>ov[a]).length;const t=n?`Eigene Belegung aktiv (${n} ${n===1?"Aktion":"Aktionen"} geändert, Rest = Standard).`:"Du nutzt gerade die Standardbelegung des Spiels. Ändere einzelne Aktionen, wenn du anders spielst.";document.querySelectorAll(".kbnote").forEach(e=>e.textContent=t)}
 function slotHtml(a,t){const s=kb[a][t];const w=cap&&cap.a===a&&cap.t===t;
  return `<div class="slot"><button class="cap ${w?"wait":""}" data-a="${a}" data-t="${t}">${w?(t==="k"?"Taste drücken …":"Klicken / scrollen …"):(s?inputIcon(s.in,false):"—")}</button>${s?`<label><input type="checkbox" data-hold="${a}|${t}" ${s.hold?"checked":""} ${/Mausrad (hoch|runter)/.test(s.in)?"disabled":""}>halten</label><button class="x" data-clr="${a}|${t}" aria-label="Leeren">×</button>`:""}${t==="m"?`<select class="msel" data-msel="${a}" aria-label="Maustaste auswählen" title="Maustaste aus Liste wählen"><option value="">Liste …</option>${MLIST.map(m=>`<option>${m}</option>`).join("")}</select>`:""}</div>`}
 const MLIST=["Maus links","Maus rechts","Mausrad-Klick","Maus 4","Maus 5","Mausrad hoch","Mausrad runter"];
 function renderKb(){
- $("kb").innerHTML=ACTS.map(([a,n])=>`<tr><td>${esc(n)}</td><td>${slotHtml(a,"k")}</td><td>${slotHtml(a,"m")}</td></tr>`).join("");
+ $("kb").innerHTML=ACTS.map(([a,n])=>`<tr class="${ov[a]?"own":""}"><td>${esc(n)}${ov[a]?`<button class="x rs" data-rs="${a}" title="Auf Standard zurücksetzen" aria-label="Auf Standard zurücksetzen">↺</button>`:""}</td><td>${slotHtml(a,"k")}</td><td>${slotHtml(a,"m")}</td></tr>`).join("");
  document.querySelectorAll(".cap").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const n={a:b.dataset.a,t:b.dataset.t};cap=cap&&cap.a===n.a&&cap.t===n.t?null:n;capMod=null;renderKb()}));
- document.querySelectorAll("[data-hold]").forEach(c=>c.addEventListener("change",()=>{const [a,t]=c.dataset.hold.split("|");kb[a][t].hold=c.checked;save()}));
- document.querySelectorAll("[data-clr]").forEach(c=>c.addEventListener("click",()=>{const [a,t]=c.dataset.clr.split("|");kb[a][t]=null;save();renderKb()}));
+ document.querySelectorAll("[data-hold]").forEach(c=>c.addEventListener("change",()=>{const [a,t]=c.dataset.hold.split("|");touch(a);kb[a][t].hold=c.checked;save()}));
+ document.querySelectorAll("[data-clr]").forEach(c=>c.addEventListener("click",()=>{const [a,t]=c.dataset.clr.split("|");touch(a);kb[a][t]=null;save();renderKb()}));
  document.querySelectorAll("[data-msel]").forEach(c=>c.addEventListener("change",()=>{if(!c.value)return;cap={a:c.dataset.msel,t:"m"};setCap(c.value)}));
- const ov=$("capov");ov.classList.toggle("hide",!(cap&&cap.t==="m"));
+ document.querySelectorAll("[data-rs]").forEach(c=>c.addEventListener("click",()=>{delete ov[c.dataset.rs];effKb();save();renderKb()}));
+ $("capov").classList.toggle("hide",!(cap&&cap.t==="m"));kbNote();
  if(cap&&cap.t==="m"&&!capGuard){capGuard=true;history.pushState({wwmcap:1},"",location.href)}
 }
 let capGuard=false;
 // Seitentaste „Zurück“ landet wegen pushState auf derselben Adresse: im Erfassungsmodus als Maus 4 werten
 window.addEventListener("popstate",()=>{if(cap&&cap.t==="m")setCap("Maus 4");capGuard=false});
-function setCap(v){const old=kb[cap.a][cap.t];kb[cap.a][cap.t]={in:v,hold:/Mausrad (hoch|runter)/.test(v)?false:!!old?.hold};cap=null;capMod=null;save();renderKb()}
+function setCap(v){touch(cap.a);const old=kb[cap.a][cap.t];kb[cap.a][cap.t]={in:v,hold:/Mausrad (hoch|runter)/.test(v)?false:!!old?.hold};cap=null;capMod=null;save();renderKb()}
 document.addEventListener("keydown",e=>{if(!cap)return;e.preventDefault();if(e.key==="Escape"){cap=null;renderKb();return}
  if(cap.t!=="k")return;if(MODS[e.key]){capMod=MODS[e.key];return}capMod=null;setCap(combo(e))},true);
 document.addEventListener("keyup",e=>{if(!cap||cap.t!=="k")return;if(MODS[e.key]&&capMod===MODS[e.key])setCap(capMod)},true);
@@ -721,12 +731,11 @@ document.addEventListener("wheel",e=>{if(!cap||cap.t!=="m")return;e.preventDefau
 // Seitentasten (Zurück/Vor) im Erfassungsmodus und im Trainer nicht als Browser-Navigation werten
 window.addEventListener("mouseup",e=>{if((e.button===3||e.button===4)&&(cap||on||(e.button===swBtn&&performance.now()<swallowUntil)))e.preventDefault()},true);
 $("kb-copy").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(kb))));try{await navigator.clipboard.writeText(code);$("kb-msg").textContent="Code kopiert."}catch(e){$("kb-msg").textContent="Kopieren nicht möglich. Code: "+code}});
-$("kb-reset").addEventListener("click",()=>{kb=def();save();renderKb();$("kb-msg").textContent="Alle Tasten geleert."});
-$("kb-ex").addEventListener("click",()=>{kb=EX();save();renderKb();$("kb-msg").textContent="Beispielbelegung geladen."});
+$("kb-reset").addEventListener("click",()=>{ov={};effKb();save();renderKb();$("kb-msg").textContent="Standardbelegung wiederhergestellt."});
 $("kb-imp").addEventListener("click",()=>{$("dlg").classList.remove("hide");$("imp-t").value="";$("imp-msg").textContent="";$("imp-t").focus()});
 $("imp-x").addEventListener("click",()=>$("dlg").classList.add("hide"));
 const cleanSlot=s=>s&&typeof s.in==="string"?{in:s.in.slice(0,24),hold:!!s.hold}:null;
-$("imp-ok").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("imp-t").value.trim()))));for(const [a] of ACTS)if(o[a])kb[a]={k:cleanSlot(o[a].k),m:cleanSlot(o[a].m)};save();renderKb();$("dlg").classList.add("hide");$("kb-msg").textContent="Belegung importiert."}catch(e){$("imp-msg").textContent="Der Code ist ungültig."}});
+$("imp-ok").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("imp-t").value.trim()))));const st=STD();for(const [a] of ACTS)if(o[a]){const v={k:cleanSlot(o[a].k),m:cleanSlot(o[a].m)};if(JSON.stringify(v)===JSON.stringify(st[a]))delete ov[a];else ov[a]=v}effKb();save();renderKb();$("dlg").classList.add("hide");$("kb-msg").textContent="Belegung importiert."}catch(e){$("imp-msg").textContent="Der Code ist ungültig."}});
 
 // Trainer
 let seq=[],pos=0,t0=0,on=false,streak=0,best=null,fails=0,held=null,wheelT=0,raf=0;
