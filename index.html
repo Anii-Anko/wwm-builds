@@ -152,6 +152,9 @@ details.card summary{cursor:pointer}
 #n-a[readonly]{opacity:.7;cursor:default}
 .setcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.setcols .setrow{grid-template-columns:minmax(0,1fr) auto auto}.setcol-h{margin:0 0 8px;font-weight:600;color:var(--ink)}.set-add{margin-top:12px}
 @media(max-width:860px){.setcols{grid-template-columns:1fr}}
+.rollgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:760px){.rollgrid{grid-template-columns:1fr}}
+.stats-l.nope{list-style:none;padding-left:0}.stats-l.nope li::before{content:"✕ ";color:#ff8ea1}
+.statcol[data-k=nicht] h4{color:#ff8ea1}
 </style>
 </head>
 <body>
@@ -222,7 +225,7 @@ details.card summary{cursor:pointer}
 
 <div class="card fs"><h3>Gear-Sets</h3><p class="small">Wähle die Sets und ob du den 2er- oder 4er-Bonus meinst. Der Bonus wird direkt angezeigt.</p><div class="setcols"><div><p class="meta setcol-h">Waffe / Schmuck</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Waffen-Set</button></div><div><p class="meta setcol-h">Rüstung</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Rüstungs-Set</button></div></div></div>
 
-<div class="card fs"><h3>Stats</h3><p class="small">Pro Ausrüstungsart beliebig viele Stats, wichtigster zuerst.</p><div id="n-stats" class="statgrid"></div></div>
+<div class="card fs"><h3>Stats</h3><p class="small">Pro Ausrüstungsart beliebig viele Stats, wichtigster zuerst. Unter „Nicht erwünscht“ Substats, die man nicht haben will.</p><div id="n-stats" class="statgrid"></div><div class="rollgrid"><div><label for="n-rw">Letzter Wert Waffe/Schmuck (Attunement)</label><select id="n-rw"></select></div><div><label for="n-ra">Letzter Wert Rüstung (Attunement)</label><select id="n-ra"></select></div></div></div>
 
 <div class="card fs"><h3>Rotationen</h3><div id="n-rot"></div><button type="button" id="n-rot-add">+ Rotation hinzufügen</button></div>
 
@@ -447,7 +450,10 @@ const setInfo=(n,t)=>{const b=SETS[SETCAT[n]]?.[n];if(!b)return "Bonus noch nich
 const OFF=["Min Physical Attack","Max Physical Attack","Attribute Attack","Precision Rate","Critical Rate","Affinity Rate","Direct Critical Rate","Direct Affinity Rate","Critical DMG Bonus","Affinity DMG Bonus","Physical Penetration","Attribute Attack Penetration","Physical DMG Bonus","Power","Agility","Momentum"];
 const DEFS=["Body","Defense","Max HP","Physical Defense","Physical Resistance","Physical DMG Reduction"];
 const HEAL=["Attribute Healing","Critical Healing Bonus","Physical Healing Bonus","Fan Healing"];
-const STATCATS=[["waffe","Waffe",OFF],["schmuck","Schmuck (Anhänger, Scheibe)",OFF.concat(DEFS,HEAL)],["ruestung","Rüstung",OFF.concat(DEFS,HEAL)],["bogen","Bogen und Ring",["Bow Weakness Hit DMG"].concat(OFF)]];
+const STATCATS=[["waffe","Waffe",OFF],["schmuck","Schmuck (Anhänger, Scheibe)",OFF.concat(DEFS,HEAL)],["ruestung","Rüstung",OFF.concat(DEFS,HEAL)],["nicht","Nicht erwünscht",OFF.concat(DEFS,HEAL)]];
+// Letzter Wert (Attunement) – Auswahl
+const ROLLW=["Physical Penetration","Formless Penetration","Bellstrike Penetration","Bamboocut Penetration","Silkbind Penetration","Stonesplit Penetration","Physical Resistance"];
+const ROLLA=[...G.paths.flatMap(p=>p[1]).flatMap(w=>[w+" Charged Skill DMG Boost",w+" Martial Art Skill DMG Boost",w+" Special Skill DMG Boost"]),"Panacea Fan Martial Art Skill Healing Boost","Panacea Fan Special Skill Healing Boost","Mortal Rope Dart Rodent DMG Boost","Boss DMG Boost","Bleeding DMG Boost","All Martial Arts DMG Boost"];
 const PATCHES=["2.4","2.3","2.2","2.1","2.0"];
 const opt=(v,t,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(t??v)}</option>`;
 const weaponOpts=sel=>opt("","Waffe wählen",!sel)+G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,w===sel)).join("")}</optgroup>`).join("");
@@ -456,7 +462,7 @@ const msOpts=sel=>opt("","Mystic Skill wählen",!sel)+G.mystic.map(n=>opt(n,n,n=
 const listOpts=(arr,ph,sel)=>opt("",ph,!sel)+arr.map(n=>opt(n,n,n===sel)).join("");
 const actOpts=()=>ACTS.filter(a=>!a[0].startsWith("team_")).concat(ACTS.filter(a=>a[0].startsWith("team_"))).map(([a,n])=>opt(a,n)).join("");
 
-const fromRow=r=>{const d=r.daten||{};return {id:r.id,quelle:r.quelle||"user",quelle_url:d.quelle_url||"",owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],sets:d.sets||(d.gear||[]).filter(Boolean).map(n=>({name:n,teile:4})),stats:Array.isArray(d.stats)?{waffe:d.stats}:(d.stats||{}),rot:d.rot||[],tipp:d.tipp||"",geaendert:r.geaendert_am}};
+const fromRow=r=>{const d=r.daten||{};return {id:r.id,quelle:r.quelle||"user",quelle_url:d.quelle_url||"",owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],sets:d.sets||(d.gear||[]).filter(Boolean).map(n=>({name:n,teile:4})),stats:Array.isArray(d.stats)?{waffe:d.stats}:(d.stats||{}),rot:d.rot||[],roll:d.roll||{},tipp:d.tipp||"",geaendert:r.geaendert_am}};
 
 // Liste
 $("fp").innerHTML='<option value="">Alle</option>'+PATHS.map(p=>`<option>${p}</option>`).join("");
@@ -520,7 +526,7 @@ function renderDetail(id){
   <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${esc(setInfo(x.name,x.teile))}</div></div>`).join(""):'<p class="meta">Nichts eingetragen.</p>'}</div>
   <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
   <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>
-  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${STATCATS.filter(([k])=>b.stats[k]?.length).map(([k,n])=>`<div class="sl"><span class="meta">${n}</span><ol class="stats-l">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ol></div>`).join("")||'<p class="meta">Nichts eingetragen.</p>'}</div></div>
+  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${STATCATS.filter(([k])=>b.stats[k]?.length).map(([k,n])=>`<div class="sl"><span class="meta">${n}</span>${k==="nicht"?`<ul class="stats-l nope">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<ol class="stats-l">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ol>`}</div>`).join("")}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Letzter Wert (Attunement)</span>${b.roll.waffe?`<div>Waffe/Schmuck: <b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div>Rüstung: <b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}${!STATCATS.some(([k])=>b.stats[k]?.length)&&!b.roll.waffe&&!b.roll.ruestung?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
  </div>
  <h2 style="margin-top:32px">Rotationen</h2>
  ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:14px">${r.s.map(a=>keyChip(a)).join('<span class="arrow">→</span>')}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
@@ -559,7 +565,7 @@ $("n-rot-add").addEventListener("click",()=>{rots.push({name:"",s:[]});drawRots(
 $("n-w1").addEventListener("change",updPath);$("n-w2").addEventListener("change",updPath);
 let fSets=[],fStats={};
 const SIDE=n=>SETCAT[n]==="Rüstung"?"a":"w";
-const setOpts=(sel,side)=>opt("","Set wählen",!sel)+Object.entries(SETS).filter(([c])=>(c==="Rüstung")===(side==="a")).map(([c,o])=>`<optgroup label="${esc(c)}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
+const setOpts=(sel,side)=>opt("","Set wählen",!sel)+Object.entries(SETS).filter(([c])=>c!=="Bogen/Ring"&&(c==="Rüstung")===(side==="a")).map(([c,o])=>`<optgroup label="${esc(c)}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
 function drawSets(){
  fSets.forEach(x=>{if(x.name)x.side=SIDE(x.name);else x.side=x.side||"w"});
  for(const side of ["w","a"]){
@@ -577,11 +583,12 @@ function drawStats(){
  document.querySelectorAll(".statcol").forEach(c=>{const k=c.dataset.k;
   c.querySelectorAll(".st").forEach(s=>s.onchange=()=>{fStats[k][+s.dataset.i]=s.value});
   c.querySelectorAll(".st-del").forEach(b=>b.onclick=()=>{fStats[k].splice(+b.dataset.i,1);drawStats()});
-  c.querySelector(".st-add").onclick=()=>{(fStats[k]=fStats[k]||[]).push("");drawStats();const l=[...c.parentNode.querySelector(`.statcol[data-k="${k}"]`).querySelectorAll(".st")].pop();l&&l.focus()};
+  c.querySelector(".st-add").onclick=()=>{(fStats[k]=fStats[k]||[]).push("");drawStats();const l=[...document.querySelectorAll(`.statcol[data-k="${k}"] .st`)].pop();l&&l.focus()};
  });
 }
 function fillForm(b){
  $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";formAutor=b?b.autor:null;$("n-d").value=b?.tipp||"";$("n-l").value=b?.link||"";
+ $("n-rw").innerHTML=listOpts(ROLLW,"Keine Angabe",b?.roll?.waffe||"");$("n-ra").innerHTML=listOpts(ROLLA,"Keine Angabe",b?.roll?.ruestung||"");
  $("n-v").innerHTML=PATCHES.map(p=>opt(p,p,p===(b?.patch||PATCHES[0]))).join("");
  $("n-tags").innerHTML=TAGS.map(t=>`<label class="chk"><input type="checkbox" value="${t}" ${b?.tags.includes(t)?"checked":""}><span>${t}</span></label>`).join("");
  $("n-w1").innerHTML=weaponOpts(b?.waffen[0]);$("n-w2").innerHTML=weaponOpts(b?.waffen[1]);updPath();
@@ -609,7 +616,7 @@ $("nf").addEventListener("submit",async e=>{
  if(!w1||!w2){$("n-msg").textContent="Bitte beide Waffen wählen.";return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:r.s})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||"Mitglied",martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
-  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:Object.fromEntries(STATCATS.map(([k])=>[k,(fStats[k]||[]).filter(Boolean)]).filter(x=>x[1].length)),rot,tipp:$("n-d").value.trim(),link:/^https:\/\//.test($("n-l").value.trim())?$("n-l").value.trim():""}};
+  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:Object.fromEntries(STATCATS.map(([k])=>[k,(fStats[k]||[]).filter(Boolean)]).filter(x=>x[1].length)),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:/^https:\/\//.test($("n-l").value.trim())?$("n-l").value.trim():""}};
  $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
  const {data,error}=await q;
