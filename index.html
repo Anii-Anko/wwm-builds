@@ -153,7 +153,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .kg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:34px}
 .ii{display:inline-flex;align-items:center;gap:4px}
 .kc{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;font:600 14px var(--fb);color:var(--ink);background:linear-gradient(180deg,var(--kc1),var(--kc2));border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);box-shadow:0 2px 0 var(--kshadow),inset 0 1px 0 color-mix(in srgb,var(--fg) 12%,transparent)}
-.kbnote.note{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);margin:0 0 12px}tr.own td:first-child{box-shadow:inset 3px 0 0 var(--acc)}.btn.sm,select.sm{min-height:36px;padding:4px 10px;font-size:13px;width:auto}
+.kbnote.note{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);margin:0 0 12px}tr.own td:first-child{box-shadow:inset 3px 0 0 var(--acc)}.pw{display:inline-flex;gap:6px;flex-wrap:wrap}.btn.sm,select.sm{min-height:36px;padding:4px 10px;font-size:13px;width:auto}
 .rsc{text-align:right;width:1%;white-space:nowrap}.kbp{margin:0 0 12px;align-items:center}.kbp label{margin:0}.kbp select{width:auto;min-width:180px}.kbp input{width:200px}
 .kc.w{font-size:13px}.kc.none{border-style:dashed;color:var(--mute);background:transparent;box-shadow:none}
 .plus,.or{font-size:12px;color:var(--mute)}
@@ -709,11 +709,11 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
 const drawRots=()=>rotEditor("n-rot",rots);
 // Private Rotationen (Tabelle rotationen, nur Besitzer)
 let pRots=[],pDel=[],pDirty=false;
-async function loadPRots(){if(!sb||!user)return;const {data,error}=await sb.from("rotationen").select("id,name,schritte").order("id");if(error)return;pRots=data.map(x=>({id:x.id,name:x.name,s:Array.isArray(x.schritte)?x.schritte.map(String):[]}));pDel=[];pDirty=false}
+async function loadPRots(){if(!sb||!user)return;const {data,error}=await sb.from("rotationen").select("id,name,schritte,waffen").order("id");if(error)return;pRots=data.map(x=>({id:x.id,name:x.name,s:Array.isArray(x.schritte)?x.schritte.map(String):[],w:Array.isArray(x.waffen)?x.waffen.map(String).slice(0,2):[]}));pDel=[];pDirty=false}
 const myBuilds=()=>builds.filter(b=>user&&b.owner===user.id);
 const PX={
- html:(r)=>`${r.id&&r.s.length?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">Trainieren</a>`:""}${r.id&&myBuilds().length?`<select class="p-tob sm" aria-label="In Build übernehmen"><option value="">In Build übernehmen …</option>${myBuilds().map(b=>`<option value="${esc(b.id)}">${esc(b.titel)}</option>`).join("")}</select>`:""}`,
- bind:(bx,r)=>{bx.querySelector("[data-ptr]")?.addEventListener("click",e=>{pick=e.currentTarget.dataset.ptr});
+ html:(r)=>`<span class="pw">${[0,1].map(k=>`<select class="p-w sm" data-k="${k}" aria-label="Weapon ${k+1}"><option value="">Weapon ${k+1} …</option>${G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,(r.w||[])[k]===w)).join("")}</optgroup>`).join("")}</select>`).join("")}</span>${r.id&&r.s.length?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">Trainieren</a>`:""}${r.id&&myBuilds().length?`<select class="p-tob sm" aria-label="In Build übernehmen"><option value="">In Build übernehmen …</option>${myBuilds().map(b=>`<option value="${esc(b.id)}">${esc(b.titel)}</option>`).join("")}</select>`:""}`,
+ bind:(bx,r)=>{bx.querySelectorAll(".p-w").forEach(sel=>sel.addEventListener("change",()=>{r.w=r.w||["",""];r.w[+sel.dataset.k]=sel.value;pDirty=true;$("pr-msg").textContent="Nicht gespeichert."}));bx.querySelector("[data-ptr]")?.addEventListener("click",e=>{pick=e.currentTarget.dataset.ptr});
   bx.addEventListener("input",()=>{pDirty=true;$("pr-msg").textContent="Nicht gespeichert."});bx.addEventListener("click",e=>{if(e.target.closest(".tool,.hbtn,.c-del"))pDirty=true});
   bx.querySelector(".p-tob")?.addEventListener("change",async e=>{const id=e.target.value;if(!id)return;e.target.disabled=true;
    const {data,error}=await sb.from("builds").select("daten").eq("id",id).single();
@@ -726,7 +726,7 @@ $("pr-add").addEventListener("click",()=>{pRots.push({name:"",s:[]});RA["pr-rot"
 $("pr-save").addEventListener("click",async()=>{const m=$("pr-msg");$("pr-save").disabled=true;m.textContent="Speichere …";let err="";
  for(const id of pDel){const {error}=await sb.from("rotationen").delete().eq("id",id);if(error)err=error.message}
  pDel=[];
- for(const [i,r] of pRots.entries()){if(!r.s.length)continue;const row={name:(r.name.trim()||"Rotation "+(i+1)).slice(0,80),schritte:r.s.slice(0,80),geaendert_am:new Date().toISOString()};
+ for(const [i,r] of pRots.entries()){if(!r.s.length)continue;const row={name:(r.name.trim()||"Rotation "+(i+1)).slice(0,80),schritte:r.s.slice(0,80),waffen:(r.w||[]).slice(0,2).map(x=>x||""),geaendert_am:new Date().toISOString()};
   if(r.id){const {error}=await sb.from("rotationen").update(row).eq("id",r.id);if(error)err=error.message}
   else{const {data,error}=await sb.from("rotationen").insert(row).select("id").single();if(error)err=error.message;else r.id=data.id}}
  $("pr-save").disabled=false;
@@ -863,7 +863,7 @@ function fillSel(){
  if(pick&&opts.some(o=>o[0]===pick))$("tr-sel").value=pick;
  loadSeq();
 }
-function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);seq=r?r.s.slice():[];trB=null}else{const b=all().find(x=>x.id===id);seq=b?b.rot[+i].s:[];trB=b||null}drawInfo();on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
+function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);seq=r?r.s.slice():[];const w=(r&&r.w||[]).filter(Boolean);trB=w.length?{priv:true,titel:r.name,path:W2P[w[0]]||"",waffen:w,ms:[]}:null}else{const b=all().find(x=>x.id===id);seq=b?b.rot[+i].s:[];trB=b||null}drawInfo();on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
 let trB=null;
 const WACT=new Set(["light","heavy","special","martial","deflect","execute"]);
 function stepCtx(sq=seq,bb=trB){const trB=bb;const ws=trB?trB.waffen.filter(Boolean):[];let w=0;return sq.map(x=>{const {a}=step(x);
@@ -874,9 +874,9 @@ function stepCtx(sq=seq,bb=trB){const trB=bb;const ws=trB?trB.waffen.filter(Bool
  const m=/^mystic_(\d)$/.exec(a);if(m&&trB){const ms=(trB.ms||[]).filter(z=>z&&z.name)[+m[1]-1];return ms?ms.name:""}
  return ""})}
 function drawInfo(){const el=$("tr-info");if(!el)return;
- if(!trB){el.innerHTML=seq.length?'<span class="meta">Private Rotation, keinem Build zugeordnet. Waffen-Hinweise gibt es, wenn du sie in einen Build übernimmst.</span>':"";el.classList.toggle("hide",!seq.length);return}
+ if(!trB){el.innerHTML=seq.length?'<span class="meta">Private Rotation ohne Waffen. Unter „Meine Rotationen“ kannst du Weapon 1 und 2 festlegen.</span>':"";el.classList.toggle("hide",!seq.length);return}
  el.classList.remove("hide");const ws=trB.waffen.filter(Boolean),ms=(trB.ms||[]).filter(z=>z&&z.name);
- el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b><a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a></b><span class="tag">${esc(trB.path||"")}</span></div>
+ el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b>${trB.priv?esc(trB.titel)+' <span class="meta">(privat)</span>':`<a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a>`}</b><span class="tag">${esc(trB.path||"")}</span></div>
  <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${i+1}. ${esc(w)}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
  <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welcher Waffe er ausgeführt wird (Start mit Waffe 1, „Switch Weapon“ wechselt).</p>`}
