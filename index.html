@@ -145,6 +145,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .tag.miss{background:rgba(255,184,77,.12);border-color:rgba(255,184,77,.35);color:#ffc977}
 .tag.r-0{color:#ffc977;border-color:rgba(255,184,77,.35)}.tag.r-1{color:#c9a6ff;border-color:rgba(170,120,255,.4)}.tag.r-2{color:#8ec0ff;border-color:rgba(79,157,255,.4)}
 details.card summary{cursor:pointer}
+.pghead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:.5em}.pghead h1{margin:0}
 </style>
 </head>
 <body>
@@ -154,7 +155,6 @@ details.card summary{cursor:pointer}
 <div class="brand"><span class="seal">风</span>Gilden-Builds</div>
 <nav id="nav" class="hide">
 <a href="#builds">Builds</a>
-<a href="#neu">Eintragen</a>
 <a href="#tasten">Meine Tasten</a>
 <a href="#trainer">Trainer</a>
 <a href="#lexikon">Lexikon</a>
@@ -170,7 +170,7 @@ details.card summary{cursor:pointer}
 <section id="v-gate" class="gate"></section>
 
 <section id="v-builds" class="hide">
-<h1>Builds der Gilde</h1>
+<div class="pghead"><h1>Builds der Gilde</h1><a class="btn pri" href="#neu">+ Build eintragen</a></div>
 <div class="filters">
 <div><label for="q">Suche</label><input id="q" placeholder="Titel, Autor, Waffe …"></div>
 <div><label for="fp">Martial Path</label><select id="fp"></select></div>
@@ -383,18 +383,22 @@ const LEG=new Set(G.paths.map(x=>x[2][0]));
 // Set-Boni (Quellen: game8.co, altchar.com; Basiswerte, steigen mit Ausrüstungsstufe)
 const SETS={
 "Waffe/Schmuck":{
-"Cloudshear":null,"Etherwrath":["Min Physical Attack +1","Jeder Treffer +1% Angriff (8 s, max. 5 Stapel). Bei 5 Stapeln +4 Attribute Attack Penetration für Martial-Trigger. Perfect Dodge gibt 5 Stapel."],
-"Frostgleam":null,"Hawkwing":["Affinity Rate +0,1%","Affinity-Treffer: +2% Physical Attack für 5 s, bis 5 Stapel."],
-"Ivorybloom":["Critical Rate +0,1%","Bei vollen HP: +5% Crit-Chance und +15% Crit-Effekt."],
 "Jadeware":["Max Physical Attack +1","Martial Art Skill: +10% Affinity DMG und +7,5% Direct Affinity Rate gegen passende Ziele (10 s, alle 12 s)."],
+"Hawkwing":["Affinity Rate +0,1%","Affinity-Treffer: +2% Physical Attack für 5 s, bis 5 Stapel."],
+"Cleftpeak":null,
 "Mistwillow":["Precision Rate +0,1%","Heavy Attacks geben Light Attacks/Projektilen +10% DMG für 15 s und umgekehrt. Beides aktiv: Veil of the Willow."],
-"Rainwhisper":["Precision Rate +0,1%","+10% Critical DMG und Heilung, +15% zusätzlich mit eigenem HP-Schild."],
-"Shattered Ridge":["Min Physical Attack +1","Jeder Treffer +1% HP-DMG für 5 s, max. 5 Stapel; bei 5 Stapeln +8% auf bestimmte Angriffe. Erfolgreicher Deflect gibt 5 Stapel."],
-"Stars Align":["Min Physical Attack +1","Stapel (max. 5, 5 s) geben +3% Martial Art Skill DMG plus Distanzbonus. Treffer kostet 1 Stapel."],
+"Ivorybloom":["Critical Rate +0,1%","Bei vollen HP: +5% Crit-Chance und +15% Crit-Effekt."],
 "Swallowcall":["Min Physical Attack +1","Light Attacks: +12% HP-DMG und +6% DMG gegen Ziele unter 40% Qi oder mit Qi-Anomalie."],
-"Swaying Heights":["Min Physical Attack +1","+5% DMG gegen Ziele über 50% HP, +1% je weitere 5% HP, bis +10%."],
+"Starweave":null,
+"Etherwrath":["Min Physical Attack +1","Jeder Treffer +1% Angriff (8 s, max. 5 Stapel). Bei 5 Stapeln +4 Attribute Attack Penetration für Martial-Trigger. Perfect Dodge gibt 5 Stapel."],
 "Swift Gale":["Max Physical Attack +1","+10% DMG für Heavy Attacks in der Luft, mit Niederwurf (alle 10 s)."],
-"Tiltrim":null},
+"Cloudshear":null,
+"Swaying Heights":["Min Physical Attack +1","+5% DMG gegen Ziele über 50% HP, +1% je weitere 5% HP, bis +10%."],
+"Frostgleam":null,
+"Tiltrim":null,
+"Rainwhisper":["Precision Rate +9,3% (ab Stufe 100)","+10% Critical DMG und Heilung, +15% zusätzlich mit eigenem HP-Schild."],
+"Shattered Ridge":["Min Physical Attack +1","Jeder Treffer +1% HP-DMG für 5 s, max. 5 Stapel; bei 5 Stapeln +8% auf bestimmte Angriffe. Erfolgreicher Deflect gibt 5 Stapel."],
+"Stars Align":["Min Physical Attack +1","Stapel (max. 5, 5 s) geben +3% Martial Art Skill DMG plus Distanzbonus. Treffer kostet 1 Stapel."]},
 "Rüstung":{
 "Agile Steps":["Max HP +40","Erfolgreicher Deflect: −20% Schaden für 2 s, bis 3 Stapel."],
 "Beyond the Chill":["Max HP +40","Nach 10 s ohne Schaden im Kampf: nächster Treffer und 2 s danach −40% Schaden."],
@@ -775,7 +779,7 @@ function route(){
  const h=location.hash.slice(1)||"builds";
  const v=h.startsWith("build-")?"detail":["builds","neu","tasten","trainer","lexikon"].includes(h)?h:"builds";
  ["builds","detail","neu","tasten","trainer","lexikon"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
- document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"?"builds":v)));
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
  cap=null;on=false;held=null;
  if(v!=="neu"&&v!=="detail")editId=null;
  if(v==="builds")renderList();
