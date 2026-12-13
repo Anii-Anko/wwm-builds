@@ -221,6 +221,7 @@ details.card summary{cursor:pointer}
 <div class="row"><button class="btn pri" id="fb-s">Absenden</button><span class="small" id="fb-msg"></span></div>
 </form>
 <h2 style="margin-top:32px" id="fb-h">Deine Einträge</h2>
+<div class="filters" id="fb-f"><div><label for="fb-q">Suche</label><input id="fb-q" placeholder="Text oder Autor …"></div><div><label for="fb-fk">Kategorie</label><select id="fb-fk"><option value="">Alle</option><option>Wunsch</option><option>Bug</option><option>Daten fehlen/falsch</option><option>Sonstiges</option></select></div><div><label for="fb-fs">Status</label><select id="fb-fs"><option value="">Alle</option><option>neu</option><option>in Arbeit</option><option>erledigt</option></select></div></div>
 <div id="fb-list" style="display:grid;gap:10px"></div>
 </section>
 <section id="v-detail" class="hide"></section>
@@ -427,9 +428,14 @@ async function loadFeedback(){
  const {data,error}=await sb.from("feedback").select("*").order("erstellt_am",{ascending:false});
  $("fb-h").textContent=isAdmin?"Alle Einträge":"Deine Einträge";
  if(error){$("fb-list").innerHTML=`<p class="meta">Einträge konnten nicht geladen werden: ${esc(error.message)}</p>`;return}
- $("fb-list").innerHTML=(data||[]).map(f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(f.kategorie)}</span> <span class="meta">${esc(f.autor||"?")} · ${new Date(f.erstellt_am).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}</span></span>${isAdmin?`<select class="fb-st" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,x,x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(f.status)}</span>`}</div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p></div>`).join("")||'<p class="meta">Noch keine Einträge.</p>';
- document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message)});
+ fbData=data||[];drawFeedback()}
+let fbData=[];
+function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk").value,fs=$("fb-fs").value;
+ const L=fbData.filter(f=>(!fk||f.kategorie===fk)&&(!fs||f.status===fs)&&(!q||(f.text+" "+(f.autor||"")).toLowerCase().includes(q)));
+ $("fb-list").innerHTML=L.map(f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(f.kategorie)}</span> <span class="meta">${esc(f.autor||"?")} · ${new Date(f.erstellt_am).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}</span></span>${isAdmin?`<select class="fb-st" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,x,x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(f.status)}</span>`}</div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p></div>`).join("")||`<p class="meta">${fbData.length?"Keine Einträge für diesen Filter.":"Noch keine Einträge."}</p>`;
+ document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value}});
 }
+["fb-q","fb-fk","fb-fs"].forEach(id=>$(id).addEventListener("input",drawFeedback));
 const alertMsg=m=>{$("fb-msg").textContent=m};
 async function loadIcons(){const {data}=await sb.from("icons").select("key,data");ICONS=Object.fromEntries((data||[]).map(r=>[r.key,r.data]))}
 // Login
@@ -599,7 +605,7 @@ function renderDetail(id){
   <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${STATCATS.filter(([k])=>b.stats[k]?.length).map(([k,n])=>`<div class="sl"><span class="meta">${n}</span>${k==="nicht"?`<ul class="stats-l nope">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<ol class="stats-l">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ol>`}</div>`).join("")}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Letzter Wert (Attunement)</span>${b.roll.waffe?`<div>Weapon/Accessory: <b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div>Armor: <b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}${!STATCATS.some(([k])=>b.stats[k]?.length)&&!b.roll.waffe&&!b.roll.ruestung?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
  </div>
  <h2 style="margin-top:32px">Rotationen</h2>
- ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:14px">${r.s.map(a=>keyChip(a)).join('<span class="arrow">→</span>')}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
+ ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:14px">${(cx=>r.s.map((a,j)=>keyChip(a,"",cx[j])).join('<span class="arrow">→</span>'))(stepCtx(r.s,b))}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
  ${b.tipp?`<h2 style="margin-top:32px">Erklärung</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(b.tipp)}</p></div>`:""}
  <p class="small">Tasten nach deiner Belegung. <a href="#tasten">Belegung ändern</a></p>`;
  document.querySelectorAll("[data-tr]").forEach(a=>a.addEventListener("click",()=>{pick=a.dataset.tr}));
@@ -814,7 +820,7 @@ function fillSel(){
 function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);seq=r?r.s.slice():[];trB=null}else{const b=all().find(x=>x.id===id);seq=b?b.rot[+i].s:[];trB=b||null}drawInfo();on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
 let trB=null;
 const WACT=new Set(["light","heavy","special","martial","deflect","execute"]);
-function stepCtx(){const ws=trB?trB.waffen.filter(Boolean):[];let w=0;return seq.map(x=>{const {a}=step(x);
+function stepCtx(sq=seq,bb=trB){const trB=bb;const ws=trB?trB.waffen.filter(Boolean):[];let w=0;return sq.map(x=>{const {a}=step(x);
  if(a==="swap"&&ws.length>1){w=1-w;return "→ "+ws[w]}
  if(WACT.has(a)&&ws.length)return ws[w];
  if(a==="dual"&&ws.length>1)return ws.join(" + ");
