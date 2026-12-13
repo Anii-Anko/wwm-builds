@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gilden-Builds WWM</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f5,#0b1513);--card:light-dark(#fff,#13211e);--ink:light-dark(#0f1c1a,#e8efec);--mute:light-dark(#5a6b67,#93a8a2);--jade:#123a33;--jade2:light-dark(#1f5a4f,#3f8f7f);--red:#d4372a;--line:light-dark(#dde3e1,#24352f);--ok:#2f9e6f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:21px}
+a{color:inherit}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+header{background:var(--jade);color:#eaf2ef;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+header svg.hills{position:absolute;inset:auto 0 0 0;width:100%;height:100%;z-index:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.seal{display:inline-grid;place-items:center;width:44px;height:44px;background:var(--red);color:#fff;font-family:Marcellus,serif;font-size:22px;border-radius:6px;margin-right:12px;vertical-align:middle}
+.brand{display:flex;align-items:center;font-family:Marcellus,serif;font-size:22px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{text-decoration:none;padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;color:#d6e4df}
+nav a.on{background:#eaf2ef;color:var(--jade)}
+.proto{font-size:13px;color:#b9cec7;margin-top:14px}
+#auth button{background:#eaf2ef;color:var(--jade);border:0}#auth span{font-size:14px;color:#d6e4df}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri,.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media(max-width:640px){.filters{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+a.card{text-decoration:none;display:block;transition:transform .15s}
+a.card:hover{transform:translateY(-2px);border-color:var(--jade2)}
+.path{font-size:14px;color:var(--jade2);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:13px;padding:2px 10px;border-radius:999px;background:light-dark(#e6efec,#1d3530);color:var(--ink)}
+.meta{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+ul.list{list-style:none;padding:0;margin:0}
+ul.list li{padding:10px 0;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border:0}
+.must{color:var(--red);font-weight:600}.opt{color:var(--jade2);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.key{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:56px;padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);border-bottom-width:4px;font-weight:600}
+.key small{font-weight:400;font-size:13px;color:var(--mute)}
+.arrow{color:var(--mute)}
+.trainer{background:var(--jade);color:#eaf2ef;border-radius:14px;padding:clamp(18px,3vw,32px);user-select:none;outline:none}
+.trainer .key{background:#1b4d44;border-color:#2c6b5f;color:#eaf2ef;min-width:72px;min-height:68px;font-size:18px}
+.trainer .key small{color:#b9cec7}
+.trainer .key.done{background:var(--ok);border-color:#22805a}
+.trainer .key.now{background:#eaf2ef;color:var(--jade);border-color:var(--red);transform:scale(1.08)}
+.trainer .key.now small{color:#355}
+.trainer .key.bad{background:var(--red);border-color:#a3241a}
+.trainer.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.trainer.shake{animation:none}a.card{transition:none}}
+.stats{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px}
+.stat b{display:block;font-family:Marcellus,serif;font-size:34px;font-weight:400}
+.stat span{font-size:14px;color:#b9cec7}
+.msg{min-height:28px;margin:14px 0 0;font-size:17px}
+table{border-collapse:collapse;width:100%}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.cap{min-width:120px;justify-content:center}.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slot label{display:inline-flex;gap:4px;align-items:center;margin:0;font-size:13px}.slot input{width:18px;min-height:18px}.x{min-width:44px;padding:0;justify-content:center}.key .h{font-size:12px;color:var(--red);font-weight:600}.trainer .key .h{color:#ffb4a8}.bar{height:4px;background:#ffffff33;border-radius:2px;margin-top:4px;width:100%;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red)}
+.cap.wait{background:var(--red);color:#fff;border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hide{display:none!important}
+.dlg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg .card{max-width:520px;width:100%}
+.form{display:grid;gap:12px}
+.small{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+<svg class="hills" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 230 C150 150 260 200 380 160 C520 110 620 190 760 150 C900 110 1020 170 1200 130 V300 H0Z" fill="#174840"/>
+<path d="M0 270 C180 220 300 260 460 230 C640 195 760 255 940 225 C1060 205 1140 235 1200 220 V300 H0Z" fill="#1c5248"/>
+<circle cx="1040" cy="70" r="34" fill="#d4372a" opacity=".85"/>
+</svg>
+<div class="wrap">
+<div class="top">
+<div class="brand"><span class="seal">风</span>Gilden-Builds</div>
+<nav id="nav">
+<a href="#builds">Builds</a>
+<a href="#neu">Eintragen</a>
+<a href="#tasten">Meine Tasten</a>
+<a href="#trainer">Trainer</a>
+</nav>
+<div id="auth" class="row"></div>
+</div>
+<p class="proto" id="status">Lade Builds …</p>
+</div>
+</header>
+
+<main class="band"><div class="wrap">
+
+<section id="v-builds">
+<h1>Builds der Gilde</h1>
+<div class="filters">
+<div><label for="q">Suche</label><input id="q" placeholder="Titel, Autor, Waffe …"></div>
+<div><label for="fp">Martial Path</label><select id="fp"></select></div>
+<div><label for="ft">Tag</label><select id="ft"></select></div>
+</div>
+<div class="grid" id="list"></div>
+</section>
+
+<section id="v-detail" class="hide"></section>
+
+<section id="v-neu" class="hide">
+<h1 id="n-h">Build eintragen</h1>
+<div id="n-gate" class="card"></div>
+<form class="form card hide" id="nf">
+<div class="two">
+<div><label for="n-t">Titel</label><input id="n-t" required placeholder="z. B. Umbrella PvE Burst"></div>
+<div><label for="n-a">Autor</label><input id="n-a" required placeholder="Ingame- oder Discord-Name"></div>
+</div>
+<div class="two">
+<div><label for="n-p">Martial Path</label><select id="n-p"></select></div>
+<div><label for="n-l">Link zum Build-Planer</label><input id="n-l" type="url" placeholder="https://www.wherewindsmeetgame.org/tools/build-planner…"></div>
+</div>
+<div><label>Tags</label><div class="row" id="n-tags"></div></div>
+<div class="two">
+<div><label for="n-m">Must-haves (eine Zeile pro Eintrag, Notiz nach „:“)</label><textarea id="n-m" rows="5" placeholder="Sword Morph: Kern des Builds"></textarea></div>
+<div><label for="n-o">Optional (eine Zeile pro Eintrag)</label><textarea id="n-o" rows="5" placeholder="Wildfire Spark: gegen Gruppen"></textarea></div>
+</div>
+<div><label for="n-r">Rotationen (eine pro Zeile: Name = Aktionen mit Komma, „:h“ = halten)</label><textarea id="n-r" rows="4" placeholder="Opener Boss = martial, light, light, light:h, swap, special"></textarea><p class="small" id="n-acts"></p></div>
+<div><label for="n-v">Patch</label><input id="n-v" value="2.4" style="max-width:160px"></div>
+<div><label for="n-d">Tipps</label><textarea id="n-d" rows="3"></textarea></div>
+<div class="row"><button class="pri" type="submit" id="n-s">Build speichern</button><button type="button" id="n-x" class="hide">Abbrechen</button><span class="small" id="n-msg"></span></div>
+</form>
+</section>
+
+<section id="v-tasten" class="hide">
+<h1>Meine Tastenbelegung</h1>
+<p>Klicke auf eine Taste und drücke dann die Taste, Maustaste oder scrolle, wie du es im Spiel nutzt. Alle Rotationen werden danach mit deinen Tasten angezeigt.</p>
+<div class="card scroll"><table><thead><tr><th>Aktion</th><th>Tastatur</th><th>Maus</th></tr></thead><tbody id="kb"></tbody></table></div>
+<div class="row" style="margin-top:14px">
+<button id="kb-copy">Belegung als Code kopieren</button>
+<button id="kb-imp">Code importieren</button>
+<button id="kb-ex">Beispielbelegung laden</button>
+<button id="kb-reset">Alle leeren</button>
+<span class="small" id="kb-msg"></span>
+</div>
+<p class="small">Am Anfang ist nichts belegt. Die Beispielbelegung entspricht den Combat-Einstellungen aus dem Spiel und ist nur ein Startpunkt. Beim Ändern einer Maus-Taste kannst du klicken, das Mausrad drücken oder scrollen. Tastatur-Kombinationen wie Strg+1 gehen auch. „Halten“ heißt, die Taste muss gedrückt gehalten werden.</p>
+</section>
+
+<section id="v-trainer" class="hide">
+<h1>Rotations-Trainer</h1>
+<div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+<div><label for="tr-sel">Rotation</label><select id="tr-sel"></select></div>
+<div style="align-self:end"><button class="pri" id="tr-go" style="width:100%">Start</button></div>
+</div>
+<div class="trainer" id="tr" tabindex="0">
+<div class="steps" id="tr-steps"></div>
+<p class="msg" id="tr-msg">Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu.</p>
+<div class="stats">
+<div class="stat"><b id="s-streak">0</b><span>fehlerfrei in Folge</span></div>
+<div class="stat"><b id="s-best">–</b><span>Bestzeit</span></div>
+<div class="stat"><b id="s-last">–</b><span>letzte Zeit</span></div>
+<div class="stat"><b id="s-fail">0</b><span>Neustarts</span></div>
+</div>
+</div>
+<p class="small">Tipp: Klicke und scrolle innerhalb der grünen Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu.</p>
+</section>
+
+</div></main>
+
+<div class="dlg hide" id="dlg"><div class="card">
+<h3>Code importieren</h3>
+<label for="imp-t">Belegungs-Code einfügen</label>
+<textarea id="imp-t" rows="5"></textarea>
+<div class="row" style="margin-top:12px"><button class="pri" id="imp-ok">Übernehmen</button><button id="imp-x">Abbrechen</button></div>
+<p class="small" id="imp-msg"></p>
+</div></div>
+
+<script>
+{
+// Supabase (öffentliche Werte, Schutz über Datenbankregeln)
+const SB_URL="https://fshmxedxfzbtusfyvbze.supabase.co";
+const SB_KEY="sb_publishable_a0akNBy-Feu_Y3Xa_vWwlg_Fo5mDntg";
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+
+const PATHS=["Bellstrike - Bolt","Silkbind - Wings","Bellstrike - Splendor","Bellstrike - Umbra","Bamboocut - Wind","Bamboocut - Dust","Bamboocut - Kite","Bamboocut - Draught","Silkbind - Jade","Silkbind - Deluge","Stonesplit - Might","Stonesplit - Strength"];
+const TAGS=["PvE","PvP","Heal","Tank","Support"];
+// [id, Name im Spiel, Beispiel Tastatur, Beispiel Maus]
+const ACTS=[
+["light","Light Attack",null,"Maus links"],
+["heavy","Heavy Attack/Charged Skill",null,"Maus 4"],
+["defense","Defense",null,"Mausrad-Klick"],
+["dodge","Dodge/Sprint","SHIFT","Maus 5"],
+["deflect","Deflection",null,"Maus rechts"],
+["martial","Martial Art Skill","Q",null],
+["special","Special Skill","E",null],
+["dual","Dual-Weapon Skill","TAB",null],
+["execute","Execute / Interact","F",null],
+["swap","Switch Weapon",null,"Mausrad runter"],
+["bow","Switch to Bow",null,"Mausrad hoch"],
+["mystic_1","Mystic Skill 1","1",null],["mystic_2","Mystic Skill 2","2",null],["mystic_3","Mystic Skill 3","3",null],["mystic_4","Mystic Skill 4","4",null],
+["still_water","Still Water","1",null],
+["lock","Lock","R",null],
+["bow_shoot","Bow and Arrow - Shoot",null,"Maus links"],
+["bow_aim","Bow and Arrow - Aiming",null,"Maus rechts"],
+["team_1","Select Teammate 1","STRG+1",null],["team_2","Select Teammate 2","STRG+2",null],["team_3","Select Teammate 3","STRG+3",null],["team_4","Select Teammate 4","STRG+4",null],["team_5","Select Teammate 5","STRG+5",null]];
+const AN=Object.fromEntries(ACTS.map(a=>[a[0],a[1]]));
+const HOLD=400;
+const def=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:null,m:null}]));
+const EX=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:a[2]?{in:a[2],hold:false}:null,m:a[3]?{in:a[3],hold:false}:null}]));
+const PL="https://www.wherewindsmeetgame.org/tools/build-planner";
+const SAMPLE=[
+{id:"beispiel-splendor",beispiel:true,titel:"Nameless Sword PvE Allround",autor:"Beispiel",path:"Bellstrike - Splendor",tags:["PvE"],patch:"2.4",link:PL,
+ eintraege:[["Sword Morph","must","Legendärer Inner Way, Kern des Builds"],["Battle Anthem","must",""],["Mountain's Might","optional","mehr Standfestigkeit im Raid"]],
+ rot:[{name:"Opener Boss",sit:"Beispiel",s:["martial","light","light","light","light:h","swap","special","dual"]}],
+ tipp:"Beispiel-Build, verschwindet sobald echte Builds eingetragen sind."}];
+
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let kb=Object.assign(def(),ls.get("wwm-kb2",{}));
+let builds=[];      // aus der Datenbank
+let user=null,member=false,dname="";
+const all=()=>builds.length?builds:SAMPLE;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const step=x=>{const [a,h]=String(x).split(":");return {a,h:h==="h"}};
+const status=t=>{$("status").textContent=t};
+
+// Eingaben benennen
+const MODS={Control:"STRG",Alt:"ALT",Shift:"SHIFT",Meta:"META"};
+const SPEC={" ":"LEERTASTE",ArrowUp:"PFEIL HOCH",ArrowDown:"PFEIL RUNTER",ArrowLeft:"PFEIL LINKS",ArrowRight:"PFEIL RECHTS",Escape:"ESC",CapsLock:"CAPS"};
+const baseKey=e=>{if(MODS[e.key])return MODS[e.key];let m=/^Digit(\d)$/.exec(e.code);if(m)return m[1];m=/^Numpad(\w+)$/.exec(e.code);if(m)return "NUM "+m[1].toUpperCase();if(SPEC[e.key])return SPEC[e.key];return e.key.toUpperCase()};
+const combo=e=>{const p=[];if(e.ctrlKey&&e.key!=="Control")p.push("STRG");if(e.altKey&&e.key!=="Alt")p.push("ALT");if(e.shiftKey&&e.key!=="Shift")p.push("SHIFT");p.push(baseKey(e));return p.join("+")};
+const mouseOf=b=>({0:"Maus links",1:"Mausrad-Klick",2:"Maus rechts",3:"Maus 4",4:"Maus 5"}[b]||"Maus "+(b+1));
+const wheelOf=e=>e.deltaY<0?"Mausrad hoch":"Mausrad runter";
+const slots=a=>[kb[a]?.k,kb[a]?.m].filter(Boolean);
+function keyChip(x,cls=""){const {a,h}=step(x);const s=slots(a);const txt=s.length?s.map(z=>z.in).join(" / "):"?";const hold=h||s.some(z=>z.hold);return `<span class="key ${cls}">${esc(txt)}${hold?'<span class="h">halten</span>':""}<small>${esc(AN[a]||a)}</small></span>`}
+
+// Datenbank
+const fromRow=r=>({id:r.id,owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:r.daten?.link||PL,eintraege:r.daten?.eintraege||[],rot:r.daten?.rot||[],tipp:r.daten?.tipp||"",geaendert:r.geaendert_am});
+async function loadBuilds(){
+ if(!sb){status("Datenbank nicht erreichbar.");return}
+ const {data,error}=await sb.from("builds").select("*").order("geaendert_am",{ascending:false});
+ if(error){status("Builds konnten nicht geladen werden: "+error.message);return}
+ builds=data.map(fromRow);
+ status(builds.length?builds.length+" Build"+(builds.length===1?"":"s")+" der Gilde":"Noch keine Builds eingetragen. Unten siehst du ein Beispiel.");
+}
+
+// Login
+function renderAuth(){
+ $("auth").innerHTML=user?`<span>${esc(dname||"Angemeldet")}${member?"":" (kein Mitglied)"}</span><button id="logout">Abmelden</button>`:`<button id="login">Mit Discord anmelden</button>`;
+ $("login")?.addEventListener("click",()=>sb.auth.signInWithOAuth({provider:"discord",options:{scopes:"identify guilds",redirectTo:location.origin+location.pathname}}));
+ $("logout")?.addEventListener("click",async()=>{await sb.auth.signOut();});
+}
+async function checkMember(session){
+ user=session?.user||null;member=false;dname=user?.user_metadata?.full_name||user?.user_metadata?.name||"";
+ if(user){
+  if(session.provider_token){
+   const {data,error}=await sb.functions.invoke("verify-guild",{body:{provider_token:session.provider_token}});
+   if(error)status("Mitglieds-Prüfung fehlgeschlagen. Bitte neu anmelden.");
+   if(data?.name)dname=data.name;
+  }
+  const {data:m}=await sb.from("mitglieder").select("discord_name").eq("user_id",user.id).maybeSingle();
+  member=!!m;if(m?.discord_name)dname=m.discord_name;
+ }
+ renderAuth();route();
+}
+if(sb)sb.auth.onAuthStateChange((ev,session)=>{if(["INITIAL_SESSION","SIGNED_IN","SIGNED_OUT"].includes(ev))setTimeout(()=>checkMember(session),0)});
+
+// Liste
+$("fp").innerHTML='<option value="">Alle</option>'+PATHS.map(p=>`<option>${p}</option>`).join("");
+$("ft").innerHTML='<option value="">Alle</option>'+TAGS.map(t=>`<option>${t}</option>`).join("");
+$("n-p").innerHTML=PATHS.map(p=>`<option>${p}</option>`).join("");
+$("n-tags").innerHTML=TAGS.map(t=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 10px 0 0;color:var(--ink)"><input type="checkbox" value="${t}" style="width:20px;min-height:20px">${t}</label>`).join("");
+$("n-acts").textContent="Mögliche Aktionen: "+ACTS.map(a=>a[0]).join(", ");
+function renderList(){
+ const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value;
+ const r=all().filter(b=>(!p||b.path===p)&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path).toLowerCase().includes(q)));
+ $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta">von ${esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}${b.beispiel?'<span class="tag">Beispiel</span>':""}</div></a>`).join(""):'<p>Keine Builds gefunden.</p>';
+}
+["q","fp","ft"].forEach(i=>$(i).addEventListener("input",renderList));
+
+// Detail
+let pick=null;
+function renderDetail(id){
+ const b=all().find(x=>x.id===id);
+ if(!b){$("v-detail").innerHTML='<p>Build nicht gefunden. <a href="#builds">Zur Liste</a></p>';return}
+ const mine=user&&member&&b.owner===user.id;
+ const li=p=>b.eintraege.filter(e=>e[1]===p).map(e=>`<li><b>${esc(e[0])}</b>${e[2]?`<div class="meta">${esc(e[2])}</div>`:""}</li>`).join("")||'<li class="meta">Keine Einträge</li>';
+ const safeLink=/^https:\/\//.test(b.link)?b.link:PL;
+ $("v-detail").innerHTML=`<p><a href="#builds">← Alle Builds</a></p>
+ <div class="path">${esc(b.path)}</div><h1>${esc(b.titel)}</h1>
+ <div class="row"><span class="meta">von ${esc(b.autor)} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+ <p class="row"><a class="btn" href="${esc(safeLink)}" target="_blank" rel="noopener">Gear, Inner Ways und Mystic Skills im Build-Planer ansehen ↗</a>${mine?'<button id="d-edit">Bearbeiten</button><button id="d-del">Löschen</button>':""}</p>
+ <p class="small" id="d-msg"></p>
+ <div class="two"><div class="card"><h3 class="must">Must-haves</h3><ul class="list">${li("must")}</ul></div><div class="card"><h3 class="opt">Optional</h3><ul class="list">${li("optional")}</ul></div></div>
+ <h2 style="margin-top:28px">Rotationen</h2>
+ ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><div><h3>${esc(r.name)}</h3><div class="meta">${esc(r.sit||"")}</div></div><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:12px">${r.s.map(a=>keyChip(a)).join('<span class="arrow">→</span>')}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
+ ${b.tipp?`<h2 style="margin-top:28px">Tipps</h2><p style="white-space:pre-line">${esc(b.tipp)}</p>`:""}
+ <p class="small">Tasten nach deiner Belegung. <a href="#tasten">Belegung ändern</a></p>`;
+ document.querySelectorAll("[data-tr]").forEach(a=>a.addEventListener("click",()=>{pick=a.dataset.tr}));
+ $("d-edit")?.addEventListener("click",()=>{editId=b.id;location.hash="neu"});
+ let armed=false;
+ $("d-del")?.addEventListener("click",async()=>{
+  if(!armed){armed=true;$("d-del").textContent="Wirklich löschen?";$("d-msg").textContent="Nochmal klicken zum endgültigen Löschen.";return}
+  const {error}=await sb.from("builds").delete().eq("id",b.id);
+  if(error){$("d-msg").textContent="Löschen fehlgeschlagen: "+error.message;return}
+  await loadBuilds();location.hash="builds";
+ });
+}
+
+// Eintragen / Bearbeiten
+let editId=null;
+const rotText=rot=>rot.map(r=>r.name+" = "+r.s.join(", ")).join("\n");
+const entText=(e,p)=>e.filter(x=>x[1]===p).map(x=>x[0]+(x[2]?": "+x[2]:"")).join("\n");
+function renderForm(){
+ const ok=user&&member;
+ $("nf").classList.toggle("hide",!ok);
+ $("n-gate").classList.toggle("hide",ok);
+ if(!user)$("n-gate").innerHTML='<p>Zum Eintragen melde dich mit Discord an. Nur Mitglieder unseres Gilden-Discords können Builds anlegen.</p><button class="pri" id="g-login">Mit Discord anmelden</button>';
+ else if(!member)$("n-gate").innerHTML='<p>Du bist angemeldet, aber nicht als Mitglied unseres Gilden-Discords erkannt. Melde dich ab und wieder an, falls du gerade erst beigetreten bist.</p>';
+ $("g-login")?.addEventListener("click",()=>$("login")?.click());
+ if(!ok)return;
+ const b=editId&&builds.find(x=>x.id===editId);
+ $("n-h").textContent=b?"Build bearbeiten":"Build eintragen";
+ $("n-x").classList.toggle("hide",!b);
+ $("n-msg").textContent="";
+ if(b){$("n-t").value=b.titel;$("n-a").value=b.autor;$("n-p").value=b.path;$("n-l").value=b.link===PL?"":b.link;$("n-m").value=entText(b.eintraege,"must");$("n-o").value=entText(b.eintraege,"optional");$("n-r").value=rotText(b.rot);$("n-d").value=b.tipp;$("n-v").value=b.patch;document.querySelectorAll("#n-tags input").forEach(c=>c.checked=b.tags.includes(c.value))}
+ else{if(!$("n-t").value&&!$("n-a").value)$("n-a").value=dname}
+}
+$("n-x").addEventListener("click",()=>{const id=editId;editId=null;$("nf").reset();location.hash=id?"build-"+id:"builds"});
+$("nf").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const lines=(t,p)=>$(t).value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf(":");return i>0?[x.slice(0,i).trim(),p,x.slice(i+1).trim()]:[x,p,""]});
+ const bad=[];
+ const rot=$("n-r").value.split("\n").map(x=>x.trim()).filter(Boolean).map((x,i)=>{const j=x.indexOf("=");const name=j>0?x.slice(0,j).trim():"Rotation "+(i+1);const s=(j>0?x.slice(j+1):x).split(",").map(y=>y.trim()).filter(Boolean);s.forEach(y=>{if(!AN[step(y).a])bad.push(y)});return {name,sit:"",s:s.filter(y=>AN[step(y).a])}}).filter(r=>r.s.length);
+ if(bad.length){$("n-msg").textContent="Unbekannte Aktionen: "+bad.join(", ");return}
+ const row={titel:$("n-t").value.trim(),autor:$("n-a").value.trim(),martial_path:$("n-p").value,tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value.trim(),
+  daten:{link:$("n-l").value.trim()||PL,eintraege:lines("n-m","must").concat(lines("n-o","optional")),rot,tipp:$("n-d").value.trim()}};
+ $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
+ const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
+ const {data,error}=await q;
+ $("n-s").disabled=false;
+ if(error){$("n-msg").textContent="Speichern fehlgeschlagen: "+error.message;return}
+ editId=null;$("nf").reset();await loadBuilds();location.hash="build-"+data.id;
+});
+
+// Tastenbelegung
+let cap=null,capMod=null;
+const save=()=>ls.set("wwm-kb2",kb);
+function slotHtml(a,t){const s=kb[a][t];const w=cap&&cap.a===a&&cap.t===t;
+ return `<div class="slot"><button class="cap ${w?"wait":""}" data-a="${a}" data-t="${t}">${w?(t==="k"?"Taste drücken …":"Klicken / scrollen …"):esc(s?s.in:"—")}</button>${s?`<label><input type="checkbox" data-hold="${a}|${t}" ${s.hold?"checked":""} ${/Mausrad (hoch|runter)/.test(s.in)?"disabled":""}>halten</label><button class="x" data-clr="${a}|${t}" aria-label="Leeren">×</button>`:""}</div>`}
+function renderKb(){
+ $("kb").innerHTML=ACTS.map(([a,n])=>`<tr><td>${esc(n)}</td><td>${slotHtml(a,"k")}</td><td>${slotHtml(a,"m")}</td></tr>`).join("");
+ document.querySelectorAll(".cap").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const n={a:b.dataset.a,t:b.dataset.t};cap=cap&&cap.a===n.a&&cap.t===n.t?null:n;capMod=null;renderKb()}));
+ document.querySelectorAll("[data-hold]").forEach(c=>c.addEventListener("change",()=>{const [a,t]=c.dataset.hold.split("|");kb[a][t].hold=c.checked;save()}));
+ document.querySelectorAll("[data-clr]").forEach(c=>c.addEventListener("click",()=>{const [a,t]=c.dataset.clr.split("|");kb[a][t]=null;save();renderKb()}));
+}
+function setCap(v){const old=kb[cap.a][cap.t];kb[cap.a][cap.t]={in:v,hold:/Mausrad (hoch|runter)/.test(v)?false:!!old?.hold};cap=null;capMod=null;save();renderKb()}
+document.addEventListener("keydown",e=>{if(!cap)return;e.preventDefault();if(e.key==="Escape"){cap=null;renderKb();return}
+ if(cap.t!=="k")return;if(MODS[e.key]){capMod=MODS[e.key];return}capMod=null;setCap(combo(e))},true);
+document.addEventListener("keyup",e=>{if(!cap||cap.t!=="k")return;if(MODS[e.key]&&capMod===MODS[e.key])setCap(capMod)},true);
+document.addEventListener("mousedown",e=>{if(!cap||cap.t!=="m"||e.target.closest(".cap"))return;e.preventDefault();setCap(mouseOf(e.button))},true);
+document.addEventListener("wheel",e=>{if(!cap||cap.t!=="m")return;e.preventDefault();setCap(wheelOf(e))},{passive:false,capture:true});
+document.addEventListener("contextmenu",e=>{if(cap)e.preventDefault()});
+$("kb-copy").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(kb))));try{await navigator.clipboard.writeText(code);$("kb-msg").textContent="Code kopiert."}catch(e){$("kb-msg").textContent="Kopieren nicht möglich. Code: "+code}});
+$("kb-reset").addEventListener("click",()=>{kb=def();save();renderKb();$("kb-msg").textContent="Alle Tasten geleert."});
+$("kb-ex").addEventListener("click",()=>{kb=EX();save();renderKb();$("kb-msg").textContent="Beispielbelegung geladen."});
+$("kb-imp").addEventListener("click",()=>{$("dlg").classList.remove("hide");$("imp-t").value="";$("imp-msg").textContent="";$("imp-t").focus()});
+$("imp-x").addEventListener("click",()=>$("dlg").classList.add("hide"));
+const cleanSlot=s=>s&&typeof s.in==="string"?{in:s.in.slice(0,24),hold:!!s.hold}:null;
+$("imp-ok").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("imp-t").value.trim()))));for(const [a] of ACTS)if(o[a])kb[a]={k:cleanSlot(o[a].k),m:cleanSlot(o[a].m)};save();renderKb();$("dlg").classList.add("hide");$("kb-msg").textContent="Belegung importiert."}catch(e){$("imp-msg").textContent="Der Code ist ungültig."}});
+
+// Trainer
+let seq=[],pos=0,t0=0,on=false,streak=0,best=null,fails=0,held=null,wheelT=0,raf=0;
+function fillSel(){
+ const opts=[];all().forEach(b=>b.rot.forEach((r,i)=>opts.push([b.id+"|"+i,b.titel+": "+r.name])));
+ $("tr-sel").innerHTML=opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("");
+ if(pick&&opts.some(o=>o[0]===pick))$("tr-sel").value=pick;
+ loadSeq();
+}
+function loadSeq(){const [id,i]=$("tr-sel").value.split("|");const b=all().find(x=>x.id===id);seq=b?b.rot[+i].s:[];on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
+function drawSteps(bad=-1){$("tr-steps").innerHTML=seq.map((a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"")).join('<span class="arrow">→</span>');const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
+function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
+const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h||s.some(z=>z.hold)?" (halten)":"")};
+function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML="Erst Tasten belegen für: "+miss.map(a=>esc(AN[a]||a)).join(", ")+'. <a href="#tasten">Zu „Meine Tasten“</a>';return}on=true;pos=0;t0=0;held=null;drawSteps();$("tr").focus();$("tr-msg").textContent="Los geht's: "+hint()}
+function fail(txt){const bad=pos;fails++;streak=0;held=null;$("s-streak").textContent=0;$("s-fail").textContent=fails;$("tr-msg").textContent=txt+" Neustart!";pos=0;t0=0;drawSteps(bad);const tr=$("tr");tr.classList.remove("shake");void tr.offsetWidth;tr.classList.add("shake");setTimeout(()=>{if(on&&pos===0&&!held)drawSteps()},450)}
+function advance(){pos++;held=null;
+ if(pos===seq.length){const t=(performance.now()-t0)/1000;streak++;if(!best||t<best)best=t;stats(t);$("tr-msg").textContent="Geschafft in "+t.toFixed(2)+" s! Nochmal von vorne.";pos=0;t0=0}
+ else $("tr-msg").textContent="Weiter: "+hint();
+ drawSteps()}
+function tick(){if(!held)return;const p=Math.min(1,(performance.now()-held.t)/HOLD);const hb=$("hb");if(hb)hb.style.width=p*100+"%";if(p<1)raf=requestAnimationFrame(tick)}
+function press(name,id){
+ if(!on||held)return;
+ if(!t0)t0=performance.now();
+ const {a,h}=step(seq[pos]);const s=slots(a).find(z=>z.in===name);
+ if(!s){fail("Falsch: "+name+" statt "+hint()+".");return}
+ if((h||s.hold)&&id){held={id,t:performance.now()};drawSteps();$("tr-msg").textContent="Halten …";cancelAnimationFrame(raf);tick();return}
+ advance();
+}
+function release(id){if(!on||!held||held.id!==id)return;const d=performance.now()-held.t;if(d>=HOLD)advance();else fail("Zu kurz gehalten ("+Math.round(d)+" ms).")}
+const tr=$("tr");
+tr.addEventListener("keydown",e=>{if(!on||cap)return;e.preventDefault();if(e.repeat)return;
+ if(MODS[e.key]){const {a}=step(seq[pos]);if(slots(a).some(z=>z.in===MODS[e.key]))press(MODS[e.key],"k:"+e.code);return}
+ press(combo(e),"k:"+e.code)});
+tr.addEventListener("keyup",e=>{if(!on)return;e.preventDefault();release("k:"+e.code)});
+tr.addEventListener("mousedown",e=>{if(!on)return;e.preventDefault();tr.focus();press(mouseOf(e.button),"m:"+e.button)});
+tr.addEventListener("mouseup",e=>{if(!on)return;e.preventDefault();release("m:"+e.button)});
+tr.addEventListener("wheel",e=>{if(!on)return;e.preventDefault();const n=performance.now();if(n-wheelT<250)return;wheelT=n;press(wheelOf(e),null)},{passive:false});
+tr.addEventListener("contextmenu",e=>{if(on)e.preventDefault()});
+tr.addEventListener("auxclick",e=>e.preventDefault());
+tr.addEventListener("blur",()=>{if(on&&held)fail("Fokus verloren.")});
+$("tr-sel").addEventListener("change",loadSeq);
+$("tr-go").addEventListener("click",start);
+
+// Navigation
+function route(){
+ const h=location.hash.slice(1)||"builds";
+ const v=h.startsWith("build-")?"detail":["builds","neu","tasten","trainer"].includes(h)?h:"builds";
+ ["builds","detail","neu","tasten","trainer"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"?"builds":v)));
+ cap=null;on=false;held=null;
+ if(v!=="neu"&&v!=="detail")editId=null;
+ if(v==="builds")renderList();
+ if(v==="detail")renderDetail(h.slice(6));
+ if(v==="neu")renderForm();
+ if(v==="tasten")renderKb();
+ if(v==="trainer")fillSel();
+}
+window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
+renderAuth();
+loadBuilds().then(route);
+}
+</script>
+</body>
+</html>
