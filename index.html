@@ -212,7 +212,12 @@ details.card summary{cursor:pointer}
 .chip.st{cursor:grab;padding:4px 4px 4px 8px}.chip.st.dragging{opacity:.4}.chip.st .stn{font-size:13px}
 .hbtn{min-height:26px!important;padding:2px 8px!important;font-size:12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--mute);display:inline-flex;gap:4px;align-items:center}
 .hbtn svg{width:12px;height:12px}.chip.st.held{border-color:color-mix(in srgb,var(--warn) 50%,transparent)}.chip.st.held .hbtn{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
-.tag.st-0{color:var(--acc2t)}.tag.st-1{color:var(--warnt)}.tag.st-2{color:var(--acc)}.fb-st{width:auto;min-height:34px;padding:4px 8px;font-size:13px}
+:root{--info:#6fa8e6}:root[data-theme=light]{--info:#2f5f9e}
+.st-0,.st-1,.st-2{font-weight:600}
+.tag.st-0,.fb-st.st-0{color:var(--info);background:color-mix(in srgb,var(--info) 15%,transparent);border-color:color-mix(in srgb,var(--info) 45%,transparent)}
+.tag.st-1,.fb-st.st-1{color:var(--warnt);background:color-mix(in srgb,var(--warn) 16%,transparent);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
+.tag.st-2,.fb-st.st-2{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.fb-st option{color:var(--ink);background:var(--pop)}.fb-st{width:auto;min-height:34px;padding:4px 8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -468,8 +473,8 @@ async function loadFeedback(){
 let fbData=[];
 function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk").value,fs=$("fb-fs").value;
  const L=fbData.filter(f=>(!fk||f.kategorie===fk)&&(!fs||f.status===fs)&&(!q||(f.text+" "+(f.autor||"")).toLowerCase().includes(q)));
- $("fb-list").innerHTML=L.map(f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(f.kategorie)}</span> <span class="meta">${esc(f.autor||"?")} · ${new Date(f.erstellt_am).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}</span></span>${isAdmin?`<select class="fb-st" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,x,x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(f.status)}</span>`}</div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p></div>`).join("")||`<p class="meta">${fbData.length?"Keine Einträge für diesen Filter.":"Noch keine Einträge."}</p>`;
- document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value}});
+ $("fb-list").innerHTML=L.map(f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(f.kategorie)}</span> <span class="meta">${esc(f.autor||"?")} · ${new Date(f.erstellt_am).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}</span></span>${isAdmin?`<select class="fb-st st-${FBST.indexOf(f.status)}" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,x,x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(f.status)}</span>`}</div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p></div>`).join("")||`<p class="meta">${fbData.length?"Keine Einträge für diesen Filter.":"Noch keine Einträge."}</p>`;
+ document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value;s.className="fb-st st-"+FBST.indexOf(s.value)}});
 }
 ["fb-q","fb-fk","fb-fs"].forEach(id=>$(id).addEventListener("input",drawFeedback));
 const alertMsg=m=>{$("fb-msg").textContent=m};
