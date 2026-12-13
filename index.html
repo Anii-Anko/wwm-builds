@@ -155,6 +155,9 @@ details.card summary{cursor:pointer}
 .rollgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:760px){.rollgrid{grid-template-columns:1fr}}
 .stats-l.nope{list-style:none;padding-left:0}.stats-l.nope li::before{content:"✕ ";color:#ff8ea1}
 .statcol[data-k=nicht] h4{color:#ff8ea1}
+#capov{position:fixed;inset:0;z-index:80;background:rgba(5,8,12,.72);backdrop-filter:blur(3px);display:grid;place-items:center;cursor:crosshair;user-select:none}
+#capov>div{display:grid;gap:8px;text-align:center;padding:28px 36px;border-radius:20px;border:1px solid rgba(60,224,192,.5);background:rgba(18,22,30,.9);box-shadow:0 0 40px rgba(60,224,192,.18)}#capov b{font-size:20px}#capov span{color:var(--mute);font-size:14px}
+.msel{width:auto;min-height:34px;padding:4px 8px;font-size:13px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -282,6 +285,7 @@ details.card summary{cursor:pointer}
 </section>
 
 </div></main>
+<div id="capov" class="hide" role="dialog" aria-label="Maustaste erfassen"><div><b>Jetzt Maustaste drücken oder scrollen</b><span>Links, rechts, Mitte, Maus 4/5 oder Mausrad. Esc bricht ab.</span></div></div>
 
 <div class="dlg hide" id="dlg"><div class="card">
 <h3>Code importieren</h3>
@@ -629,25 +633,36 @@ $("nf").addEventListener("submit",async e=>{
 let cap=null,capMod=null;
 const save=()=>ls.set("wwm-kb2",kb);
 function slotHtml(a,t){const s=kb[a][t];const w=cap&&cap.a===a&&cap.t===t;
- return `<div class="slot"><button class="cap ${w?"wait":""}" data-a="${a}" data-t="${t}">${w?(t==="k"?"Taste drücken …":"Klicken / scrollen …"):(s?inputIcon(s.in,false):"—")}</button>${s?`<label><input type="checkbox" data-hold="${a}|${t}" ${s.hold?"checked":""} ${/Mausrad (hoch|runter)/.test(s.in)?"disabled":""}>halten</label><button class="x" data-clr="${a}|${t}" aria-label="Leeren">×</button>`:""}</div>`}
+ return `<div class="slot"><button class="cap ${w?"wait":""}" data-a="${a}" data-t="${t}">${w?(t==="k"?"Taste drücken …":"Klicken / scrollen …"):(s?inputIcon(s.in,false):"—")}</button>${s?`<label><input type="checkbox" data-hold="${a}|${t}" ${s.hold?"checked":""} ${/Mausrad (hoch|runter)/.test(s.in)?"disabled":""}>halten</label><button class="x" data-clr="${a}|${t}" aria-label="Leeren">×</button>`:""}${t==="m"?`<select class="msel" data-msel="${a}" aria-label="Maustaste auswählen" title="Maustaste aus Liste wählen"><option value="">Liste …</option>${MLIST.map(m=>`<option>${m}</option>`).join("")}</select>`:""}</div>`}
+const MLIST=["Maus links","Maus rechts","Mausrad-Klick","Maus 4","Maus 5","Mausrad hoch","Mausrad runter"];
 function renderKb(){
  $("kb").innerHTML=ACTS.map(([a,n])=>`<tr><td>${esc(n)}</td><td>${slotHtml(a,"k")}</td><td>${slotHtml(a,"m")}</td></tr>`).join("");
  document.querySelectorAll(".cap").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const n={a:b.dataset.a,t:b.dataset.t};cap=cap&&cap.a===n.a&&cap.t===n.t?null:n;capMod=null;renderKb()}));
  document.querySelectorAll("[data-hold]").forEach(c=>c.addEventListener("change",()=>{const [a,t]=c.dataset.hold.split("|");kb[a][t].hold=c.checked;save()}));
  document.querySelectorAll("[data-clr]").forEach(c=>c.addEventListener("click",()=>{const [a,t]=c.dataset.clr.split("|");kb[a][t]=null;save();renderKb()}));
+ document.querySelectorAll("[data-msel]").forEach(c=>c.addEventListener("change",()=>{if(!c.value)return;cap={a:c.dataset.msel,t:"m"};setCap(c.value)}));
+ const ov=$("capov");ov.classList.toggle("hide",!(cap&&cap.t==="m"));
+ if(cap&&cap.t==="m"&&!capGuard){capGuard=true;history.pushState({wwmcap:1},"",location.href)}
 }
+let capGuard=false;
+// Seitentaste „Zurück“ landet wegen pushState auf derselben Adresse: im Erfassungsmodus als Maus 4 werten
+window.addEventListener("popstate",()=>{if(cap&&cap.t==="m")setCap("Maus 4");capGuard=false});
 function setCap(v){const old=kb[cap.a][cap.t];kb[cap.a][cap.t]={in:v,hold:/Mausrad (hoch|runter)/.test(v)?false:!!old?.hold};cap=null;capMod=null;save();renderKb()}
 document.addEventListener("keydown",e=>{if(!cap)return;e.preventDefault();if(e.key==="Escape"){cap=null;renderKb();return}
  if(cap.t!=="k")return;if(MODS[e.key]){capMod=MODS[e.key];return}capMod=null;setCap(combo(e))},true);
 document.addEventListener("keyup",e=>{if(!cap||cap.t!=="k")return;if(MODS[e.key]&&capMod===MODS[e.key])setCap(capMod)},true);
 // Maustasten erfassen: jeder Klick zählt (auch auf den Knopf selbst), Folge-Events werden verschluckt
-let swallowUntil=0;
-const swallow=e=>{if(cap&&cap.t==="m"||performance.now()<swallowUntil){e.preventDefault();e.stopPropagation()}};
-document.addEventListener("mousedown",e=>{if(!cap||cap.t!=="m")return;e.preventDefault();e.stopPropagation();swallowUntil=performance.now()+700;setCap(mouseOf(e.button))},true);
-["mouseup","click","auxclick","contextmenu"].forEach(t=>document.addEventListener(t,swallow,true));
-document.addEventListener("wheel",e=>{if(!cap||cap.t!=="m")return;e.preventDefault();e.stopPropagation();swallowUntil=performance.now()+400;setCap(wheelOf(e))},{passive:false,capture:true});
+let swallowUntil=0,swBtn=-1;
+const swallow=e=>{if(cap&&cap.t==="m"){e.preventDefault();e.stopPropagation();return}
+ if(e.button===swBtn&&performance.now()<swallowUntil){e.preventDefault();e.stopPropagation();if(/click|contextmenu/.test(e.type))swBtn=-1}};
+const grab=e=>{const n=performance.now();
+ if(!cap||cap.t!=="m"){if(e.button===swBtn&&n<swallowUntil-600){e.preventDefault();e.stopPropagation()}return}
+ e.preventDefault();e.stopPropagation();swBtn=e.button;swallowUntil=n+800;setCap(mouseOf(e.button))};
+document.addEventListener("pointerdown",grab,true);document.addEventListener("mousedown",grab,true);
+["pointerup","mouseup","click","auxclick","contextmenu"].forEach(t=>document.addEventListener(t,swallow,true));
+document.addEventListener("wheel",e=>{if(!cap||cap.t!=="m")return;e.preventDefault();e.stopPropagation();setCap(wheelOf(e))},{passive:false,capture:true});
 // Seitentasten (Zurück/Vor) im Erfassungsmodus und im Trainer nicht als Browser-Navigation werten
-window.addEventListener("mouseup",e=>{if((e.button===3||e.button===4)&&(cap||on||performance.now()<swallowUntil))e.preventDefault()},true);
+window.addEventListener("mouseup",e=>{if((e.button===3||e.button===4)&&(cap||on||(e.button===swBtn&&performance.now()<swallowUntil)))e.preventDefault()},true);
 $("kb-copy").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(kb))));try{await navigator.clipboard.writeText(code);$("kb-msg").textContent="Code kopiert."}catch(e){$("kb-msg").textContent="Kopieren nicht möglich. Code: "+code}});
 $("kb-reset").addEventListener("click",()=>{kb=def();save();renderKb();$("kb-msg").textContent="Alle Tasten geleert."});
 $("kb-ex").addEventListener("click",()=>{kb=EX();save();renderKb();$("kb-msg").textContent="Beispielbelegung geladen."});
@@ -857,7 +872,7 @@ function route(){
  const v=h.startsWith("build-")?"detail":["builds","neu","tasten","trainer","lexikon","import"].includes(h)?h:"builds";
  ["builds","detail","neu","tasten","trainer","lexikon","import"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
- cap=null;on=false;held=null;
+ cap=null;on=false;held=null;$("capov").classList.add("hide");
  if(v!=="neu"&&v!=="detail")editId=null;
  if(v==="builds")renderList();
  if(v==="detail")renderDetail(h.slice(6));
