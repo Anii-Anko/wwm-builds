@@ -251,9 +251,9 @@ details.card summary{cursor:pointer}
 
 <div class="card fs"><h3>Mystic Skills</h3><div id="n-ms" class="slots"></div></div>
 
-<div class="card fs"><h3>Gear-Sets</h3><p class="small">Wähle die Sets und ob du den 2er- oder 4er-Bonus meinst. Der Bonus wird direkt angezeigt.</p><div class="setcols"><div><p class="meta setcol-h">Waffe / Schmuck</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Waffen-Set</button></div><div><p class="meta setcol-h">Rüstung</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Rüstungs-Set</button></div></div></div>
+<div class="card fs"><h3>Gear-Sets</h3><p class="small">Wähle die Sets und ob du den 2er- oder 4er-Bonus meinst. Der Bonus wird direkt angezeigt.</p><div class="setcols"><div><p class="meta setcol-h">Weapon / Accessory</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Weapon-Set</button></div><div><p class="meta setcol-h">Rüstung</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Armor-Set</button></div></div></div>
 
-<div class="card fs"><h3>Stats</h3><p class="small">Pro Ausrüstungsart beliebig viele Stats, wichtigster zuerst. Unter „Nicht erwünscht“ Substats, die man nicht haben will.</p><div id="n-stats" class="statgrid"></div><div class="rollgrid"><div><label for="n-rw">Letzter Wert Waffe/Schmuck (Attunement)</label><select id="n-rw"></select></div><div><label for="n-ra">Letzter Wert Rüstung (Attunement)</label><select id="n-ra"></select></div></div></div>
+<div class="card fs"><h3>Stats</h3><p class="small">Pro Ausrüstungsart beliebig viele Stats, wichtigster zuerst. Unter „Nicht erwünscht“ Substats, die man nicht haben will.</p><div id="n-stats" class="statgrid"></div><div class="rollgrid"><div><label for="n-rw">Letzter Wert Weapon/Accessory (Attunement)</label><select id="n-rw"></select></div><div><label for="n-ra">Letzter Wert Armor (Attunement)</label><select id="n-ra"></select></div></div></div>
 
 <div class="card fs"><h3>Rotationen</h3><div id="n-rot"></div><button type="button" id="n-rot-add">+ Rotation hinzufügen</button></div>
 
@@ -309,11 +309,11 @@ details.card summary{cursor:pointer}
 </section>
 <section id="v-lexikon" class="hide">
 <h1>Lexikon</h1>
-<div class="seg lxtabs" id="lx-tabs" role="tablist"><button type="button" data-t="sets" class="on">Gear-Sets</button><button type="button" data-t="waffen">Waffen</button><button type="button" data-t="iw">Inner Ways</button><button type="button" data-t="ms">Mystic Skills</button></div>
+<div class="seg lxtabs" id="lx-tabs" role="tablist"><button type="button" data-t="sets" class="on">Gear-Sets</button><button type="button" data-t="waffen">Weapons</button><button type="button" data-t="iw">Inner Ways</button><button type="button" data-t="ms">Mystic Skills</button></div>
 <div class="filters">
 <div><label for="lx-q">Suche</label><input id="lx-q" placeholder="Name, Effekt, Wert …"></div>
 <div><label for="lx-f" id="lx-fl">Kategorie</label><select id="lx-f"></select></div>
-<div class="hide"><label for="lx-r">Seltenheit</label><select id="lx-r"><option value="">Alle</option><option>Legendär</option><option>Episch</option><option>Selten</option></select></div>
+<div class="hide"><label for="lx-r">Seltenheit</label><select id="lx-r"><option value="">Alle</option><option>Legendary</option><option>Epic</option><option>Rare</option></select></div>
 </div>
 <div id="lx-out"></div>
 </section>
@@ -480,7 +480,7 @@ const W2P={};G.paths.forEach(([p,ws])=>ws.forEach(w=>W2P[w]=p));
 const LEG=new Set(G.paths.map(x=>x[2][0]));
 // Set-Boni englisch wie im Spiel (Quellen: Ingame-Screenshot, game8.co, altchar.com; 2er-Basiswerte, steigen mit Ausrüstungsstufe)
 const SETS={
-"Waffe/Schmuck":{
+"Weapon/Accessory":{
 "Jadeware":["Max Physical Attack +1","Casting a Martial Art Skill grants +10% Affinity DMG and +7.5% Direct Affinity Rate against certain targets (targets under control or below 40% Qi)."],
 "Hawkwing":["Affinity Rate +0.1%","When your damage triggers Affinity, gain Hawkwing: +2% Physical Attack for 5s, stacking up to 5 times."],
 "Cleftpeak":null,
@@ -497,7 +497,7 @@ const SETS={
 "Rainwhisper":["Precision Rate +9.3% (Lv. 100)","Increases all Critical DMG and healing by 10%, and further increases them by 15% when you have an HP shield applied by yourself."],
 "Shattered Ridge":["Min Physical Attack +1","Hitting a boss or player grants stacking +1% HP DMG, up to 5 stacks. A successful Deflect instantly grants 5 stacks."],
 "Stars Align":["Min Physical Attack +1","Hitting multiple enemies or a boss/player grants stacking Martial Art Skill damage, with bonus damage at range."]},
-"Rüstung":{
+"Armor":{
 "Agile Steps":["Max HP +40","A successful Deflection reduces damage taken by 20% for 2s, stacking up to 3 times."],
 "Beyond the Chill":["Max HP +40","After 10s in combat without taking damage, the next hit and damage within 2s is reduced by 40%."],
 "Brimflow":null,
@@ -511,21 +511,21 @@ const SETS={
 "Obsidian Armor":["Physical Defense +1","Tenacity reduces HP damage taken, and hits taken under Tenacity grant stacking Critical and Affinity damage reduction."],
 "Reinchime":null,"Ripple Step":null,"Shadecrest":null,
 "Whirlsnow":["Physical Defense +1","Losing over 40% Max HP in one hit or falling below 20% HP makes your next heal within 5s restore an extra 25% Max HP. Once every 60s."]},
-"Bogen/Ring":{"Fletchlodge":["Precision Rate +4.0%",""],"Shadowchase":["Affinity Rate +2.2%",""],"Stringshock":null}};
+"Bow/Ring":{"Fletchlodge":["Precision Rate +4.0%",""],"Shadowchase":["Affinity Rate +2.2%",""],"Stringshock":null}};
 const SETCAT={};Object.entries(SETS).forEach(([c,o])=>Object.keys(o).forEach(n=>SETCAT[n]=c));
 const setInfo=(n,t)=>{const b=SETS[SETCAT[n]]?.[n];if(!b)return "Bonus noch nicht hinterlegt.";return "2er: "+b[0]+(t==4?" · 4er: "+b[1]:"")};
 // Stat-Pools je Ausrüstungsart (Quelle: game8.co, fextralife Stats)
 const OFF=["Min Physical Attack","Max Physical Attack","Attribute Attack","Precision Rate","Critical Rate","Affinity Rate","Direct Critical Rate","Direct Affinity Rate","Critical DMG Bonus","Affinity DMG Bonus","Physical Penetration","Attribute Attack Penetration","Physical DMG Bonus","Power","Agility","Momentum"];
 const DEFS=["Body","Defense","Max HP","Physical Defense","Physical Resistance","Physical DMG Reduction"];
 const HEAL=["Attribute Healing","Critical Healing Bonus","Physical Healing Bonus","Fan Healing"];
-const STATCATS=[["waffe","Waffe",OFF],["schmuck","Schmuck (Anhänger, Scheibe)",OFF.concat(DEFS,HEAL)],["ruestung","Rüstung",OFF.concat(DEFS,HEAL)],["nicht","Nicht erwünscht",OFF.concat(DEFS,HEAL)]];
+const STATCATS=[["waffe","Weapon",OFF],["schmuck","Accessory (Pendant, Disc)",OFF.concat(DEFS,HEAL)],["ruestung","Armor",OFF.concat(DEFS,HEAL)],["nicht","Nicht erwünscht",OFF.concat(DEFS,HEAL)]];
 // Letzter Wert (Attunement) – Auswahl
 const ROLLW=["Physical Penetration","Formless Penetration","Bellstrike Penetration","Bamboocut Penetration","Silkbind Penetration","Stonesplit Penetration","Physical Resistance"];
 const ROLLA=[...G.paths.flatMap(p=>p[1]).flatMap(w=>[w+" Charged Skill DMG Boost",w+" Martial Art Skill DMG Boost",w+" Special Skill DMG Boost"]),"Panacea Fan Martial Art Skill Healing Boost","Panacea Fan Special Skill Healing Boost","Mortal Rope Dart Rodent DMG Boost","Boss DMG Boost","Bleeding DMG Boost","All Martial Arts DMG Boost"];
 const PATCHES=["2.4","2.3","2.2","2.1","2.0"];
 const opt=(v,t,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(t??v)}</option>`;
 const weaponOpts=sel=>opt("","Waffe wählen",!sel)+G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,w===sel)).join("")}</optgroup>`).join("");
-const iwOpts=sel=>opt("","Inner Way wählen",!sel)+`<optgroup label="Allgemein">${G.iwAll.map(n=>opt(n,n,n===sel)).join("")}</optgroup>`+G.paths.map(([p,,iw])=>`<optgroup label="${esc(p)}">${iw.map(n=>opt(n,LEG.has(n)?n+" ★":n,n===sel)).join("")}</optgroup>`).join("");
+const iwOpts=sel=>opt("","Inner Way wählen",!sel)+`<optgroup label="Universal">${G.iwAll.map(n=>opt(n,n,n===sel)).join("")}</optgroup>`+G.paths.map(([p,,iw])=>`<optgroup label="${esc(p)}">${iw.map(n=>opt(n,LEG.has(n)?n+" ★":n,n===sel)).join("")}</optgroup>`).join("");
 const msOpts=sel=>opt("","Mystic Skill wählen",!sel)+G.mystic.map(n=>opt(n,n,n===sel)).join("");
 const listOpts=(arr,ph,sel)=>opt("",ph,!sel)+arr.map(n=>opt(n,n,n===sel)).join("");
 const actOpts=()=>ACTS.filter(a=>!a[0].startsWith("team_")).concat(ACTS.filter(a=>a[0].startsWith("team_"))).map(([a,n])=>opt(a,n)).join("");
@@ -572,13 +572,13 @@ const MYS={
 "Ghostly Steps":["Support","Cuts ground dodge Endurance cost by 40% and extends Untargetable."],
 "Honking Havoc":["Support","Summons a goose for area damage that inflicts Breath-hold."],
 "Veil of Stillness":["Support","Makes you harder for enemies to detect for a short time."],
-"Divine Counter":["Allgemein","Counterattacks after a successful defense and reduces the target's Endurance recovery."],
-"Star Shift":["Allgemein","Consumes Insight to deflect an attack just before it lands."],
-"Still Waters":["Allgemein","Hold your breath to slow nearby targets by 75% while draining Endurance."],
-"Touch of Death":["Allgemein","Strike a vital point from behind; can defeat weaker enemies in one hit."],
-"Wind Sense":["Allgemein","Highlights nearby items and people of interest."]};
+"Divine Counter":["General","Counterattacks after a successful defense and reduces the target's Endurance recovery."],
+"Star Shift":["General","Consumes Insight to deflect an attack just before it lands."],
+"Still Waters":["General","Hold your breath to slow nearby targets by 75% while draining Endurance."],
+"Touch of Death":["General","Strike a vital point from behind; can defeat weaker enemies in one hit."],
+"Wind Sense":["General","Highlights nearby items and people of interest."]};
 const ico=(k,cls="")=>ICONS[k]?`<span class="ico ${cls}" style="--m:url(${ICONS[k]})" aria-hidden="true"></span>`:"";
-const slotCards=(arr,kind)=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${kind==="ms"?ico("ms:"+x.name):""}${esc(x.name)}${LEG.has(x.name)?' <span class="leg">★ Legendär</span>':""}</b>${badge(x.prio)}</div>${x.prio!=="must"&&x.alt?`<div class="meta">Alternative: ${esc(x.alt)}</div>`:""}</div>`).join("")||'<p class="meta">Nichts eingetragen.</p>';
+const slotCards=(arr,kind)=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${kind==="ms"?ico("ms:"+x.name):""}${esc(x.name)}${LEG.has(x.name)?' <span class="leg">★ Legendary</span>':""}</b>${badge(x.prio)}</div>${x.prio!=="must"&&x.alt?`<div class="meta">Alternative: ${esc(x.alt)}</div>`:""}</div>`).join("")||'<p class="meta">Nichts eingetragen.</p>';
 function renderDetail(id){
  const b=all().find(x=>x.id===id);
  if(!b){$("v-detail").innerHTML='<p>Build nicht gefunden. <a href="#builds">Zur Liste</a></p>';return}
@@ -594,7 +594,7 @@ function renderDetail(id){
   <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${esc(setInfo(x.name,x.teile))}</div></div>`).join(""):'<p class="meta">Nichts eingetragen.</p>'}</div>
   <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
   <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>
-  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${STATCATS.filter(([k])=>b.stats[k]?.length).map(([k,n])=>`<div class="sl"><span class="meta">${n}</span>${k==="nicht"?`<ul class="stats-l nope">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<ol class="stats-l">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ol>`}</div>`).join("")}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Letzter Wert (Attunement)</span>${b.roll.waffe?`<div>Waffe/Schmuck: <b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div>Rüstung: <b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}${!STATCATS.some(([k])=>b.stats[k]?.length)&&!b.roll.waffe&&!b.roll.ruestung?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
+  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${STATCATS.filter(([k])=>b.stats[k]?.length).map(([k,n])=>`<div class="sl"><span class="meta">${n}</span>${k==="nicht"?`<ul class="stats-l nope">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<ol class="stats-l">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ol>`}</div>`).join("")}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Letzter Wert (Attunement)</span>${b.roll.waffe?`<div>Weapon/Accessory: <b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div>Armor: <b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}${!STATCATS.some(([k])=>b.stats[k]?.length)&&!b.roll.waffe&&!b.roll.ruestung?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
  </div>
  <h2 style="margin-top:32px">Rotationen</h2>
  ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:14px">${r.s.map(a=>keyChip(a)).join('<span class="arrow">→</span>')}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
@@ -682,15 +682,15 @@ document.addEventListener("dragend",()=>{dragSrc=null});
 $("n-rot-add").addEventListener("click",()=>{rots.push({name:"",s:[]});RA["n-rot"]=rots.length-1;drawRots()});
 $("n-w1").addEventListener("change",updPath);$("n-w2").addEventListener("change",updPath);
 let fSets=[],fStats={};
-const SIDE=n=>SETCAT[n]==="Rüstung"?"a":"w";
-const setOpts=(sel,side)=>opt("","Set wählen",!sel)+Object.entries(SETS).filter(([c])=>c!=="Bogen/Ring"&&(c==="Rüstung")===(side==="a")).map(([c,o])=>`<optgroup label="${esc(c)}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
+const SIDE=n=>SETCAT[n]==="Armor"?"a":"w";
+const setOpts=(sel,side)=>opt("","Set wählen",!sel)+Object.entries(SETS).filter(([c])=>c!=="Bow/Ring"&&(c==="Armor")===(side==="a")).map(([c,o])=>`<optgroup label="${esc(c)}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
 function drawSets(){
  fSets.forEach(x=>{if(x.name)x.side=SIDE(x.name);else x.side=x.side||"w"});
  for(const side of ["w","a"]){
-  $("n-sets-"+side).innerHTML=fSets.map((x,i)=>[x,i]).filter(([x])=>x.side===side).map(([x,i])=>{const bow=SETCAT[x.name]==="Bogen/Ring";return `<div class="setrow" data-i="${i}"><select class="z-name" aria-label="Set">${setOpts(x.name,side)}</select><div class="seg">${[2,4].map(t=>`<button type="button" data-t="${t}" class="${x.teile==t?"on":""}" ${bow&&t==4?"disabled":""}>${t}er</button>`).join("")}</div><button type="button" class="x z-del" aria-label="Set entfernen">×</button>${x.name?`<p class="setinfo">${ico("set:"+x.name)}${esc(setInfo(x.name,x.teile))}</p>`:""}</div>`}).join("")||'<p class="meta">Kein Set gewählt.</p>';
+  $("n-sets-"+side).innerHTML=fSets.map((x,i)=>[x,i]).filter(([x])=>x.side===side).map(([x,i])=>{const bow=SETCAT[x.name]==="Bow/Ring";return `<div class="setrow" data-i="${i}"><select class="z-name" aria-label="Set">${setOpts(x.name,side)}</select><div class="seg">${[2,4].map(t=>`<button type="button" data-t="${t}" class="${x.teile==t?"on":""}" ${bow&&t==4?"disabled":""}>${t}er</button>`).join("")}</div><button type="button" class="x z-del" aria-label="Set entfernen">×</button>${x.name?`<p class="setinfo">${ico("set:"+x.name)}${esc(setInfo(x.name,x.teile))}</p>`:""}</div>`}).join("")||'<p class="meta">Kein Set gewählt.</p>';
  }
  document.querySelectorAll(".setrow").forEach(r=>{const x=fSets[+r.dataset.i];
-  r.querySelector(".z-name").onchange=e=>{x.name=e.target.value;if(SETCAT[x.name]==="Bogen/Ring")x.teile=2;drawSets()};
+  r.querySelector(".z-name").onchange=e=>{x.name=e.target.value;if(SETCAT[x.name]==="Bow/Ring")x.teile=2;drawSets()};
   r.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{x.teile=+b.dataset.t;drawSets()});
   r.querySelector(".z-del").onclick=()=>{fSets.splice(+r.dataset.i,1);drawSets()};
  });
@@ -860,99 +860,99 @@ function renderGate(){
 // Navigation
 // Lexikon-Daten (Quellen: wherewindsmeetgame.org Waffen-Datenbank, bloxodes.com Wiki; Stand 12/2026)
 const WEAP={
-"Trialedge Spear":["Speer","Schaden","Ding Yuan in Kaifengs Martial Fellowship besiegen, dann die Geschichte seines Freundes hören","2.4"],
-"Peakwane Spear":["Speer","Schaden","Gebiet Fairgrounds – Beast Reverie in Kaifeng erkunden","2.4"],
-"Museflow Waist Drum":["Hüfttrommel","Team-Support (Rhythmus)","Qingzhou Jianghu Legacy Vol. II: Sea Shepherd abschließen","2.3"],
-"Willowbend Fan":["Fächer","Team-Support","Qingzhou Jianghu Legacy Vol. I: Riddled Echoes abschließen","2.3"],
-"Nameless Sword":["Schwert","Schaden, mobil","Von Anfang an verfügbar",""],
-"Nameless Spear":["Speer","Schaden, Reichweite","Von Anfang an verfügbar",""],
-"Strategic Sword":["Schwert","Schaden","Skill Theft im Strategic Sword Sanctum (südliches Qinghe)",""],
-"Heavenquaker Spear":["Speer","Schaden, Blutung","Skill Theft im Sanctum bei Wildmane Ranch oder Raging Tides beitreten",""],
-"Infernal Twinblades":["Doppelklingen","Schaden, aggressiver Nahkampf","Erste Oddity an Qi Sheng oder Skill Theft im Midnight Mercy Sanctum",""],
-"Mortal Rope Dart":["Seilpfeil","Schaden, Tempo","In Kaifengs Nine Mortal Ways Martial Hall verkleidet stehlen oder der Sekte beitreten",""],
-"Everspring Umbrella":["Schirm","Schaden","Skill Theft: Unearned Lesson, dann Everspring Umbrella – Sanctum","1.4"],
-"Unfettered Rope Dart":["Seilpfeil","Schaden","Skill Theft: Unearned Lesson, dann Unfettered Rope Dart – Sanctum","1.4"],
-"Heavenwill Gauntlets":["Panzerhandschuhe","Schaden, schnelle Combos","Mohist Hill beitreten oder im Universal Love Shop der Sekte kaufen","2.0"],
-"Skygrasp Rope Dart":["Seilpfeil","Schaden","Hidden Mountain Hauptkapitel 2: Haven Astray abschließen","2.0"],
-"Skystrike Gauntlets":["Panzerhandschuhe","Schaden","Jiu Qiansui in der Hidden Mountain Martial Fellowship besiegen","2.1"],
-"Riven Twinblades":["Doppelklingen","Schaden gegen stehende Bosse","Qinghe Jianghu Legacy „Echoes of Old Battles“ abschließen","2.1"],
-"Vernal Umbrella":["Schirm","Schaden, Fernkampf","Erste Oddity an Qi Sheng oder Skill Theft im Time Tower (Kaifeng)",""],
-"Inkwell Fan":["Fächer","Schaden, Fernkampf","Skill Theft im Inkwell Fan Sanctum oder Silver Needle beitreten",""],
-"Panacea Fan":["Fächer","Heiler","Skill Theft im Silver Needle Sanctum (Drachenschlüssel), erste Oddity oder Silver Needle beitreten",""],
-"Soulshade Umbrella":["Schirm","Heiler","Skill Theft in den Höhlen der Post Station (östliches Kaifeng)",""],
-"Thundercry Blade":["Mo-Klinge","Tank","Erste Oddity, Skill Theft im Well of Heaven Martial Camp oder Well of Heaven beitreten",""],
-"Stormbreaker Spear":["Speer","Tank","Kommt mit Stufe 3 per Ingame-Post",""],
-"Snowparting Blade":["Heng-Klinge","Schaden","„Little Treasury of the Martial Heir“ von Shi Yimo per Post abholen","1.5"],
-"Phalanxbane Blade":["Mo-Klinge","Schaden","Gleicher Brief wie Snowparting Blade","1.5"]};
-// Inner Ways: [Seltenheit, Beschreibung]; Pfad kommt aus G.paths, sonst „Universell“
+"Trialedge Spear":["Spear", "DPS", "Defeat Ding Yuan in Kaifeng's Martial Fellowship, then hear his friend's story", "2.4"],
+"Peakwane Spear":["Spear", "DPS", "Explore Fairgrounds - Beast Reverie in Kaifeng", "2.4"],
+"Museflow Waist Drum":["Waist Drum", "Support (rhythm)", "Complete Qingzhou Jianghu Legacy Vol. II: Sea Shepherd", "2.3"],
+"Willowbend Fan":["Fan", "Support", "Complete Qingzhou Jianghu Legacy Vol. I: Riddled Echoes", "2.3"],
+"Nameless Sword":["Sword", "DPS, mobile", "Available from the start", ""],
+"Nameless Spear":["Spear", "DPS, reach", "Available from the start", ""],
+"Strategic Sword":["Sword", "DPS", "Skill Theft at Strategic Sword Sanctum (southern Qinghe)", ""],
+"Heavenquaker Spear":["Spear", "DPS, Bleed", "Skill Theft at the Sanctum near Wildmane Ranch, or join Raging Tides", ""],
+"Infernal Twinblades":["Dual Blades", "DPS, aggressive melee", "First Oddity reward from Qi Sheng, or Skill Theft at Midnight Mercy Sanctum", ""],
+"Mortal Rope Dart":["Rope Dart", "DPS, speed", "Disguise and steal it in Kaifeng's Nine Mortal Ways Martial Hall, or join the sect", ""],
+"Everspring Umbrella":["Umbrella", "DPS", "Skill Theft: Unearned Lesson, then Everspring Umbrella - Sanctum", "1.4"],
+"Unfettered Rope Dart":["Rope Dart", "DPS", "Skill Theft: Unearned Lesson, then Unfettered Rope Dart - Sanctum", "1.4"],
+"Heavenwill Gauntlets":["Gauntlets", "DPS, fast combos", "Join Mohist Hill or buy it in the sect's Universal Love Shop", "2.0"],
+"Skygrasp Rope Dart":["Rope Dart", "DPS", "Complete Hidden Mountain Main Chapter 2: Haven Astray", "2.0"],
+"Skystrike Gauntlets":["Gauntlets", "DPS", "Defeat Jiu Qiansui in the Hidden Mountain Martial Fellowship", "2.1"],
+"Riven Twinblades":["Dual Blades", "DPS vs. stationary bosses", "Complete Qinghe Jianghu Legacy: Echoes of Old Battles", "2.1"],
+"Vernal Umbrella":["Umbrella", "DPS, ranged", "First Oddity reward from Qi Sheng, or Skill Theft at Time Tower (Kaifeng)", ""],
+"Inkwell Fan":["Fan", "DPS, ranged", "Skill Theft at Inkwell Fan Sanctum, or join Silver Needle", ""],
+"Panacea Fan":["Fan", "Healer", "Skill Theft at Silver Needle Sanctum (Dragon Key), first Oddity reward, or join Silver Needle", ""],
+"Soulshade Umbrella":["Umbrella", "Healer", "Skill Theft in the caves at the Post Station (eastern Kaifeng)", ""],
+"Thundercry Blade":["Mo Blade", "Tank", "First Oddity reward, Skill Theft at Well of Heaven Martial Camp, or join Well of Heaven", ""],
+"Stormbreaker Spear":["Spear", "Tank", "Arrives by in-game mail at level 3", ""],
+"Snowparting Blade":["Heng Blade", "DPS", "Claim \"Little Treasury of the Martial Heir\" from Shi Yimo by mail", "1.5"],
+"Phalanxbane Blade":["Mo Blade", "DPS", "Same letter as Snowparting Blade", "1.5"]};
+// Inner Ways: [Rarity, Beschreibung englisch wie im Spiel; Quelle bloxodes.com]; Pfad kommt aus G.paths, sonst „Universal“
 const IWD={
-"Blossom Barrage":["Legendär","Spring Sorrow hat 2 Ladungen; getroffene Gegner erleiden 10 s lang +10% Projektil-Skill-Schaden."],
-"Echoes of Oblivion":["Legendär","Light Attacks der Infernal Twinblades setzen Sin (unter Flamelash: Karma); Treffer auf markierte Ziele ignorieren einen Teil der Physical Defense bzw. Bamboocut-Resistenz."],
-"Eonpour":["Legendär","Während Inebriated machen Draught-Skills mehr Grundschaden; in Deepdaze können die Skystrike Gauntlets bis zu vier Folgeschläge mit Tenacity verketten."],
-"Exquisite Scenery":["Legendär","Nach erfolgreicher Abwehr mit der Thundercry Blade ein Spezial-Konter (alle 10 s); Abwehr gegen Online-Bosse gibt Cadence-Stapel, die Battle Will auffüllen."],
-"Frost-Clad Night":["Legendär","Deflects, volle Ladungen oder Heng-Blade-Dual-Weapon-Skills der Snowparting Blade lösen einen Tenacity-Schlag aus; Bonus-HP-Schaden gegen Nicht-Spieler; Iron Guards rufen einen Soldaten."],
-"Harmony Song":["Legendär","Während Rustling gibt Rippling Dew Verbündeten 4 s Radiant Drum (Angriffs- und Lauftempo) und dir Tenacity."],
-"Morale Chant":["Legendär","80% Chance pro Angriff/Heilung auf Yi-River-Stapel (max. 5), jeder erhöht physischen Schaden und Heilung."],
-"Phantom Rally":["Legendär","Der erste zurückkehrende Schirm von Scarlet Spin ruft einen Phantom-Schirm, danach jeder dritte Wurf; Perfect Catches lösen Flächenschaden aus."],
-"Royal Remedy":["Legendär","Wasser-Klon von Cloudburst Healing (Panacea Fan) +10%; in seiner Reichweite gibt Heilung über Zeit Dew."],
-"Seasonal Edge":["Legendär","Jeder Dual-Weapon-Skill gibt zufällig einen von vier Jahreszeiten-Effekten (Frühling, Sommer, Herbst, Winter) mit unterschiedlichen Buffs."],
-"Soaring High":["Legendär","Bei 3 Heaven's-Will-Balken wird der schwere Ladeskill zu Vile Condemned: End mit Unverwundbarkeit (18 s CD); Extra-HP-Schaden gegen Nicht-Spieler durch Falcon's Pursuit und Vile Condemned."],
-"Sword Horizon":["Legendär","Nach einem Strategic-Sword-Skill löst ein getimter Tastendruck Crisscrossing Swords aus; bei 5 Blutungsstapeln werden sie für einen starken Blutungs-Burst verbraucht."],
-"Sword Morph":["Legendär","Mit aktivem Qi-Schild entlädt das Aufladen von Vagrant Sword (Nameless Sword) mehrere Schwertenergie-Angriffe; zusätzliche Ausdauer erhöht den Schaden um bis zu 30%."],
-"Adaptive Steel":["Episch","Gibt einen waffenspezifischen Mastery-Effekt passend zur ausgerüsteten Klinge (Schwert, Speer, Doppelklingen, Mo, Heng)."],
-"Art of Resistance":["Episch","Verlängert deinen HP-Schild und die Boni seines Quell-Skills um 4 s."],
-"Battle Anthem":["Episch","Charged Skills machen 10% mehr Schaden gegen Bosse."],
-"Bitter Seasons":["Episch","10% Chance bei Schaden, Ziele zu vergiften; senkt pro Stapel ihre Physical Defense (max. 5)."],
-"Blade's Will":["Episch","Trommel- oder Combo-Angriffe auf 3+ Gegner setzen Blade-of-Grass-Stapel: du zahlst mehr Ausdauer und machst weniger Schaden, Gegner erleiden mehr."],
-"Breaking Point":["Episch","Krits gegen Gegner mit Spirit Depletion geben Collapse-Stapel (max. 3): mehr Physical Penetration und Crit-Schaden für 3 s."],
-"Celestial Vigor":["Episch","Nach Perfect Dodge Unceasing-Stapel (max. 5, 5 s): mehr Schaden und Heilung für dich und Verbündete in der Nähe."],
-"Divine Roulette":["Episch","Erfolgreicher Deflect gibt dem nächsten Skill einen von drei Boni: mehr Schaden, garantierter Krit oder garantierte Affinity (alle 30 s)."],
-"Empirical Edge":["Episch","Martial-Art-Schaden gibt Cognition-Stapel (max. 3): mehr Attribute Attack Penetration für Martial-Art-Effekte."],
-"Envigorated Warrior":["Episch","+5% Schaden und Heilung, 5 s deaktiviert nach erlittenem Treffer; Treffer erhöhen zusätzlich den erlittenen Schaden."],
-"Esoteric Revival":["Episch","Heilung von Resurrection (Panacea Fan) auf das wiederbelebte Ziel +50%."],
-"Evasive Charge":["Episch","Nach Perfect Dodge 50% Chance, die verbrauchte Ausdauer komplett zu erstatten."],
-"Flying Gourds":["Episch","Springless Silence bekommt 2 Ladungen, Abklingzeit +3 s."],
-"Fury Harvest":["Episch","Bestimmte Erholungsaktionen geben mit 50% Chance 1 zusätzliche Vitality (nicht durch Angreifen, Getroffenwerden oder Deflect)."],
-"Heart of Fire":["Episch","Unter 30% HP stellt Vigilance 20% HP her und senkt erlittenen Schaden 10 s um 20% (alle 120 s)."],
-"Ink and Strings":["Episch","Während eines Angriffs-Buffs: über 50% HP mehr Attribute Penetration, unter 50% HP mehr HP-Entzug."],
-"Insightful Strike":["Episch","Affinity-Schaden füllt Focus; voller Focus startet Concentration (Affinity-Bonus und Chance auf weniger erlittenen Schaden)."],
-"Light Anew":["Episch","Treffer auf 3+ Gegner setzen Candlelight-Stapel (max. 5): verlangsamen und erhöhen erlittenen Schaden."],
-"Light and Shadow Alike":["Episch","Das Righteous-Return-Banner erhöht direkten Schaden, stärker gegen verwundete Ziele (bis +2%)."],
-"Mending Loom":["Episch","Echoing Grow stellt 5 Dew her und heilt 10% Max HP je 100 verbrauchtem Dew."],
-"Mistwing":["Episch","Physical Penetration steigt, je mehr HP das Ziel verliert, bis +4."],
-"Mountain's Might":["Episch","Endless Gale von Qiankun's Lock dauert 12 s; Ausdauer-Kostensenkung 20% (plus 10% für Sprint und Charged Skills)."],
-"Restoring Blossom":["Episch","Kritische Heilung setzt Nurturing-Stapel (max. 3): erhöhen erhaltene Heilung."],
-"Riptide Reflex":["Episch","Kontrolltreffer senken die Abklingzeit der aktuellen Martial Art um 1 s (alle 10 s)."],
-"Rock Solid":["Episch","Schadensreduktion von Storm Roar steigt nach Spott (bis 20%), dafür −10% eigener Schaden solange aktiv."],
-"Sky Gripped":["Episch","Snaring Lash setzt Heaven's Might: mehr HP-Schaden durch Falcon's Pursuit und Vile Condemned; mit Heavenwill Gauntlets auch Heaven's Will zurück."],
-"Skyspeak":["Episch","In Inebriate – Deepdaze können die Riven Twinblades einen Dash mit Luft-Schlaghagel und Tenacity auslösen."],
-"Song of Tang":["Episch","Martial-Art-Schaden gibt Tang-Melody-Stapel (max. 5): über 50% HP Crit-Schaden, darunter HP-Entzug."],
-"Star Reacher":["Episch","Lingering Bone gibt Physical-Attack-Bonus, doppelt wenn das Ziel in der Luft ist."],
-"Steadfast Devotion":["Episch","Heart Ablaze (Phalanxbane Blade) bekommt eine dritte, sehr starke Ladung; während Ironclad Soul springt ein Anxi-Soldat mit Hieb ein."],
-"Throat-Piercing Art":["Episch","Abwechslungsreiche Combos geben Throat-Pierced-Stapel (max. 3): Physical Resistance ignorieren und mehr Crit-Schaden."],
-"Thunderous Bloom":["Episch","Abgeschlossene Martial Art gibt 3 Spring-Thunder-Stapel: mehr Physical- und Silkbind-Penetration für die nächsten Treffer."],
-"Towline Sweep":["Episch","Soul Sweep gibt 50 Tokens of Gratitude; der Schwung von Piercing Dart setzt pro Treffer Soul Loss."],
-"Trapped Beast":["Episch","Schaden unter 30% HP erzeugt einen Schild bis 30% Max HP (alle 300 s)."],
-"Vendetta":["Episch","Verlängert Vendetta Token, Rodent Rampage und beschworene Nager um 15 s und stellt 20 Tokens of Gratitude her."],
-"Vital Leech":["Episch","Exhaustion Execution heilt 8% des verursachten Schadens."],
-"Volutefit":["Episch","In Winebound-Zuständen −5% direkter Schaden erlitten, aber +10% Schaden über Zeit."],
-"Wildfire Spark":["Episch","Erstattet 3,5% der verbrauchten Ausdauer."],
-"Wildfire Surge":["Episch","Mit Tenacity +4% Schaden, plus 1% je Gegner im Umkreis von 3 m (max. +3%)."],
-"Wolfchaser's Art":["Episch","Senkt die Combo-Anforderung von Sober Sorrow; Treffer auf blutende Ziele zählen zur Combo."],
-"Zephyr Whispers":["Episch","Nach Treffern von Boundless Bloom wird End of Gale frei: Ansturm auf bis zu 4 Ziele mit Tenacity."],
-"Evening Snow":["Selten","Fallen die HP innerhalb von 12 s nach Kampfbeginn unter 60%, kurze Heilung (alle 300 s)."],
-"Fivefold Bleed":["Selten","Schaden kann Weeping-Blood-Stapel setzen (max. 5); bei 5 platzen sie für durchdringenden Schaden."],
-"Sandswirl Tail":["Selten","In Brokat-Karpfen-Form kosten Sprinten und Springen 50% weniger Ausdauer."],
-"Shadow Assault":["Selten","Touch of Death mit mehr Reichweite und Schaden; Treffer heilen 5% des Schadens."],
-"Steadfast Stance":["Selten","Weniger Taumeln durch Angriffe normaler Gegner (keine Bosse, keine Spieler)."],
-"Wind Beneath Wings":["Selten","Günstigerer Skywalk Dash in der Luft; Tempo-Bonus nach der Landung außerhalb der Arena; Heilung nach jedem besiegten Gegner."]};
+"Blossom Barrage":["Legendary","Lets Spring Sorrow hold two charges; hitting an enemy raises the projectile skill damage they take for 10 seconds."],
+"Echoes of Oblivion":["Legendary","Infernal Twinblades' basic attacks inflict Sin, and Flamelash-empowered ones inflict Karma. Attacking marked targets ignores part of their Physical Defense and Bamboocut Resistance."],
+"Eonpour":["Legendary","While Inebriated, Bamboocut - Draught skills hit harder. In Deepdaze, Skystrike Gauntlets can launch a multi-strike follow-up with Tenacity."],
+"Exquisite Scenery":["Legendary","A successful Thundercry Blade defense unlocks a riposte that performs a charged heavy attack instantly. Boss-defense Cadence stacks speed up its reuse."],
+"Frost-Clad Night":["Legendary","Snowparting Blade deflections, full charges, or Heng Blade's dual-weapon skill trigger an extra slash with Tenacity and bonus HP damage to non-players. Iron Guard adds a summoned soldier."],
+"Harmony Song":["Legendary","Museflow Waist Drum's Rippling Dew gives allies a short boost to attack and movement speed, and you gain Tenacity while casting it."],
+"Morale Chant":["Legendary","Attacks and healing have a chance to stack Yi River, raising physical damage and healing up to five stacks."],
+"Phantom Rally":["Legendary","Scarlet Spin's returning umbrellas periodically summon phantom umbrellas. Perfect catches and summons set off area explosions across them."],
+"Royal Remedy":["Legendary","Boosts healing from Panacea Fan's water clone and grants Dew while you stand in its range and receive heal-over-time effects."],
+"Seasonal Edge":["Legendary","Each dual-weapon skill randomly grants one of four effects: Spring (sustain), Summer (attack boost), Autumn (mystic damage and Vitality), or Winter (damage reduction)."],
+"Soaring High":["Legendary","At full Heaven's Will, Heavenwill Gauntlets' charged heavy attack becomes a stronger finisher with invincibility. Falcon's Pursuit and Vile Condemned deal bonus HP damage to non-players."],
+"Sword Horizon":["Legendary","After Strategic Sword skills, a timed press launches follow-up slashes. If the target has five Bleed stacks, they are consumed for a heavy burst."],
+"Sword Morph":["Legendary","While the Qi shield is up, charging Vagrant Sword releases multiple sword energy waves. Spending extra Endurance boosts their damage."],
+"Adaptive Steel":["Epic","Grants a weapon-specific mastery bonus matching your equipped blade, such as bleed chance for swords or defense ignore for spears."],
+"Art of Resistance":["Epic","Lengthens your HP shield and its source skill's bonus effects by 4 seconds."],
+"Battle Anthem":["Epic","Increases Charged Skill damage against all bosses by 10%."],
+"Bitter Seasons":["Epic","Damage has a chance to poison targets, and stacked poison reduces their Physical Defense over time."],
+"Blade's Will":["Epic","Drum or combo hits on three or more enemies stack Blade of Grass, raising your Endurance cost and lowering your damage while enemies take more."],
+"Breaking Point":["Epic","Critical hits on Spirit Depleted enemies grant Collapse stacks that boost Physical Penetration and Critical Damage for a few seconds."],
+"Celestial Vigor":["Epic","Perfect Dodges grant Unceasing stacks that boost your damage and healing, plus bonus damage and healing to nearby targets and allies."],
+"Divine Roulette":["Epic","A successful deflection grants one of three boosts to your next skill: more damage, a guaranteed Critical, or a guaranteed Affinity hit."],
+"Empirical Edge":["Epic","Martial Art damage grants Cognition stacks that raise Attribute Attack Penetration for Martial Art effects."],
+"Envigorated Warrior":["Epic","Raises your damage and healing by 5%, paused for 5 seconds after you take a hit, which adds a damage-taken penalty."],
+"Esoteric Revival":["Epic","Boosts the healing from Panacea Fan's Resurrection by 50% on the revived target."],
+"Evasive Charge":["Epic","After a Perfect Dodge, there is a chance to refund all the Endurance it used."],
+"Flying Gourds":["Epic","Gives Inkwell Fan's Peak's Springless Silence two charges, at the cost of a longer cooldown."],
+"Fury Harvest":["Epic","Certain recovery actions have a chance to grant bonus Vitality for Mystic Skills, though attacking or taking hits does not."],
+"Heart of Fire":["Epic","When health drops below 30%, Vigilance restores 20% health and cuts damage taken for 10 seconds, once every two minutes."],
+"Ink and Strings":["Epic","With an attack buff active, Attribute Attack Penetration rises above half HP, while low HP increases HP Drain up to a cap."],
+"Insightful Strike":["Epic","Affinity damage fills Focus. When it's full, you enter Concentration for extra Affinity damage and a chance to cut incoming damage."],
+"Light Anew":["Epic","Hitting three or more enemies at once applies Candlelight, slowing them and increasing damage they take, stacking up to five times."],
+"Light and Shadow Alike":["Epic","Righteous Return raises direct damage, with extra bonus scaling with the target's missing HP."],
+"Mending Loom":["Epic","Echoing Grow restores Dew and heals a share of max HP for each 100 Dew spent."],
+"Mistwing":["Epic","Physical Penetration rises as the target loses health, up to a cap."],
+"Mountain's Might":["Epic","Extends Qiankun's Lock's Endless Gale to 12 seconds with a larger Endurance cost reduction, plus extra for Sprint and Charged Skills."],
+"Restoring Blossom":["Epic","Critical healing applies Nurturing stacks, boosting healing a target receives."],
+"Riptide Reflex":["Epic","Control skill hits shorten your current Martial Arts Skill's cooldown, once every 10 seconds."],
+"Rock Solid":["Epic","Taunting increases Storm Roar's damage reduction, but you deal less damage while it is active."],
+"Sky Gripped":["Epic","Snaring Lash applies Heaven's Might, boosting HP damage from Falcon's Pursuit and Vile Condemned. With Heavenwill Gauntlets, it also restores Heaven's Will."],
+"Skyspeak":["Epic","In Deepdaze, Riven Twinblades launch a dash and aerial slashes, granting Tenacity and building Binge Points."],
+"Song of Tang":["Epic","Martial Art damage stacks Tang Melody, boosting Critical Damage above half HP or HP Drain below."],
+"Star Reacher":["Epic","Lingering Bone grants Physical Attack, and airborne targets increase that bonus."],
+"Steadfast Devotion":["Epic","Adds a third charge stage to Heart Ablaze, which deals massive damage. Under Ironclad Soul, an Anxi soldier performs the leap slash."],
+"Throat-Piercing Art":["Epic","Varied Combos stack Throat-Pierced, ignoring some Physical Resistance and raising Critical Damage."],
+"Thunderous Bloom":["Epic","Completing a Martial Art Skill grants Spring Thunder stacks that add penetration to your next hits."],
+"Towline Sweep":["Epic","Soul Sweep grants Gratitude tokens. Piercing Dart's sweep applies Soul Loss stacks and pulls the first target in."],
+"Trapped Beast":["Epic","Taking damage below 30% HP creates a shield absorbing damage up to 30% of max HP, once every 300 seconds."],
+"Vendetta":["Epic","Extends Vendetta Token and rodent effects by 15 seconds and restores Gratitude tokens."],
+"Vital Leech":["Epic","Exhaustion Execution restores HP equal to 8% of damage dealt."],
+"Volutefit":["Epic","In Winebound states, you take less direct damage but more damage over time."],
+"Wildfire Spark":["Epic","Refunds 3.5% of Endurance spent."],
+"Wildfire Surge":["Epic","While in Tenacity, damage increases, plus more for each nearby enemy within 3 meters."],
+"Wolfchaser's Art":["Epic","Reduces Sober Sorrow combo requirements and raises combo chance against bled bosses."],
+"Zephyr Whispers":["Epic","After Boundless Bloom hits, End of Gale unlocks. You gain Tenacity while striking up to four targets at high speed."],
+"Evening Snow":["Rare","Early in combat, dropping below 60% HP grants a brief heal over time."],
+"Fivefold Bleed":["Rare","Damage can apply Weeping Blood stacks that burst into piercing damage at five."],
+"Sandswirl Tail":["Rare","Sprinting and jumping cost 50% less Endurance while transformed into a brocade carp."],
+"Shadow Assault":["Rare","Enhances Touch of Death's range and damage and restores HP after a successful hit."],
+"Steadfast Stance":["Rare","Makes you less likely to be staggered by non-boss, non-player enemies."],
+"Wind Beneath Wings":["Rare","Cuts aerial Skywalk Dash cost, speeds you after landing outside Arena, and restores HP on defeats."]};
 // Lexikon: Gear-Sets, Waffen, Inner Ways
 const IW2P={};G.paths.forEach(([p,,iws])=>iws.forEach(n=>IW2P[n]=p));
 const mso=n=>{const i=MSCAT.indexOf(MYS[n]?.[0]);return i<0?99:i};
-const MSCAT=["Puzzle","Area Debuff","Area DMG","Single-target Control","Single-target Burst","Support","Entertainment","Allgemein"];let lexTab="sets";
+const MSCAT=["Puzzle","Area Debuff","Area DMG","Single-target Control","Single-target Burst","Support","Entertainment","General"];let lexTab="sets";
 const miss='<span class="tag miss">Noch nicht hinterlegt</span>';
 function lexFilters(){
- const f=$("lx-f");const opts={sets:["Waffe/Schmuck","Rüstung","Bogen/Ring"],waffen:G.paths.map(p=>p[0]),iw:["Universell",...G.paths.map(p=>p[0])],ms:[...MSCAT,"Ohne Kategorie"]}[lexTab];
+ const f=$("lx-f");const opts={sets:["Weapon/Accessory","Armor","Bow/Ring"],waffen:G.paths.map(p=>p[0]),iw:["Universal",...G.paths.map(p=>p[0])],ms:[...MSCAT,"Ohne Kategorie"]}[lexTab];
  f.innerHTML=`<option value="">Alle</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join("");
  $("lx-fl").textContent=lexTab==="sets"||lexTab==="ms"?"Kategorie":"Martial Path";
  $("lx-r").parentElement.classList.toggle("hide",lexTab!=="iw");
@@ -964,10 +964,10 @@ function renderLex(){
  if(lexTab==="sets"){
   for(const [cat,o] of Object.entries(SETS)){if(fv&&fv!==cat)continue;
    for(const [name,b] of Object.entries(o)){if(!hit(name,cat,b?b.join(" "):""))continue;n++;
-    html+=`<article class="card lx"><div class="lxh"><h3>${ico("set:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(cat)}</span></div>${b?`<p class="lxb"><b>2er</b>${esc(b[0])}</p>`+(cat==="Bogen/Ring"?"":`<p class="lxb"><b>4er</b>${esc(b[1])}</p>`):miss}</article>`}}
-  html=`<p class="meta lxnote">2er-Werte sind Basiswerte und steigen mit der Ausrüstungsstufe. Texte englisch wie im Spiel, 4er-Texte teils gekürzt. Bogen/Ring-Sets gibt es nur als 2er.</p>`+`<div class="grid">${html}</div>`;
+    html+=`<article class="card lx"><div class="lxh"><h3>${ico("set:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(cat)}</span></div>${b?`<p class="lxb"><b>2er</b>${esc(b[0])}</p>`+(cat==="Bow/Ring"?"":`<p class="lxb"><b>4er</b>${esc(b[1])}</p>`):miss}</article>`}}
+  html=`<p class="meta lxnote">2er-Werte sind Basiswerte und steigen mit der Ausrüstungsstufe. Texte englisch wie im Spiel, 4er-Texte teils gekürzt. Bow/Ring-Sets gibt es nur als 2er.</p>`+`<div class="grid">${html}</div>`;
  }else if(lexTab==="waffen"){
-  html=`<details class="card lxnote"><summary><b>Mögliche Werte auf Waffen</b> <span class="meta">(Zufallswerte beim Ausrüstungsteil Waffe)</span></summary><div class="chips" style="margin-top:12px">${OFF.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div><p class="meta" style="margin-top:10px">Feste Zahlenwerte je Waffe (Angriff, Skalierung) sind in den Quellen noch nicht hinterlegt.</p></details><div class="grid">`;
+  html=`<details class="card lxnote"><summary><b>Mögliche Stats auf Weapons</b> <span class="meta">(Zufallswerte beim Ausrüstungsteil Weapon)</span></summary><div class="chips" style="margin-top:12px">${OFF.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div><p class="meta" style="margin-top:10px">Feste Zahlenwerte je Waffe (Angriff, Skalierung) sind in den Quellen noch nicht hinterlegt.</p></details><div class="grid">`;
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
    for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
     html+=`<article class="card lx"><div class="lxh"><h3>${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
@@ -980,9 +980,9 @@ function renderLex(){
   html=`<p class="meta lxnote">Beschreibungen englisch wie im Spiel, gekürzt.</p><div class="grid">${html}</div>`;
  }else{
   const names=[...new Set([...G.paths.flatMap(p=>p[2]),...G.iwAll,...Object.keys(IWD)])];
-  const order={"Legendär":0,"Episch":1,"Selten":2};
+  const order={"Legendary":0,"Epic":1,"Rare":2};
   names.sort((a,b)=>(order[IWD[a]?.[0]]??3)-(order[IWD[b]?.[0]]??3)||a.localeCompare(b));
-  for(const name of names){const d=IWD[name],p=IW2P[name]||"Universell";
+  for(const name of names){const d=IWD[name],p=IW2P[name]||"Universal";
    if(fv&&fv!==p)continue;if(rv&&rv!==(d?.[0]||""))continue;if(!hit(name,p,d?d.join(" "):""))continue;n++;
    html+=`<article class="card lx"><div class="lxh"><h3>${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${esc(p)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}</article>`}
   html=`<div class="grid">${html}</div>`;
