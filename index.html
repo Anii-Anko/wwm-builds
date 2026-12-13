@@ -255,7 +255,7 @@ details.card summary{cursor:pointer}
 </section>
 <section id="v-feedback" class="hide">
 <h1>Wünsche &amp; Vorschläge</h1>
-<p class="meta">Was fehlt, was stört, welche Daten sind falsch? Einträge sieht nur die Betreiberin, du siehst deine eigenen.</p>
+<p class="meta">Was fehlt, was stört, welche Daten sind falsch? Alle Einträge sieht nur die Betreiberin, du siehst deine eigenen.</p>
 <form class="card" id="fb-form" style="max-width:760px;display:grid;gap:12px">
 <div><label for="fb-k">Kategorie</label><select id="fb-k"><option>Wunsch</option><option>Bug</option><option>Daten fehlen/falsch</option><option>Sonstiges</option></select></div>
 <div><label for="fb-t">Beschreibung</label><textarea id="fb-t" rows="5" maxlength="2000" required placeholder="Beschreibe kurz, was du dir wünschst oder was nicht stimmt."></textarea></div>
@@ -311,7 +311,7 @@ details.card summary{cursor:pointer}
 
 <section id="v-tasten" class="hide">
 <h1>Tastaturbelegung</h1>
-<p>Klicke auf eine Taste und drücke dann die Taste, Maustaste oder scrolle, wie du es im Spiel nutzt. Alle Rotationen werden danach mit deinen Tasten angezeigt.</p>
+<p>Klicke auf ein Feld und drücke dann die Taste oder Maustaste oder scrolle, wie du es im Spiel nutzt. Alle Rotationen werden danach mit deinen Tasten angezeigt.</p>
 <div class="row kbp"><label for="kbp-sel">Profil</label><select id="kbp-sel"></select><input id="kbp-name" maxlength="40" aria-label="Name des Profils" placeholder="Name des Profils"><button id="kbp-new" type="button">+ Neu</button><button id="kbp-dup" type="button">Duplizieren</button><button id="kbp-del" type="button">Löschen</button></div>
 <p class="kbnote note"></p>
 <div class="card scroll"><table><thead><tr><th>Aktion</th><th>Tastatur</th><th>Maus</th><th class="rsc"></th></tr></thead><tbody id="kb"></tbody></table></div>
@@ -326,7 +326,7 @@ details.card summary{cursor:pointer}
 
 <section id="v-rotationen" class="hide">
 <h1>Meine Rotationen</h1>
-<p>Private Rotationen sieht nur du. Du kannst sie im Trainer üben oder in einen deiner eigenen Builds übernehmen.</p>
+<p>Deine privaten Rotationen siehst nur du. Du kannst sie im Trainer üben oder in einen deiner eigenen Builds übernehmen.</p>
 <div class="card fs"><div id="pr-rot"></div>
 <div class="row" style="margin-top:12px"><button type="button" id="pr-add">+ Rotation</button><button type="button" class="pri" id="pr-save">Speichern</button><span class="small" id="pr-msg"></span></div></div>
 </section>
@@ -879,7 +879,7 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b>${trB.priv?esc(trB.titel)+' <span class="meta">(privat)</span>':`<a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a>`}</b><span class="tag">${esc(trB.path||"")}</span></div>
  <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${i+1}. ${esc(w)}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
- <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welcher Waffe er ausgeführt wird (Start mit Waffe 1, „Switch Weapon“ wechselt).</p>`}
+ <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welcher Waffe er ausgeführt wird (Start mit Weapon 1, „Switch Weapon“ wechselt).</p>`}
 function drawSteps(bad=-1){const cx=stepCtx();$("tr-steps").innerHTML=seq.map((a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i])).join('<span class="arrow">→</span>');const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h||s.some(z=>z.hold)?" (halten)":"")};
