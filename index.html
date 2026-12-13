@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gilden-Builds WWM</title>
+<title>Moonflower Builds · WWM</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -184,7 +184,7 @@ details.card summary{cursor:pointer}
 <header class="band">
 <div class="wrap">
 <div class="top">
-<div class="brand"><span class="seal">风</span>Gilden-Builds</div>
+<div class="brand"><span class="seal">风</span>Moonflower Builds</div>
 <nav id="nav" class="hide">
 <a href="#builds">Builds</a>
 <a href="#tasten">Tastaturbelegung</a>
@@ -204,7 +204,7 @@ details.card summary{cursor:pointer}
 <section id="v-gate" class="gate"></section>
 
 <section id="v-builds" class="hide">
-<div class="pghead"><h1>Builds der Gilde</h1><a class="btn pri" href="#neu">+ Build eintragen</a></div>
+<div class="pghead"><h1>Moonflower Builds</h1><a class="btn pri" href="#neu">+ Build eintragen</a></div>
 <div class="filters">
 <div><label for="q">Suche</label><input id="q" placeholder="Titel, Autor, Waffe …"></div>
 <div><label for="fp">Martial Path</label><select id="fp"></select></div>
@@ -417,7 +417,7 @@ async function loadBuilds(){
  const {data,error}=await sb.from("builds").select("*").order("geaendert_am",{ascending:false});
  if(error){status("Builds konnten nicht geladen werden: "+error.message);return}
  builds=data.map(fromRow);
- status(builds.length?builds.length+" Build"+(builds.length===1?"":"s")+" der Gilde":"Noch keine Builds eingetragen.");
+ status(builds.length?builds.length+" Build"+(builds.length===1?"":"s")+" von Moonflower":"Noch keine Builds eingetragen.");
 }
 
 let isAdmin=false;
@@ -812,7 +812,7 @@ let seq=[],pos=0,t0=0,on=false,streak=0,best=null,fails=0,held=null,wheelT=0,raf
 function fillSel(){
  const opts=[],mine=pRots.filter(r=>r.id&&r.s.length).map(r=>["p|"+r.id,r.name]);all().forEach(b=>b.rot.forEach((r,i)=>opts.push([b.id+"|"+i,b.titel+": "+r.name])));
  const o2=o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`;
- $("tr-sel").innerHTML=(mine.length?`<optgroup label="Meine Rotationen (privat)">${mine.map(o2).join("")}</optgroup>`:"")+`<optgroup label="Builds der Gilde">${opts.map(o2).join("")}</optgroup>`;
+ $("tr-sel").innerHTML=(mine.length?`<optgroup label="Meine Rotationen (privat)">${mine.map(o2).join("")}</optgroup>`:"")+`<optgroup label="Moonflower Builds">${opts.map(o2).join("")}</optgroup>`;
  opts.push(...mine);
  if(pick&&opts.some(o=>o[0]===pick))$("tr-sel").value=pick;
  loadSeq();
@@ -873,7 +873,7 @@ function renderGate(){
  const g=$("v-gate");
  const orbs='<span class="orb a"></span><span class="orb b"></span><span class="orb c"></span>';
  let inner;
- if(!authReady)inner='<span class="seal">风</span><h1>Gilden-Builds</h1><p>Prüfe Anmeldung …</p><div class="spin"></div>';
+ if(!authReady)inner='<span class="seal">风</span><h1>Moonflower Builds</h1><p>Prüfe Anmeldung …</p><div class="spin"></div>';
  else if(!user)inner='<span class="seal">风</span><h1>Willkommen zurück</h1><p>Builds, Rotationen und der Trainer sind nur für Mitglieder unseres Gilden-Discords.</p><button class="dc" id="gate-login">'+DC+'Mit Discord anmelden</button><p class="fine">Wir lesen nur deinen Namen und deine Server-Liste, um die Mitgliedschaft zu prüfen.</p>';
  else inner='<span class="seal">风</span><h1>Kein Zugang</h1><p>Du bist angemeldet, aber nicht als Mitglied unseres Gilden-Discords erkannt. Falls du gerade erst beigetreten bist, melde dich ab und wieder an.</p><button id="gate-logout" style="width:100%;justify-content:center">Abmelden</button>';
  g.innerHTML=orbs+'<div class="login">'+inner+'</div>';
