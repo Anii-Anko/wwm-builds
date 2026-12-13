@@ -104,6 +104,10 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .sl{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.sl:last-child{border:0}
 .stats-l{margin:6px 0 0;padding-left:20px;color:var(--ink)}
 .empty{text-align:center;padding:36px}.empty .btn{margin-top:8px}
+.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center}.setinfo{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:12px;background:rgba(60,224,192,.07);border:1px solid rgba(60,224,192,.18);font-size:14px;color:var(--ink)}
+.seg button:disabled{opacity:.35}.seg button.on[data-t]{background:rgba(79,157,255,.18);color:#8ec0ff}
+.badge.set{background:rgba(79,157,255,.16);color:#8ec0ff}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.statcol{padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.2);display:grid;gap:8px;align-content:start}.statcol h4{margin:0 0 4px;font:600 15px Sora,sans-serif}.st-row{flex-wrap:nowrap;gap:8px}
 /* Login */
 .gate{min-height:calc(100vh - 160px);display:grid;place-items:center;position:relative}
 .orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:-1}
@@ -184,15 +188,9 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 
 <div class="card fs"><h3>Mystic Skills</h3><div id="n-ms" class="slots"></div></div>
 
-<div class="card fs"><h3>Gear-Sets und Stats</h3>
-<div class="three">
-<div><label for="n-g1">Waffe und Schmuck</label><select id="n-g1"></select></div>
-<div><label for="n-g2">Rüstung</label><select id="n-g2"></select></div>
-<div><label for="n-g3">Bogen und Ring (optional)</label><select id="n-g3"></select></div>
-</div>
-<label style="margin-top:16px">Stat-Priorität (wichtigster zuerst)</label>
-<div class="four" id="n-st"></div>
-</div>
+<div class="card fs"><h3>Gear-Sets</h3><p class="small">Wähle die Sets und ob du den 2er- oder 4er-Bonus meinst. Der Bonus wird direkt angezeigt.</p><div id="n-sets" class="slots"></div><button type="button" id="n-set-add" style="margin-top:12px">+ Set hinzufügen</button></div>
+
+<div class="card fs"><h3>Stats</h3><p class="small">Pro Ausrüstungsart beliebig viele Stats, wichtigster zuerst.</p><div id="n-stats" class="statgrid"></div></div>
 
 <div class="card fs"><h3>Rotationen</h3><div id="n-rot"></div><button type="button" id="n-rot-add">+ Rotation hinzufügen</button></div>
 
@@ -339,6 +337,43 @@ if(sb)sb.auth.onAuthStateChange((ev,session)=>{if(["INITIAL_SESSION","SIGNED_IN"
 const G={"paths":[["Bellstrike - Bolt",["Trialedge Spear","Peakwane Spear"],["Sacred Sunderpoint","Fuliang Nocturne","Lucid Judicature","Eternal Spoils"]],["Silkbind - Wings",["Museflow Waist Drum","Willowbend Fan"],["Harmony Song","Blade's Will","Ink and Strings","Zephyr Whispers"]],["Bellstrike - Splendor",["Nameless Sword","Nameless Spear"],["Sword Morph","Battle Anthem","Mountain's Might","Wildfire Spark"]],["Bellstrike - Umbra",["Strategic Sword","Heavenquaker Spear"],["Sword Horizon","Adaptive Steel","Insightful Strike","Wolfchaser's Art"]],["Bamboocut - Wind",["Infernal Twinblades","Mortal Rope Dart"],["Echoes of Oblivion","Breaking Point","Riptide Reflex","Vendetta"]],["Bamboocut - Dust",["Everspring Umbrella","Unfettered Rope Dart"],["Phantom Rally","Light Anew","Song of Tang","Towline Sweep"]],["Bamboocut - Kite",["Heavenwill Gauntlets","Skygrasp Rope Dart"],["Soaring High","Celestial Vigor","Empirical Edge","Sky Gripped"]],["Bamboocut - Draught",["Skystrike Gauntlets","Riven Twinblades"],["Eonpour","Mistwing","Skyspeak","Volutefit"]],["Silkbind - Jade",["Vernal Umbrella","Inkwell Fan"],["Blossom Barrage","Flying Gourds","Star Reacher","Thunderous Bloom"]],["Silkbind - Deluge",["Panacea Fan","Soulshade Umbrella"],["Royal Remedy","Esoteric Revival","Mending Loom","Restoring Blossom"]],["Stonesplit - Might",["Thundercry Blade","Stormbreaker Spear"],["Exquisite Scenery","Art of Resistance","Rock Solid","Trapped Beast"]],["Stonesplit - Strength",["Snowparting Blade","Phalanxbane Blade"],["Frost-Clad Night","Steadfast Devotion","Throat-Piercing Art","Wildfire Surge"]]],"iwAll":["Bitter Seasons","Divine Roulette","Envigorated Warrior","Evasive Charge","Evening Snow","Fivefold Bleed","Fury Harvest","Heart of Fire","Light and Shadow Alike","Moonlit Expanse","Morale Chant","Sandswirl Tail","Seasonal Edge","Shadow Assault","Steadfast Stance","Vital Leech","Wind Beneath Wings"],"mystic":["Blinding Mist","Bursting Nine","Celestial Seize","Cloud Steps","Contortion","Cyclone Spin","Divine Counter","Dragon Head","Dragon's Breath","Drunken Poet","Flaming Meteor","Flute of the Tides","Free Morph","Ghost Bind","Ghostly Steps","Golden Body","Goosy Slide","Guardian Palm","Honking Havoc","Leaping Toad","Lion's Roar","Meridian Touch","Nightborne Glow","Paired Radiance","Serene Breeze","Snow Lion Form","Soaring Spin","Star Shift","Still Waters","Tai Chi","Talon Strike","Touch of Death","Veil of Stillness","Wind Sense","Wolflike Frenzy","World to Sword","Yaksha Rush"],"gear":[["Cloudshear","Etherwrath","Frostgleam","Hawkwing","Ivorybloom","Jadeware","Mistwillow","Rainwhisper","Shattered Ridge","Stars Align","Swallowcall","Swaying Heights","Swift Gale","Tiltrim"],["Agile Steps","Beyond the Chill","Brimflow","Calmwaters","Eaglerise","Flawless Defense","Formbend","Honorbound","Jade Embrace","Moonflare","Obsidian Armor","Reinchime","Ripple Step","Shadecrest","Whirlsnow"],["Fletchlodge","Shadowchase","Stringshock"]],"stats":["Min. Physical Attack","Max. Physical Attack","Precision","Critical","Direct Critical","Critical DMG Bonus","Affinity","Direct Affinity","Affinity DMG Bonus"]};
 const W2P={};G.paths.forEach(([p,ws])=>ws.forEach(w=>W2P[w]=p));
 const LEG=new Set(G.paths.map(x=>x[2][0]));
+// Set-Boni (Quellen: game8.co, altchar.com; Basiswerte, steigen mit Ausrüstungsstufe)
+const SETS={
+"Waffe/Schmuck":{
+"Cloudshear":null,"Etherwrath":["Min Physical Attack +1","Jeder Treffer +1% Angriff (8 s, max. 5 Stapel). Bei 5 Stapeln +4 Attribute Attack Penetration für Martial-Trigger. Perfect Dodge gibt 5 Stapel."],
+"Frostgleam":null,"Hawkwing":["Affinity Rate +0,1%","Affinity-Treffer: +2% Physical Attack für 5 s, bis 5 Stapel."],
+"Ivorybloom":["Critical Rate +0,1%","Bei vollen HP: +5% Crit-Chance und +15% Crit-Effekt."],
+"Jadeware":["Max Physical Attack +1","Martial Art Skill: +10% Affinity DMG und +7,5% Direct Affinity Rate gegen passende Ziele (10 s, alle 12 s)."],
+"Mistwillow":["Precision Rate +0,1%","Heavy Attacks geben Light Attacks/Projektilen +10% DMG für 15 s und umgekehrt. Beides aktiv: Veil of the Willow."],
+"Rainwhisper":["Precision Rate +0,1%","+10% Critical DMG und Heilung, +15% zusätzlich mit eigenem HP-Schild."],
+"Shattered Ridge":["Min Physical Attack +1","Jeder Treffer +1% HP-DMG für 5 s, max. 5 Stapel; bei 5 Stapeln +8% auf bestimmte Angriffe. Erfolgreicher Deflect gibt 5 Stapel."],
+"Stars Align":["Min Physical Attack +1","Stapel (max. 5, 5 s) geben +3% Martial Art Skill DMG plus Distanzbonus. Treffer kostet 1 Stapel."],
+"Swallowcall":["Min Physical Attack +1","Light Attacks: +12% HP-DMG und +6% DMG gegen Ziele unter 40% Qi oder mit Qi-Anomalie."],
+"Swaying Heights":["Min Physical Attack +1","+5% DMG gegen Ziele über 50% HP, +1% je weitere 5% HP, bis +10%."],
+"Swift Gale":["Max Physical Attack +1","+10% DMG für Heavy Attacks in der Luft, mit Niederwurf (alle 10 s)."],
+"Tiltrim":null},
+"Rüstung":{
+"Agile Steps":["Max HP +40","Erfolgreicher Deflect: −20% Schaden für 2 s, bis 3 Stapel."],
+"Beyond the Chill":["Max HP +40","Nach 10 s ohne Schaden im Kampf: nächster Treffer und 2 s danach −40% Schaden."],
+"Brimflow":null,
+"Calmwaters":["Physical Defense +1","Perfect Dodge: 50% Chance auf 10 Ausdauer und 1% HP (mehr bei niedrigen HP, max. 5%)."],
+"Eaglerise":["Physical Defense +1","Stapel (max. 5) mit je −1,2% Schaden; bei max. Stapeln nächster Treffer −90% (gegen Bosse halbiert), alle 30 s."],
+"Flawless Defense":["Physical Defense +1","−5% Schaden; unter 60% HP +1% je 10% verlorene HP, bis 5 Stapel."],
+"Formbend":["Physical Defense +1","Schilde +2 s; über 85% Qi oder mit Qi-Schild −20% HP-Schaden."],
+"Honorbound":["Physical Defense +1","Perfect Dodge gibt Honorbound (5 s): −10% HP-Schaden, −12% erlittener Crit/Affinity-DMG. Alle 10 s."],
+"Jade Embrace":["Max HP +40","Über 6 m in 1 s bewegt: −15% HP- und Qi-Schaden für 5 s. Alle 20 s."],
+"Moonflare":["Max HP +40","Angriff aus der Verteidigung: 30% Chance auf Schild (10% Max HP, 20 s). Alle 60 s."],
+"Obsidian Armor":["Physical Defense +1","Tenacity: −5% HP-Schaden; Treffer geben Stapel (max. 5): −2% Crit- und −1% Affinity-Chance gegen dich."],
+"Reinchime":null,"Ripple Step":null,"Shadecrest":null,
+"Whirlsnow":["Physical Defense +1","Nach >40% HP-Verlust in einem Treffer oder unter 20% HP: nächste Heilung in 5 s +25% Max HP. Alle 60 s."]},
+"Bogen/Ring":{"Fletchlodge":null,"Shadowchase":null,"Stringshock":null}};
+const SETCAT={};Object.entries(SETS).forEach(([c,o])=>Object.keys(o).forEach(n=>SETCAT[n]=c));
+const setInfo=(n,t)=>{const b=SETS[SETCAT[n]]?.[n];if(!b)return "Bonus noch nicht hinterlegt.";return "2er: "+b[0]+(t==4?" · 4er: "+b[1]:"")};
+// Stat-Pools je Ausrüstungsart (Quelle: game8.co, fextralife Stats)
+const OFF=["Min Physical Attack","Max Physical Attack","Attribute Attack","Precision Rate","Critical Rate","Affinity Rate","Direct Critical Rate","Direct Affinity Rate","Critical DMG Bonus","Affinity DMG Bonus","Physical Penetration","Attribute Attack Penetration","Physical DMG Bonus","Power","Agility","Momentum"];
+const DEFS=["Body","Defense","Max HP","Physical Defense","Physical Resistance","Physical DMG Reduction"];
+const HEAL=["Attribute Healing","Critical Healing Bonus","Physical Healing Bonus","Fan Healing"];
+const STATCATS=[["waffe","Waffe",OFF],["schmuck","Schmuck (Anhänger, Scheibe)",OFF.concat(DEFS,HEAL)],["ruestung","Rüstung",OFF.concat(DEFS,HEAL)],["bogen","Bogen und Ring",["Bow Weakness Hit DMG"].concat(OFF)]];
 const PATCHES=["2.4","2.3","2.2","2.1","2.0"];
 const opt=(v,t,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(t??v)}</option>`;
 const weaponOpts=sel=>opt("","Waffe wählen",!sel)+G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,w===sel)).join("")}</optgroup>`).join("");
@@ -347,7 +382,7 @@ const msOpts=sel=>opt("","Mystic Skill wählen",!sel)+G.mystic.map(n=>opt(n,n,n=
 const listOpts=(arr,ph,sel)=>opt("",ph,!sel)+arr.map(n=>opt(n,n,n===sel)).join("");
 const actOpts=()=>ACTS.filter(a=>!a[0].startsWith("team_")).concat(ACTS.filter(a=>a[0].startsWith("team_"))).map(([a,n])=>opt(a,n)).join("");
 
-const fromRow=r=>{const d=r.daten||{};return {id:r.id,owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],gear:d.gear||["","",""],stats:d.stats||[],rot:d.rot||[],tipp:d.tipp||"",geaendert:r.geaendert_am}};
+const fromRow=r=>{const d=r.daten||{};return {id:r.id,owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],sets:d.sets||(d.gear||[]).filter(Boolean).map(n=>({name:n,teile:4})),stats:Array.isArray(d.stats)?{waffe:d.stats}:(d.stats||{}),rot:d.rot||[],tipp:d.tipp||"",geaendert:r.geaendert_am}};
 
 // Liste
 $("fp").innerHTML='<option value="">Alle</option>'+PATHS.map(p=>`<option>${p}</option>`).join("");
@@ -368,7 +403,6 @@ function renderDetail(id){
  if(!b){$("v-detail").innerHTML='<p>Build nicht gefunden. <a href="#builds">Zur Liste</a></p>';return}
  const mine=user&&member&&b.owner===user.id;
  const link=/^https:\/\//.test(b.link)?b.link:"";
- const gl=[["Waffe und Schmuck",b.gear[0]],["Rüstung",b.gear[1]],["Bogen und Ring",b.gear[2]]].filter(x=>x[1]);
  $("v-detail").innerHTML=`<p><a href="#builds">← Alle Builds</a></p>
  <div class="path">${esc(b.path)}</div><h1>${esc(b.titel)}</h1>
  <div class="row"><span class="meta">von ${esc(b.autor)} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
@@ -376,9 +410,10 @@ function renderDetail(id){
  <p class="small" id="d-msg"></p>
  <div class="two">
   <div class="card"><h3>Waffen</h3>${b.waffen.filter(Boolean).map((w,i)=>`<div class="sl"><span class="meta">${i?"Zweitwaffe":"Hauptwaffe"}</span><b>${esc(w)}</b></div>`).join("")}</div>
-  <div class="card"><h3>Gear-Sets</h3>${gl.map(x=>`<div class="sl"><span class="meta">${x[0]}</span><b>${esc(x[1])}</b></div>`).join("")||'<p class="meta">Nichts eingetragen.</p>'}${b.stats.length?`<div class="meta" style="margin-top:10px">Stat-Priorität</div><ol class="stats-l">${b.stats.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}</div>
+  <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${esc(setInfo(x.name,x.teile))}</div></div>`).join(""):'<p class="meta">Nichts eingetragen.</p>'}</div>
   <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
   <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms)}</div>
+  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${STATCATS.filter(([k])=>b.stats[k]?.length).map(([k,n])=>`<div class="sl"><span class="meta">${n}</span><ol class="stats-l">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ol></div>`).join("")||'<p class="meta">Nichts eingetragen.</p>'}</div></div>
  </div>
  <h2 style="margin-top:32px">Rotationen</h2>
  ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:14px">${r.s.map(a=>keyChip(a)).join('<span class="arrow">→</span>')}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
@@ -415,6 +450,25 @@ function drawRots(){
 }
 $("n-rot-add").addEventListener("click",()=>{rots.push({name:"",s:[]});drawRots()});
 $("n-w1").addEventListener("change",updPath);$("n-w2").addEventListener("change",updPath);
+let fSets=[],fStats={};
+const setOpts=sel=>opt("","Set wählen",!sel)+Object.entries(SETS).map(([c,o])=>`<optgroup label="${esc(c)}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
+function drawSets(){
+ $("n-sets").innerHTML=fSets.map((x,i)=>{const bow=SETCAT[x.name]==="Bogen/Ring";return `<div class="setrow" data-i="${i}"><select class="z-name" aria-label="Set ${i+1}">${setOpts(x.name)}</select><div class="seg">${[2,4].map(t=>`<button type="button" data-t="${t}" class="${x.teile==t?"on":""}" ${bow&&t==4?"disabled":""}>${t}er</button>`).join("")}</div><button type="button" class="x z-del" aria-label="Set entfernen">×</button>${x.name?`<p class="setinfo">${esc(setInfo(x.name,x.teile))}</p>`:""}</div>`}).join("")||'<p class="meta">Kein Set gewählt.</p>';
+ document.querySelectorAll(".setrow").forEach(r=>{const x=fSets[+r.dataset.i];
+  r.querySelector(".z-name").onchange=e=>{x.name=e.target.value;if(SETCAT[x.name]==="Bogen/Ring")x.teile=2;drawSets()};
+  r.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{x.teile=+b.dataset.t;drawSets()});
+  r.querySelector(".z-del").onclick=()=>{fSets.splice(+r.dataset.i,1);drawSets()};
+ });
+}
+$("n-set-add").addEventListener("click",()=>{fSets.push({name:"",teile:4});drawSets()});
+function drawStats(){
+ $("n-stats").innerHTML=STATCATS.map(([k,n,pool])=>`<div class="statcol" data-k="${k}"><h4>${n}</h4>${(fStats[k]||[]).map((v,i)=>`<div class="row st-row"><span class="num">${i+1}</span><select class="st" data-i="${i}" aria-label="${n} Stat ${i+1}" style="flex:1">${listOpts(pool,"Stat wählen",v)}</select><button type="button" class="x st-del" data-i="${i}" aria-label="Stat entfernen">×</button></div>`).join("")}<button type="button" class="st-add">+ Stat</button></div>`).join("");
+ document.querySelectorAll(".statcol").forEach(c=>{const k=c.dataset.k;
+  c.querySelectorAll(".st").forEach(s=>s.onchange=()=>{fStats[k][+s.dataset.i]=s.value});
+  c.querySelectorAll(".st-del").forEach(b=>b.onclick=()=>{fStats[k].splice(+b.dataset.i,1);drawStats()});
+  c.querySelector(".st-add").onclick=()=>{(fStats[k]=fStats[k]||[]).push("");drawStats();const l=[...c.parentNode.querySelector(`.statcol[data-k="${k}"]`).querySelectorAll(".st")].pop();l&&l.focus()};
+ });
+}
 function fillForm(b){
  $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";$("n-d").value=b?.tipp||"";$("n-l").value=b?.link||"";
  $("n-v").innerHTML=PATCHES.map(p=>opt(p,p,p===(b?.patch||PATCHES[0]))).join("");
@@ -422,8 +476,8 @@ function fillForm(b){
  $("n-w1").innerHTML=weaponOpts(b?.waffen[0]);$("n-w2").innerHTML=weaponOpts(b?.waffen[1]);updPath();
  $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
  $("n-ms").innerHTML=[0,1,2,3].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();
- $("n-g1").innerHTML=listOpts(G.gear[0],"Set wählen",b?.gear[0]);$("n-g2").innerHTML=listOpts(G.gear[1],"Set wählen",b?.gear[1]);$("n-g3").innerHTML=listOpts(G.gear[2],"Kein Set",b?.gear[2]);
- $("n-st").innerHTML=[0,1,2,3].map(i=>`<select class="st" aria-label="Stat ${i+1}">${listOpts(G.stats,(i+1)+". Stat",b?.stats[i])}</select>`).join("");
+ fSets=b?JSON.parse(JSON.stringify(b.sets)):[{name:"",teile:4}];drawSets();
+ fStats=b?JSON.parse(JSON.stringify(b.stats)):{};drawStats();
  rots=b?JSON.parse(JSON.stringify(b.rot)):[{name:"",s:[]}];drawRots();
 }
 function renderForm(){
@@ -444,7 +498,7 @@ $("nf").addEventListener("submit",async e=>{
  if(!w1||!w2){$("n-msg").textContent="Bitte beide Waffen wählen.";return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:r.s})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:$("n-a").value.trim(),martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
-  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),gear:[$("n-g1").value,$("n-g2").value,$("n-g3").value],stats:[...document.querySelectorAll("#n-st .st")].map(s=>s.value).filter(Boolean),rot,tipp:$("n-d").value.trim(),link:/^https:\/\//.test($("n-l").value.trim())?$("n-l").value.trim():""}};
+  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name),stats:Object.fromEntries(STATCATS.map(([k])=>[k,(fStats[k]||[]).filter(Boolean)]).filter(x=>x[1].length)),rot,tipp:$("n-d").value.trim(),link:/^https:\/\//.test($("n-l").value.trim())?$("n-l").value.trim():""}};
  $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
  const {data,error}=await q;
