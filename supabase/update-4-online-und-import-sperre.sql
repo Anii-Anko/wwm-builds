@@ -4,10 +4,10 @@
 -- Presence auf dem privaten Kanal "online"
 drop policy if exists "online lesen" on realtime.messages;
 create policy "online lesen" on realtime.messages for select to authenticated
-  using (realtime.topic() = 'online' and realtime.messages.extension = 'presence' and public.ist_mitglied());
+  using ((select realtime.topic()) = 'online' and (select public.ist_mitglied()));
 drop policy if exists "online senden" on realtime.messages;
 create policy "online senden" on realtime.messages for insert to authenticated
-  with check (realtime.topic() = 'online' and realtime.messages.extension = 'presence' and public.ist_mitglied());
+  with check ((select realtime.topic()) = 'online' and (select public.ist_mitglied()));
 
 -- Icons: Mitglieder dürfen nur lesen (Import läuft über den SQL Editor)
 drop policy if exists "icons anlegen" on public.icons;
