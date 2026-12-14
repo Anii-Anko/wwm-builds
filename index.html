@@ -244,7 +244,7 @@ details.card summary{cursor:pointer}
 .gi{display:inline-flex;align-items:center;gap:3px;color:var(--acc);vertical-align:-4px;margin-right:6px}.gi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sl>.gi{margin-bottom:2px}.rollv{display:flex;align-items:center;gap:4px}.rollv .gi{min-width:46px}
 .rollgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:760px){.rollgrid{grid-template-columns:1fr}}
 .stats-l.nope{list-style:none;padding-left:0}.stats-l.nope li::before{content:"✕ ";color:var(--hott)}
-.statcol[data-k=nicht] h4{color:var(--hott)}.st-row[draggable]{cursor:default}.st-grip{cursor:grab}.st-row.dragging{opacity:.4}.st-row.over{outline:2px dashed var(--acc);outline-offset:2px;border-radius:10px}.st-mv[disabled]{opacity:.35}
+.statcol[data-k=nicht] h4{color:var(--hott)}.statcol[data-k=liste] .st-row{flex-wrap:wrap}.st-ziel{flex-basis:100%;display:flex;gap:8px;align-items:center;padding-left:40px;margin-top:-2px}.st-ziel .small{margin:0;white-space:nowrap}.st-ziel .sz-w{width:90px;flex:0 0 auto}.st-ziel select{width:auto;flex:0 0 auto}.st-ziel .bad{outline:2px solid var(--hott)}.sz{margin-left:8px;font-weight:600;color:var(--acc)}.szm{margin-left:6px;font-size:12px;padding:1px 7px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}.st-row[draggable]{cursor:default}.st-grip{cursor:grab}.st-row.dragging{opacity:.4}.st-row.over{outline:2px dashed var(--acc);outline-offset:2px;border-radius:10px}.st-mv[disabled]{opacity:.35}
 #capov{position:fixed;inset:0;z-index:80;background:var(--veil);backdrop-filter:blur(3px);display:grid;place-items:center;cursor:crosshair;user-select:none}
 #capov>div{display:grid;gap:8px;text-align:center;padding:28px 36px;border-radius:20px;border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);background:var(--pop);box-shadow:0 0 40px color-mix(in srgb,var(--acc) 18%,transparent)}#capov b{font-size:20px}#capov span{color:var(--mute);font-size:14px}
 .msel{width:auto;min-height:34px;padding:4px 8px;font-size:13px;margin-left:6px}
@@ -455,7 +455,7 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 
 <div class="card fs"><h3>Gear-Sets</h3><p class="small">Wähle die Sets und ob du den 2er- oder 4er-Bonus meinst. Der Bonus wird direkt angezeigt. Das Attunement darunter richtet sich nach den gewählten Waffen.</p><div class="setcols"><div><p class="meta setcol-h" data-g="wa">Weapon / Accessory</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Weapon-Set</button><div class="attn"><label for="n-rw">Attunement (letzter Wert)</label><select id="n-rw"></select><p class="small attn-h" id="n-rw-h" aria-live="polite"></p></div></div><div><p class="meta setcol-h" data-g="ruestung">Armor</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Armor-Set</button><div class="attn"><label for="n-ra">Attunement (letzter Wert)</label><select id="n-ra"></select><p class="small attn-h" id="n-ra-h" aria-live="polite"></p></div></div></div></div>
 
-<div class="card fs"><h3>Stats</h3><p class="small">Substats unabhängig von der Ausrüstung, wichtigster zuerst. Reihenfolge per ↑ ↓ oder Ziehen an der Nummer. Unter „Nicht erwünscht“ Substats, die man nicht haben will.</p><div id="n-stats" class="statgrid"></div></div>
+<div class="card fs"><h3>Stats</h3><p class="small">Substats unabhängig von der Ausrüstung, wichtigster zuerst. Reihenfolge per ↑ ↓ oder Ziehen an der Nummer. Optional pro Stat ein Zielwert (Zahl oder %) mit Min oder Max. Unter „Nicht erwünscht“ Substats, die man nicht haben will.</p><div id="n-stats" class="statgrid"></div></div>
 
 <div class="card fs"><h3>Empfohlene Tastaturbelegung</h3><p class="small">Optional: Empfiehl eins deiner Profile aus der <a href="#tasten">Tastaturbelegung</a>. Andere sehen es beim Build und können es mit einem Klick übernehmen. Rotationen zeigen trotzdem immer die Tasten des Betrachters.</p><select id="n-kb" aria-label="Empfohlene Tastaturbelegung"></select><p class="small" id="n-kb-h" aria-live="polite"></p></div>
 
@@ -859,9 +859,13 @@ const gIco=(keys,label)=>`<span class="gi" role="img" aria-label="${label}" titl
 const GICO={waffe:gIco(["w"],"Weapon"),schmuck:gIco(["a"],"Accessory (Pendant, Disc)"),ruestung:gIco(["r"],"Armor"),wa:gIco(["w","a"],"Weapon/Accessory")};
 document.querySelectorAll(".setcol-h[data-g]").forEach(h=>h.insertAdjacentHTML("afterbegin",GICO[h.dataset.g]));
 const STATPOOL=[...new Set(OFF.concat(DEFS,HEAL))];
-const STATCATS=[["liste","Stats (Priorität)",STATPOOL],["nicht","Nicht erwünscht",STATPOOL]];
+const STATCATS=[["liste","Priorität",STATPOOL],["nicht","Nicht erwünscht",STATPOOL]];
 // Stats normalisieren: neues Format {liste,nicht}; altes {waffe,schmuck,ruestung,bogen,nicht} oder Array wird zusammengeführt (ohne Duplikate, Reihenfolge Weapon, Accessory, Armor)
-const normStats=x=>{const u=a=>[...new Set((a||[]).filter(Boolean))];if(Array.isArray(x))return {liste:u(x),nicht:[]};x=x||{};if(Array.isArray(x.liste))return {liste:u(x.liste),nicht:u(x.nicht)};return {liste:u([].concat(x.waffe||[],x.schmuck||[],x.ruestung||[],x.bogen||[])),nicht:u(x.nicht)}};
+// Zielwerte je Stat (optional): ziel = {"Stat-Name":{w:"75",e:"%"|"",m:"min"|"max"|""}}; nur für Stats in der Liste
+const PCTSTAT=n=>/Rate|DMG Bonus|Healing Bonus|DMG Reduction/.test(n);
+const normZiel=(z,l)=>{const o={};if(!z||typeof z!=="object")return o;for(const n of l){const t=z[n];if(!t)continue;const w=String(t.w??"").trim().replace(",",".").slice(0,12),m=["min","max"].includes(t.m)?t.m:"";if(w===""||isNaN(+w))continue;o[n]={w,e:t.e==="%"?"%":"",m}}return o};
+const normStats=x=>{const u=a=>[...new Set((a||[]).filter(Boolean))];if(Array.isArray(x))return {liste:u(x),nicht:[],ziel:{}};x=x||{};const l=Array.isArray(x.liste)?u(x.liste):u([].concat(x.waffe||[],x.schmuck||[],x.ruestung||[],x.bogen||[]));return {liste:l,nicht:u(x.nicht),ziel:normZiel(x.ziel,l)}};
+const zielTxt=t=>t?`<span class="sz">${esc(t.w.replace(".",",")+t.e)}</span>${t.m?`<span class="szm ${t.m}">${t.m==="min"?"Min":"Max"}</span>`:""}`:"";
 // Attunement (letzter Wert) – abhängig von den gewählten Waffen.
 // Quellen: thegamer.com (General Attunement: Physical Penetration/Resistance + Penetration je Attributtyp), eog.gg und wherewindsmeetgame.org Build-Guides
 // (Weapon/Disc/Pendant: Physical bzw. Attributs-Penetration; Armor: "<Waffe> Charged Skill DMG Boost"). Stand 14.12.2026.
@@ -967,7 +971,7 @@ function renderDetail(id){
   <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${setInfo(x.name,x.teile)}</div></div>`).join(""):(b.roll.waffe||b.roll.ruestung?"":'<p class="meta">Nichts eingetragen.</p>')}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Attunement (letzter Wert)</span>${b.roll.waffe?`<div class="rollv">${GICO.wa}<b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div class="rollv">${GICO.ruestung}<b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}</div>
   <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
   <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>
-  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${b.stats.liste.length?`<div class="sl"><span class="meta">Priorität (wichtigster zuerst)</span><ol class="stats-l">${b.stats.liste.map(v=>`<li>${esc(v)}</li>`).join("")}</ol></div>`:""}${b.stats.nicht.length?`<div class="sl"><span class="meta">Nicht erwünscht</span><ul class="stats-l nope">${b.stats.nicht.map(v=>`<li>${esc(v)}</li>`).join("")}</ul></div>`:""}${!b.stats.liste.length&&!b.stats.nicht.length?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
+  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${b.stats.liste.length?`<div class="sl"><span class="meta">Priorität (wichtigster zuerst)</span><ol class="stats-l">${b.stats.liste.map(v=>`<li>${esc(v)}${zielTxt(b.stats.ziel[v])}</li>`).join("")}</ol></div>`:""}${b.stats.nicht.length?`<div class="sl"><span class="meta">Nicht erwünscht</span><ul class="stats-l nope">${b.stats.nicht.map(v=>`<li>${esc(v)}</li>`).join("")}</ul></div>`:""}${!b.stats.liste.length&&!b.stats.nicht.length?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
  </div>
  <h2 style="margin-top:32px">Rotationen</h2>
  ${b.kb?'<div id="d-kb"></div>':""}${b.rot.length?'<p class="kbhint">'+kbHint()+'</p>':""}${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
@@ -1113,15 +1117,18 @@ function drawSets(){
 }
 document.querySelectorAll(".set-add").forEach(b=>b.addEventListener("click",()=>{fSets.push({name:"",teile:4,side:b.dataset.side});drawSets()}));
 let stDrag=null;
+const zielRow=(v,i)=>{const t=(fStats.ziel||{})[v]||{},e=t.w!==undefined?t.e:(PCTSTAT(v)?"%":"");return `<div class="st-ziel" data-i="${i}"><span class="small">Zielwert</span><input class="sz-w" type="text" inputmode="decimal" maxlength="12" placeholder="z. B. ${e?"75":"1200"}" value="${esc((t.w||"").replace(".",","))}" aria-label="Zielwert ${i+1}" ${v?"":"disabled"}><select class="sz-e" aria-label="Einheit ${i+1}" ${v?"":"disabled"}><option value="%" ${e?"selected":""}>%</option><option value="" ${e?"":"selected"}>Zahl</option></select><select class="sz-m" aria-label="Min oder Max ${i+1}" ${v?"":"disabled"}><option value="">–</option><option value="min" ${t.m==="min"?"selected":""}>Min</option><option value="max" ${t.m==="max"?"selected":""}>Max</option></select></div>`};
+function zielSet(z){const n=fStats.liste[+z.dataset.i];if(!n)return;const w=z.querySelector(".sz-w").value.trim().replace(",","."),e=z.querySelector(".sz-e").value,m=z.querySelector(".sz-m").value;fStats.ziel=fStats.ziel||{};if(w===""&&!m)delete fStats.ziel[n];else fStats.ziel[n]={w,e,m};z.querySelector(".sz-w").classList.toggle("bad",w!==""&&isNaN(+w))}
 function drawStats(){
- $("n-stats").innerHTML=STATCATS.map(([k,n,pool])=>{const l=fStats[k]||[],ord=k==="liste";return `<div class="statcol" data-k="${k}"><h4>${n}</h4>${l.map((v,i)=>`<div class="row st-row" ${ord?`draggable="true"`:""} data-i="${i}">${ord?`<span class="num st-grip" title="Ziehen zum Sortieren">${i+1}</span>`:""}<select class="st" data-i="${i}" aria-label="${n} ${i+1}" style="flex:1">${listOpts(!v||pool.includes(v)?pool:[v,...pool],"Stat wählen",v)}</select>${ord?`<button type="button" class="x st-mv" data-i="${i}" data-d="-1" aria-label="Nach oben" ${i?"":"disabled"}>↑</button><button type="button" class="x st-mv" data-i="${i}" data-d="1" aria-label="Nach unten" ${i<l.length-1?"":"disabled"}>↓</button>`:""}<button type="button" class="x st-del" data-i="${i}" aria-label="Stat entfernen">×</button></div>`).join("")}<button type="button" class="st-add">+ Stat</button></div>`}).join("");
+ $("n-stats").innerHTML=STATCATS.map(([k,n,pool])=>{const l=fStats[k]||[],ord=k==="liste";return `<div class="statcol" data-k="${k}"><h4>${n}</h4>${l.map((v,i)=>`<div class="row st-row" ${ord?`draggable="true"`:""} data-i="${i}">${ord?`<span class="num st-grip" title="Ziehen zum Sortieren">${i+1}</span>`:""}<select class="st" data-i="${i}" aria-label="${n} ${i+1}" style="flex:1">${listOpts(!v||pool.includes(v)?pool:[v,...pool],"Stat wählen",v)}</select>${ord?`<button type="button" class="x st-mv" data-i="${i}" data-d="-1" aria-label="Nach oben" ${i?"":"disabled"}>↑</button><button type="button" class="x st-mv" data-i="${i}" data-d="1" aria-label="Nach unten" ${i<l.length-1?"":"disabled"}>↓</button>`:""}<button type="button" class="x st-del" data-i="${i}" aria-label="Stat entfernen">×</button>${ord?zielRow(v,i):""}</div>`).join("")}<button type="button" class="st-add">+ Stat</button></div>`}).join("");
  document.querySelectorAll(".statcol").forEach(c=>{const k=c.dataset.k;
-  c.querySelectorAll(".st").forEach(s=>s.onchange=()=>{fStats[k][+s.dataset.i]=s.value});
+  c.querySelectorAll(".st").forEach(s=>s.onchange=()=>{const i=+s.dataset.i,o=fStats[k][i];fStats[k][i]=s.value;if(k==="liste"){const z=fStats.ziel=fStats.ziel||{};if(o&&z[o]&&!fStats.liste.includes(o)){if(!z[s.value])z[s.value]=z[o];delete z[o]}drawStats()}});
+  c.querySelectorAll(".st-ziel").forEach(z=>z.querySelectorAll("input,select").forEach(f=>{f.oninput=f.onchange=()=>zielSet(z)}));
   c.querySelectorAll(".st-del").forEach(b=>b.onclick=()=>{fStats[k].splice(+b.dataset.i,1);drawStats()});
   c.querySelectorAll(".st-mv").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=i+ +b.dataset.d,l=fStats[k];if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];drawStats();const f=document.querySelector(`.statcol[data-k="${k}"] .st-mv[data-i="${j}"][data-d="${b.dataset.d}"]:not([disabled])`)||document.querySelector(`.statcol[data-k="${k}"] .st[data-i="${j}"]`);f&&f.focus()});
   c.querySelector(".st-add").onclick=()=>{(fStats[k]=fStats[k]||[]).push("");drawStats();const l=[...document.querySelectorAll(`.statcol[data-k="${k}"] .st`)].pop();l&&l.focus()};
   if(k==="liste")c.querySelectorAll(".st-row").forEach(r=>{
-   r.ondragstart=e=>{if(e.target.closest("select,button"))return;stDrag=+r.dataset.i;e.dataTransfer.setData("text/plain","st");e.dataTransfer.effectAllowed="move";r.classList.add("dragging")};
+   r.ondragstart=e=>{if(e.target.closest("select,button,input"))return;stDrag=+r.dataset.i;e.dataTransfer.setData("text/plain","st");e.dataTransfer.effectAllowed="move";r.classList.add("dragging")};
    r.ondragend=()=>{r.classList.remove("dragging");stDrag=null};
    r.ondragover=e=>{if(stDrag===null)return;e.preventDefault();r.classList.add("over")};
    r.ondragleave=()=>r.classList.remove("over");
@@ -1146,7 +1153,7 @@ function fillForm(b){
  $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
  $("n-ms").innerHTML=[0,1,2,3,4,5,6,7].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();msSet(1+Math.max(3,...[0,1,2,3,4,5,6,7].filter(i=>b?.ms?.[i]?.name||b?.ms?.[i]?.alt)));
  fSets=b?JSON.parse(JSON.stringify(b.sets)):[{name:"",teile:4,side:"w"},{name:"",teile:4,side:"a"}];drawSets();
- fStats=b?normStats(b.stats):{liste:[],nicht:[]};drawStats();
+ fStats=b?normStats(b.stats):{liste:[],nicht:[],ziel:{}};drawStats();
  rots=b?JSON.parse(JSON.stringify(b.rot)):[NEWROT()];drawRots();
 }
 function renderForm(){
