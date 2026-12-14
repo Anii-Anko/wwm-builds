@@ -655,29 +655,29 @@ if(sb)sb.auth.onAuthStateChange((ev,session)=>{if(["INITIAL_SESSION","SIGNED_IN"
 const G={"paths":[["Bellstrike - Bolt",["Trialedge Spear","Peakwane Spear"],["Sacred Sunderpoint","Fuliang Nocturne","Lucid Judicature","Eternal Spoils"]],["Silkbind - Wings",["Museflow Waist Drum","Willowbend Fan"],["Harmony Song","Blade's Will","Ink and Strings","Zephyr Whispers"]],["Bellstrike - Splendor",["Nameless Sword","Nameless Spear"],["Sword Morph","Battle Anthem","Mountain's Might","Wildfire Spark"]],["Bellstrike - Umbra",["Strategic Sword","Heavenquaker Spear"],["Sword Horizon","Adaptive Steel","Insightful Strike","Wolfchaser's Art"]],["Bamboocut - Wind",["Infernal Twinblades","Mortal Rope Dart"],["Echoes of Oblivion","Breaking Point","Riptide Reflex","Vendetta"]],["Bamboocut - Dust",["Everspring Umbrella","Unfettered Rope Dart"],["Phantom Rally","Light Anew","Song of Tang","Towline Sweep"]],["Bamboocut - Kite",["Heavenwill Gauntlets","Skygrasp Rope Dart"],["Soaring High","Celestial Vigor","Empirical Edge","Sky Gripped"]],["Bamboocut - Draught",["Skystrike Gauntlets","Riven Twinblades"],["Eonpour","Mistwing","Skyspeak","Volutefit"]],["Silkbind - Jade",["Vernal Umbrella","Inkwell Fan"],["Blossom Barrage","Flying Gourds","Star Reacher","Thunderous Bloom"]],["Silkbind - Deluge",["Panacea Fan","Soulshade Umbrella"],["Royal Remedy","Esoteric Revival","Mending Loom","Restoring Blossom"]],["Stonesplit - Might",["Thundercry Blade","Stormbreaker Spear"],["Exquisite Scenery","Art of Resistance","Rock Solid","Trapped Beast"]],["Stonesplit - Strength",["Snowparting Blade","Phalanxbane Blade"],["Frost-Clad Night","Steadfast Devotion","Throat-Piercing Art","Wildfire Surge"]]],"iwAll":["Bitter Seasons","Divine Roulette","Envigorated Warrior","Evasive Charge","Evening Snow","Fivefold Bleed","Fury Harvest","Heart of Fire","Light and Shadow Alike","Moonlit Expanse","Morale Chant","Sandswirl Tail","Seasonal Edge","Shadow Assault","Steadfast Stance","Vital Leech","Wind Beneath Wings"],"mystic":["Blinding Mist","Bursting Nine","Celestial Seize","Cloud Steps","Contortion","Cyclone Spin","Divine Counter","Dragon Head","Dragon's Breath","Drunken Poet","Flaming Meteor","Flute of the Tides","Free Morph","Ghost Bind","Ghostly Steps","Golden Body","Goosy Slide","Guardian Palm","Honking Havoc","Leaping Toad","Lion's Roar","Meridian Touch","Nightborne Glow","Paired Radiance","Serene Breeze","Snow Lion Form","Soaring Spin","Star Shift","Still Waters","Tai Chi","Talon Strike","Touch of Death","Veil of Stillness","Wind Sense","Wolflike Frenzy","World to Sword","Yaksha Rush"],"gear":[["Cloudshear","Etherwrath","Frostgleam","Hawkwing","Ivorybloom","Jadeware","Mistwillow","Rainwhisper","Shattered Ridge","Stars Align","Swallowcall","Swaying Heights","Swift Gale","Tiltrim"],["Agile Steps","Beyond the Chill","Brimflow","Calmwaters","Eaglerise","Flawless Defense","Formbend","Honorbound","Jade Embrace","Moonflare","Obsidian Armor","Reinchime","Ripple Step","Shadecrest","Whirlsnow"],["Fletchlodge","Shadowchase","Stringshock"]],"stats":["Min. Physical Attack","Max. Physical Attack","Precision","Critical","Direct Critical","Critical DMG Bonus","Affinity","Direct Affinity","Affinity DMG Bonus"]};
 const W2P={};G.paths.forEach(([p,ws])=>ws.forEach(w=>W2P[w]=p));
 const LEG=new Set(G.paths.map(x=>x[2][0]));
-// Set-Boni englisch wie im Spiel (Quellen: Ingame-Screenshot, game8.co, altchar.com; 2er-Basiswerte, steigen mit Ausrüstungsstufe)
+// Set-Boni englisch wie im Spiel (Quellen: Ingame-Screenshot, game8.co, altchar.com, whereguildsmeet.org/resources/gear/set-effects; 2er-Basiswerte, steigen mit Ausrüstungsstufe)
 const SETS={
 "Weapon/Accessory":{
 "Jadeware":["Max Physical Attack +1","Casting a Martial Art Skill grants +10% Affinity DMG and +7.5% Direct Affinity Rate against certain targets (targets under control or below 40% Qi)."],
 "Hawkwing":["Affinity Rate +0.1%","When your damage triggers Affinity, gain Hawkwing: +2% Physical Attack for 5s, stacking up to 5 times."],
-"Cleftpeak":null,
+"Cleftpeak":["Min Physical Attack +1","Deflecting or hitting a boss grants +5% HP damage for 5s, and Light/Heavy Attack Varied Combos deal a further +5%."],
 "Mistwillow":["Precision Rate +0.1%","Heavy Attacks increase Light Attack and Projectile Skill damage, and vice versa. With both bonuses active, gain Veil of the Willow."],
 "Ivorybloom":["Critical Rate +0.1%","At max HP, gain a bonus chance for Critical healing and damage, and Critical effects are increased."],
 "Swallowcall":["Min Physical Attack +1","Light Attacks deal extra HP and Physical/Bamboocut damage to targets below 40% Qi or with a Qi Anomaly."],
-"Starweave":null,
+"Starweave":["Min Physical Attack +1","Hitting 2+ enemies at once or a boss grants +3% Martial Art Skill damage for 5s, up to 5 stacks (max 2 stacks per second). Each hit taken removes 1 stack."],
 "Etherwrath":["Min Physical Attack +1","Hits grant +1% all Attack for 8s, up to 5 stacks. A Perfect Dodge instantly grants 5 stacks."],
 "Swift Gale":["Max Physical Attack +1","Airborne Heavy Attacks deal +10% damage and knock the target down. Once every 10s."],
-"Cloudshear":null,
+"Cloudshear":["Min Physical Attack +1","Applying an Attack Buff Effect to a target also grants +2% all damage and healing bonuses for up to 15s; +6% if the target is yourself (Cloudshear: Wings)."],
 "Swaying Heights":["Min Physical Attack +1","+5% damage against targets above 50% HP, +1% per additional 5% HP, up to +10%."],
-"Frostgleam":null,
-"Tiltrim":null,
+"Frostgleam":["Max Physical Attack +1","If Primary and Secondary Martial Arts use the same weapon: more HP damage, and Light/Heavy Attack Varied Combos deal more Affinity DMG."],
+"Tiltrim":["Min Physical Attack +1","Dealing damage under a Martial Art's Special Enhancement grants stacks that increase all attacks. At 5 stacks, Inebriate-enhanced skills deal bonus HP damage."],
 "Rainwhisper":["Precision Rate +9.3% (Lv. 100)","Increases all Critical DMG and healing by 10%, and further increases them by 15% when you have an HP shield applied by yourself."],
 "Shattered Ridge":["Min Physical Attack +1","Hitting a boss or player grants stacking +1% HP DMG, up to 5 stacks. A successful Deflect instantly grants 5 stacks."],
 "Stars Align":["Min Physical Attack +1","Hitting multiple enemies or a boss/player grants stacking Martial Art Skill damage, with bonus damage at range."]},
 "Armor":{
 "Agile Steps":["Max HP +40","A successful Deflection reduces damage taken by 20% for 2s, stacking up to 3 times."],
 "Beyond the Chill":["Max HP +40","After 10s in combat without taking damage, the next hit and damage within 2s is reduced by 40%."],
-"Brimflow":null,
+"Brimflow":["Physical Defense +1","Taking damage under a Martial Art's Special Enhancement grants stacks that reduce all damage taken for 5s. At 5 stacks, Critical and Affinity DMG taken are also reduced."],
 "Calmwaters":["Physical Defense +1","A Perfect Dodge has a 50% chance to restore 10 Endurance and HP, with extra HP at low health."],
 "Eaglerise":["Physical Defense +1","Damage over time or healing grants stacks that reduce damage taken by 1.2% (up to 5). At max stacks, gain Eagle Guard: the next hit is reduced by 90% (halved vs. bosses). Once every 30s."],
 "Flawless Defense":["Physical Defense +1","Damage taken reduced by 5%. Below 60% HP, an extra 1% per 10% HP lost, stacking up to 5 times."],
@@ -686,9 +686,11 @@ const SETS={
 "Jade Embrace":["Max HP +40","Moving more than 6m within 1s grants HP and Qi damage reduction for 5s. Once every 20s."],
 "Moonflare":["Max HP +40","Attacking while defending has a 30% chance to create a shield (10% Max HP, 20s); if a shield exists, restore 2% HP instead. Once every 60s."],
 "Obsidian Armor":["Physical Defense +1","Tenacity reduces HP damage taken, and hits taken under Tenacity grant stacking Critical and Affinity damage reduction."],
-"Reinchime":null,"Ripple Step":null,"Shadecrest":null,
+"Reinchime":["Physical Defense +1","Applying an Attack Buff Effect to a target grants +2% all DMG Reduction for 5s; +6% if the target is yourself (Reinchime: Wings)."],
+"Ripple Step":["Max HP +40","A successful Deflection reduces all damage taken by 20% for 2s, stacking up to 3 times."],
+"Shadecrest":["Physical Defense +1","If Primary and Secondary Martial Arts use the same weapon, HP damage taken is reduced; casting a Dual-Weapon Skill grants Shadecrest for 5s."],
 "Whirlsnow":["Physical Defense +1","Losing over 40% Max HP in one hit or falling below 20% HP makes your next heal within 5s restore an extra 25% Max HP. Once every 60s."]},
-"Bow/Ring":{"Fletchlodge":["Precision Rate +4.0%",""],"Shadowchase":["Affinity Rate +2.2%",""],"Stringshock":null}};
+"Bow/Ring":{"Fletchlodge":["Precision Rate +4.0%",""],"Shadowchase":["Affinity Rate +2.2%",""],"Stringshock":["Critical Rate",""]}};
 const SETCAT={};Object.entries(SETS).forEach(([c,o])=>Object.keys(o).forEach(n=>SETCAT[n]=c));
 const setInfo=(n,t)=>{const b=SETS[SETCAT[n]]?.[n];if(!b)return '<span class="sb">Bonus noch nicht hinterlegt.</span>';return `<span class="sb"><b>2er</b> ${esc(b[0])}</span>`+(t==4?`<span class="sb"><b>4er</b> ${esc(b[1])}</span>`:"")};
 // Stat-Pools je Ausrüstungsart (Quelle: game8.co, fextralife Stats)
@@ -730,8 +732,16 @@ function renderList(){
 let pick=null;
 const badge=p=>p==="must"?'<span class="badge must">Pflicht</span>':'<span class="badge opt">Optional</span>';
 let ICONS={},formAutor=null,formLink="";
-// Mystic Skills: [Kategorie, Beschreibung (englisch, gekürzt)] – Quellen: game8.co, Ingame-Kategorien
+// Mystic Skills: [Kategorie, Beschreibung (englisch, gekürzt)] – Quellen: game8.co, Ingame-Kategorien, where-winds-meet.fandom.com, whereguildsmeet.org, bloxodes.com, allthings.how; leere Kategorie = unsicher
 const MYS={
+"Contortion":["Puzzle","Shrinks you to 0.3x size to fit through tight spaces; no weapon attacks, climbing, riding or swimming while shrunk. Use again to revert."],
+"Paired Radiance":["Entertainment","Unlocks at Partnership Lv. 3. With a partner in your team, teleports you both to a random ally for a shared Paired Radiance animation."],
+"Cyclone Spin":["Entertainment","Unlocks at Discipleship Lv. 4. Up to five Disciples in your team leap onto the Master to form Cyclone Spin."],
+"Nightborne Glow":["Support","Summons fireflies that light up dark areas around you for 30s."],
+"Goosy Slide":["","Goose-themed skill that gives a chance to instantly clear eligible Campaign boss stages, with a daily use limit."],
+"Snow Lion Form":["","Transform into a Snow Lion with its own set of skills. Only usable in Liangzhou."],
+"Bursting Nine":["","Fires a shower of Bronze Arrows for area damage and inflicts Cripple (no jumping for 5s)."],
+"World to Sword":["","Stores your excess healing in a sword and releases it as Qi blades at nearby targets. Unlocked via the Wandering Tale Raven's Testament."],
 "Tai Chi":["Puzzle","Pulls and whirls enemies; especially effective against shield-bearing enemies."],
 "Meridian Touch":["Puzzle","Strikes vital points to immobilize and break Qi; weak against bosses."],
 "Celestial Seize":["Puzzle","Pulls distant objects and disarms enemies."],
@@ -1134,8 +1144,13 @@ const WEAP={
 "Stormbreaker Spear":["Spear", "Tank", "Arrives by in-game mail at level 3", ""],
 "Snowparting Blade":["Heng Blade", "DPS", "Claim \"Little Treasury of the Martial Heir\" from Shi Yimo by mail", "1.5"],
 "Phalanxbane Blade":["Mo Blade", "DPS", "Same letter as Snowparting Blade", "1.5"]};
-// Inner Ways: [Rarity, Beschreibung englisch wie im Spiel; Quelle bloxodes.com]; Pfad kommt aus G.paths, sonst „Universal“
+// Inner Ways: [Rarity, Beschreibung englisch wie im Spiel; Quellen bloxodes.com, whereguildsmeet.org (Basis-Effekt ohne Tiers)]; Pfad kommt aus G.paths, sonst „Universal“
 const IWD={
+"Sacred Sunderpoint":["Legendary","Equipping Trialedge Spear and Peakwane Spear lets you use both Rainhush Verdict and Windcalm Plunder. These Varied Combos gain 5% Affinity damage (Trialedge) or 5% HP Drain (Peakwane)."],
+"Moonlit Expanse":["Legendary","Direct damage that triggers Affinity grants Moonphase for 5 seconds: +1% damage dealt, stacking up to 5 times."],
+"Eternal Spoils":["Epic","If Primary and Secondary Martial Arts use the same weapon, Martial Art skills deal 6% more HP damage, but Mystic Skills deal 4% less."],
+"Fuliang Nocturne":["Epic","Starts you with 2 extra Spear Momentum. A successful Iron Phalanx parry restores 1 Spear Momentum and unlocks Foe Vanquisher on the next press."],
+"Lucid Judicature":["Epic","Raises Physical Penetration by 2. Affinity damage grants Judicature for 5 seconds, adding 0.6 Physical Penetration per stack, up to 5 stacks."],
 "Blossom Barrage":["Legendary","Lets Spring Sorrow hold two charges; hitting an enemy raises the projectile skill damage they take for 10 seconds."],
 "Echoes of Oblivion":["Legendary","Infernal Twinblades' basic attacks inflict Sin, and Flamelash-empowered ones inflict Karma. Attacking marked targets ignores part of their Physical Defense and Bamboocut Resistance."],
 "Eonpour":["Legendary","While Inebriated, Bamboocut - Draught skills hit harder. In Deepdaze, Skystrike Gauntlets can launch a multi-strike follow-up with Tenacity."],
