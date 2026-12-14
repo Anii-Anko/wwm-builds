@@ -1461,7 +1461,7 @@ function renderLex(){
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
    for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
     html+=`<article class="card lx"><div class="lxh"><h3>${d?wSvg(d[0],"wi lxw"):""}${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
-    <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${partner?wNm(partner):"–"}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
+    <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${partner?esc(partner):"–"}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
   html+="</div>";
  }else if(lexTab==="ms"){
   const names=[...new Set([...G.mystic,...Object.keys(MYS)])].sort((a,b)=>mso(a)-mso(b)||a.localeCompare(b));
