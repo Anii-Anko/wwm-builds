@@ -188,6 +188,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .lxtabs{margin:0 0 18px}.lxtabs button.on{background:var(--grad);color:var(--onacc);font-weight:600}
 .lxnote{margin-bottom:16px}.lx h3{margin:0;font-size:17px}.lxh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
 .lxb{margin:6px 0 0;font-size:14px;line-height:1.5}.lxb b{display:inline-block;min-width:34px;margin-right:6px;color:var(--acc2t);font-size:12px}
+.lx h3:has(.lxw){display:flex;align-items:center}.lx h3 .wi.lxw{width:30px;height:30px;margin-right:10px;stroke-width:1.4}
 .lxd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.lxd dt{color:var(--mute)}.lxd dd{margin:0}
 .tag.miss{background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:color-mix(in srgb,var(--warn) 35%,transparent);color:var(--warnt)}
 .tag.r-0{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}.tag.r-1{color:var(--epict);border-color:color-mix(in srgb,var(--epic) 40%,transparent)}.tag.r-2{color:var(--acc2t);border-color:color-mix(in srgb,var(--acc2) 40%,transparent)}
@@ -1108,7 +1109,7 @@ function renderLex(){
   html=`<details class="card lxnote"><summary><b>Mögliche Stats auf Weapons</b> <span class="meta">(Zufallswerte beim Ausrüstungsteil Weapon)</span></summary><div class="chips" style="margin-top:12px">${OFF.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div><p class="meta" style="margin-top:10px">Feste Zahlenwerte je Waffe (Angriff, Skalierung) sind in den Quellen noch nicht hinterlegt.</p></details><div class="grid">`;
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
    for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
-    html+=`<article class="card lx"><div class="lxh"><h3>${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
+    html+=`<article class="card lx"><div class="lxh"><h3>${d?wSvg(d[0],"wi lxw"):""}${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
     <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${esc(partner)}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl></article>`}}
   html+="</div>";
  }else if(lexTab==="ms"){
