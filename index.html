@@ -275,6 +275,28 @@ details.card summary{cursor:pointer}
 .hdr-r .thm,.hdr-r .lo{min-width:34px;width:34px;padding:0;font-size:15px}
 .hdr-r #auth:empty{display:none}
 :root[data-style=ink] .hdr-r{border-radius:3px}:root[data-style=ink] .hdr-r button{border-radius:2px}
+.setinfo{display:flex;align-items:flex-start;gap:8px}.setinfo .ico{margin:2px 0 0;flex:none}.sb{display:block}.sb+.sb{margin-top:3px}.sb b{display:inline-block;min-width:30px;font-weight:700;color:var(--ink)}
+.isel{position:relative;min-width:0;width:100%}.isel.sm{width:auto;min-width:170px}
+.isel>select{position:absolute;left:0;bottom:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+.isel-b{width:100%;min-height:44px;padding:6px 36px 6px 10px;border-radius:12px;border:1px solid var(--line2);background:var(--field);color:var(--ink);font-size:16px;font-weight:400;justify-content:flex-start;gap:10px;position:relative;text-align:left}
+.isel-b:hover{transform:none;border-color:color-mix(in srgb,var(--acc) 45%,var(--line2))}
+.isel-b::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--mute);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.isel-b[aria-expanded=true]{border-color:var(--acc)}.isel-b[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:-2px}
+.isel-b .it{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.isel-b .it.ph{color:var(--mute)}
+.isel.sm .isel-b{min-height:36px;padding:3px 30px 3px 8px;font-size:13px;gap:7px}.isel.sm .isel-b::after{right:11px}
+.isel.bad .isel-b{border-color:var(--hot)}.isel-err{display:block;font-size:12px;color:var(--hott);margin-top:4px}
+.isi{width:24px;height:24px;flex:none;display:inline-grid;place-items:center}.isi .ico{width:24px;height:24px;margin:0;vertical-align:0}.isi .wi{width:20px;height:20px}
+.isel.sm .isi{width:18px;height:18px}.isel.sm .isi .ico{width:18px;height:18px}.isel.sm .isi .wi{width:16px;height:16px}
+.isel-p{position:fixed;z-index:60;display:flex;flex-direction:column;background:var(--pop);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 44px color-mix(in srgb,var(--shade) 55%,transparent);overflow:hidden}
+.isel-p input{min-height:38px;margin:8px;width:calc(100% - 16px);padding:6px 10px;font-size:15px;border-radius:9px;flex:none}
+.isel-l{overflow:auto;overscroll-behavior:contain;padding:0 6px 6px}
+.isel-g{padding:8px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.isel-o{display:flex;align-items:center;gap:10px;min-height:40px;padding:5px 10px;border-radius:8px;cursor:pointer;color:var(--ink);font-size:15px}
+.isel-o.ph{color:var(--mute)}.isel-o.act{background:color-mix(in srgb,var(--acc) 16%,var(--pop))}.isel-o[aria-selected=true]{font-weight:600}.isel-o[aria-selected=true]::after{content:"✓";margin-left:auto;color:var(--acc)}
+.isel-o .isi .ico{width:28px;height:28px}.isel-o .isi{width:28px;height:28px}
+.isel-b .isi:empty,.isel-o.ph .isi,.isel-p.noi .isi{display:none}
+.isel-none{padding:10px;color:var(--mute);font-size:14px}
+@media(max-width:760px){.slotrow .isel:has(.s-alt){grid-column:2}}
 </style>
 </head>
 <body>
@@ -535,7 +557,7 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
 }
 ["fb-q","fb-fk","fb-fa","fb-fs"].forEach(id=>$(id).addEventListener("input",drawFeedback));
 const alertMsg=m=>{$("fb-msg").textContent=m};
-async function loadIcons(){const {data}=await sb.from("icons").select("key,data");ICONS=Object.fromEntries((data||[]).map(r=>[r.key,r.data]))}
+async function loadIcons(){const {data}=await sb.from("icons").select("key,data");ICONS=Object.fromEntries((data||[]).map(r=>[r.key,r.data]));document.querySelectorAll(".isel").forEach(w=>w._sync&&w._sync())}
 // Hell/Dunkel
 function thmIcon(){$("thm").textContent=document.documentElement.dataset.theme==="light"?"☾":"☀"}
 $("thm").addEventListener("click",()=>{const n=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=n;try{localStorage.setItem("wwm-theme",n)}catch(x){}thmIcon()});
@@ -624,7 +646,7 @@ const SETS={
 "Whirlsnow":["Physical Defense +1","Losing over 40% Max HP in one hit or falling below 20% HP makes your next heal within 5s restore an extra 25% Max HP. Once every 60s."]},
 "Bow/Ring":{"Fletchlodge":["Precision Rate +4.0%",""],"Shadowchase":["Affinity Rate +2.2%",""],"Stringshock":null}};
 const SETCAT={};Object.entries(SETS).forEach(([c,o])=>Object.keys(o).forEach(n=>SETCAT[n]=c));
-const setInfo=(n,t)=>{const b=SETS[SETCAT[n]]?.[n];if(!b)return "Bonus noch nicht hinterlegt.";return "2er: "+b[0]+(t==4?" · 4er: "+b[1]:"")};
+const setInfo=(n,t)=>{const b=SETS[SETCAT[n]]?.[n];if(!b)return '<span class="sb">Bonus noch nicht hinterlegt.</span>';return `<span class="sb"><b>2er</b> ${esc(b[0])}</span>`+(t==4?`<span class="sb"><b>4er</b> ${esc(b[1])}</span>`:"")};
 // Stat-Pools je Ausrüstungsart (Quelle: game8.co, fextralife Stats)
 const OFF=["Min Physical Attack","Max Physical Attack","Attribute Attack","Precision Rate","Critical Rate","Affinity Rate","Direct Critical Rate","Direct Affinity Rate","Critical DMG Bonus","Affinity DMG Bonus","Physical Penetration","Attribute Attack Penetration","Physical DMG Bonus","Power","Agility","Momentum"];
 const DEFS=["Body","Defense","Max HP","Physical Defense","Physical Resistance","Physical DMG Reduction"];
@@ -706,7 +728,7 @@ function renderDetail(id){
  <p class="small" id="d-msg"></p>
  <div class="two">
   <div class="card"><h3>Waffen</h3>${b.waffen.filter(Boolean).map((w,i)=>`<div class="sl"><span class="meta">${i?"Zweitwaffe":"Hauptwaffe"}</span><b>${esc(w)}</b></div>`).join("")}</div>
-  <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${esc(setInfo(x.name,x.teile))}</div></div>`).join(""):'<p class="meta">Nichts eingetragen.</p>'}</div>
+  <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${setInfo(x.name,x.teile)}</div></div>`).join(""):'<p class="meta">Nichts eingetragen.</p>'}</div>
   <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
   <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>
   <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${(sc=>sc.map(([k,n])=>`<div class="sl">${k==="nicht"?`<span class="meta">${n}</span>`:sc.length>1?GICO[k]:""}${k==="nicht"?`<ul class="stats-l nope">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<ol class="stats-l">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ol>`}</div>`).join(""))(STATCATS.filter(([k])=>b.stats[k]?.length))}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Letzter Wert (Attunement)</span>${b.roll.waffe?`<div class="rollv">${GICO.wa}<b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div class="rollv">${GICO.ruestung}<b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}${!STATCATS.some(([k])=>b.stats[k]?.length)&&!b.roll.waffe&&!b.roll.ruestung?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
@@ -805,7 +827,7 @@ const setOpts=(sel,side)=>opt("","Set wählen",!sel)+Object.entries(SETS).filter
 function drawSets(){
  fSets.forEach(x=>{if(x.name)x.side=SIDE(x.name);else x.side=x.side||"w"});
  for(const side of ["w","a"]){
-  $("n-sets-"+side).innerHTML=fSets.map((x,i)=>[x,i]).filter(([x])=>x.side===side).map(([x,i])=>{const bow=SETCAT[x.name]==="Bow/Ring";return `<div class="setrow" data-i="${i}"><select class="z-name" aria-label="Set">${setOpts(x.name,side)}</select><div class="seg">${[2,4].map(t=>`<button type="button" data-t="${t}" class="${x.teile==t?"on":""}" ${bow&&t==4?"disabled":""}>${t}er</button>`).join("")}</div><button type="button" class="x z-del" aria-label="Set entfernen">×</button>${x.name?`<p class="setinfo">${ico("set:"+x.name)}${esc(setInfo(x.name,x.teile))}</p>`:""}</div>`}).join("")||'<p class="meta">Kein Set gewählt.</p>';
+  $("n-sets-"+side).innerHTML=fSets.map((x,i)=>[x,i]).filter(([x])=>x.side===side).map(([x,i])=>{const bow=SETCAT[x.name]==="Bow/Ring";return `<div class="setrow" data-i="${i}"><select class="z-name" aria-label="Set">${setOpts(x.name,side)}</select><div class="seg">${[2,4].map(t=>`<button type="button" data-t="${t}" class="${x.teile==t?"on":""}" ${bow&&t==4?"disabled":""}>${t}er</button>`).join("")}</div><button type="button" class="x z-del" aria-label="Set entfernen">×</button>${x.name?`<p class="setinfo">${ico("set:"+x.name)}<span class="sbw">${setInfo(x.name,x.teile)}</span></p>`:""}</div>`}).join("")||'<p class="meta">Kein Set gewählt.</p>';
  }
  document.querySelectorAll(".setrow").forEach(r=>{const x=fSets[+r.dataset.i];
   r.querySelector(".z-name").onchange=e=>{x.name=e.target.value;if(SETCAT[x.name]==="Bow/Ring")x.teile=2;drawSets()};
@@ -1176,6 +1198,54 @@ $("fb-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("f
  $("fb-s").disabled=true;const {error}=await sb.from("feedback").insert({kategorie:$("fb-k").value,text:t});$("fb-s").disabled=false;
  if(error){alertMsg("Senden fehlgeschlagen: "+error.message);return}$("fb-t").value="";alertMsg("Danke, ist angekommen.");loadFeedback()});
 window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
+// Icon-Dropdowns: eigene Auswahlliste über dem nativen <select> (Wert, Events und Validierung bleiben am <select>). Auf Touch-Geräten bleibt die native Auswahl.
+const ISEL="#n-w1,#n-w2,.p-w,.slotrow .s-name,.slotrow .s-alt,.z-name";
+const iselIco=(s,v)=>{if(!v)return "";if(s.matches("#n-w1,#n-w2,.p-w"))return wSvg(wTyp(v));if(s.matches(".z-name"))return ico("set:"+v);return ico((s.closest(".slotrow")?.dataset.k==="ms"?"ms:":"iw:")+v)};
+const SELV=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value"),SELI=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"selectedIndex");
+let iselCur=null,iselN=0;
+function iselMake(s){if(s._isel)return;s._isel=1;
+ const w=document.createElement("div");w.className="isel"+(s.classList.contains("sm")?" sm":"");s.before(w);w.append(s);
+ const b=document.createElement("button");b.type="button";b.className="isel-b";b.setAttribute("aria-haspopup","listbox");b.setAttribute("aria-expanded","false");w.append(b);
+ s.tabIndex=-1;s.setAttribute("aria-hidden","true");
+ const lab=()=>s.getAttribute("aria-label")||(s.id&&document.querySelector(`label[for="${s.id}"]`)?.textContent)||"Auswahl";
+ const sync=()=>{const o=s.selectedOptions[0],v=s.value,t=o?o.textContent:"";b.innerHTML=`<span class="isi">${iselIco(s,v)}</span><span class="it${v?"":" ph"}">${esc(t)}</span>`;b.setAttribute("aria-label",lab()+": "+t);b.disabled=s.disabled;w.classList.toggle("hide",s.classList.contains("hide"));if(v){w.classList.remove("bad");w.querySelector(".isel-err")?.remove()}};
+ w._sync=sync;
+ Object.defineProperty(s,"value",{configurable:true,get(){return SELV.get.call(this)},set(x){SELV.set.call(this,x);sync()}});
+ Object.defineProperty(s,"selectedIndex",{configurable:true,get(){return SELI.get.call(this)},set(x){SELI.set.call(this,x);sync()}});
+ new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:["class","disabled"],childList:true,subtree:true});
+ s.addEventListener("change",sync);s.addEventListener("focus",()=>b.focus());
+ s.addEventListener("invalid",e=>{e.preventDefault();w.classList.add("bad");if(!w.querySelector(".isel-err"))w.insertAdjacentHTML("beforeend",`<span class="isel-err">${esc(s.validationMessage||"Bitte auswählen.")}</span>`);b.focus()});
+ b.addEventListener("click",()=>iselCur&&iselCur.s===s?iselClose(true):iselOpen(s,b,""));
+ b.addEventListener("keydown",e=>{if(["ArrowDown","ArrowUp","Enter"," "].includes(e.key)||(e.altKey&&e.key==="ArrowDown")){e.preventDefault();iselOpen(s,b,"")}else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();iselOpen(s,b,e.key)}});
+ sync()}
+function iselOpen(s,b,q){iselClose(false);const id="isel"+(++iselN);
+ const p=document.createElement("div");p.className="isel-p";
+ p.innerHTML=`<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" placeholder="Suchen …" aria-label="${esc(b.getAttribute("aria-label").split(":")[0])} suchen"><div class="isel-l" role="listbox" id="${id}"></div>`;
+ document.body.append(p);const inp=p.querySelector("input"),L=p.querySelector(".isel-l");let items=[],act=-1;
+ const place=()=>{if(!s.isConnected)return iselClose(false);const r=b.getBoundingClientRect(),vh=innerHeight,below=vh-r.bottom-8,above=r.top-8,up=below<260&&above>below;
+  p.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,260)-8))+"px";p.style.width=Math.max(r.width,260)+"px";
+  const mh=Math.min(380,Math.max(160,up?above:below));p.style.maxHeight=mh+"px";if(up){p.style.top="";p.style.bottom=(vh-r.top+4)+"px"}else{p.style.bottom="";p.style.top=(r.bottom+4)+"px"}};
+ const setAct=i=>{items[act]?.classList.remove("act");act=i;const el=items[i];if(el){el.classList.add("act");inp.setAttribute("aria-activedescendant",el.id);el.scrollIntoView({block:"nearest"})}else inp.removeAttribute("aria-activedescendant")};
+ const render=()=>{const f=inp.value.trim().toLowerCase();let h="",n=0;
+  const row=o=>{if(f&&!o.textContent.toLowerCase().includes(f))return "";const v=o.value;return `<div class="isel-o${v?"":" ph"}" role="option" id="${id}-${n++}" data-v="${esc(v)}" aria-selected="${o.selected&&!!v}"><span class="isi">${iselIco(s,v)}</span><span>${esc(o.textContent)}</span></div>`};
+  for(const c of s.children){if(c.tagName==="OPTGROUP"){const r=[...c.children].map(row).join("");if(r)h+=`<div role="group" aria-label="${esc(c.label)}"><div class="isel-g" aria-hidden="true">${esc(c.label)}</div>${r}</div>`}else if(c.tagName==="OPTION"&&!(f&&!c.value))h+=row(c)}
+  L.innerHTML=h||'<div class="isel-none">Nichts gefunden.</div>';p.classList.toggle("noi",!L.querySelector(".isi:not(:empty)"));items=[...L.querySelectorAll(".isel-o")];act=-1;
+  const cur=f?0:Math.max(0,items.findIndex(x=>x.dataset.v===s.value));setAct(items.length?cur:-1)};
+ const pick=v=>{const ch=s.value!==v;s.value=v;iselClose(true);if(ch){s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}};
+ inp.addEventListener("input",render);
+ inp.addEventListener("keydown",e=>{const k=e.key,m=items.length;
+  if(k==="ArrowDown"){e.preventDefault();if(m)setAct((act+1)%m)}else if(k==="ArrowUp"){e.preventDefault();if(m)setAct((act-1+m)%m)}
+  else if(k==="PageDown"){e.preventDefault();if(m)setAct(Math.min(m-1,act+8))}else if(k==="PageUp"){e.preventDefault();if(m)setAct(Math.max(0,act-8))}
+  else if(k==="Home"&&!inp.value){e.preventDefault();if(m)setAct(0)}else if(k==="End"&&!inp.value){e.preventDefault();if(m)setAct(m-1)}
+  else if(k==="Enter"){e.preventDefault();if(items[act])pick(items[act].dataset.v)}else if(k==="Escape"){e.preventDefault();iselClose(true)}else if(k==="Tab")iselClose(false)});
+ L.addEventListener("mousedown",e=>e.preventDefault());L.addEventListener("click",e=>{const o=e.target.closest(".isel-o");if(o)pick(o.dataset.v)});
+ L.addEventListener("mousemove",e=>{const o=e.target.closest(".isel-o");if(o&&o!==items[act])setAct(items.indexOf(o))});
+ b.setAttribute("aria-expanded","true");iselCur={s,b,p,place};inp.value=q;render();place();inp.focus()}
+function iselClose(focus){if(!iselCur)return;const {b,p}=iselCur;iselCur=null;p.remove();b.setAttribute("aria-expanded","false");if(focus&&b.isConnected)b.focus()}
+document.addEventListener("pointerdown",e=>{if(iselCur&&!iselCur.p.contains(e.target)&&!iselCur.b.contains(e.target))iselClose(false)});
+addEventListener("scroll",e=>{if(iselCur&&!iselCur.p.contains(e.target))iselCur.place()},true);addEventListener("resize",()=>iselCur&&iselCur.place());
+const iselAll=()=>document.querySelectorAll(ISEL).forEach(iselMake);
+if(!matchMedia("(pointer: coarse)").matches){iselAll();new MutationObserver(ms=>{if(ms.some(m=>m.addedNodes.length))iselAll()}).observe(document.body,{childList:true,subtree:true})}
 renderAuth();
 route();
 if(!sb){authReady=true;route()}
