@@ -146,7 +146,7 @@ ul.list li:last-child{border:0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .stat b{display:block;font-family:var(--fh);font-size:30px;font-weight:600}
 .stat span{font-size:13px;color:var(--mute)}
-.msg{min-height:28px;margin:16px 0 0;font-size:17px}.trbar{display:flex;align-items:center;gap:14px;margin-top:16px}.trbar .msg{flex:1;margin:0;display:flex;align-items:center}.trbar #tr-go{flex:none;min-width:120px;justify-content:center}@media(max-width:560px){.trbar{flex-direction:column;align-items:stretch}}
+.msg{min-height:28px;margin:16px 0 0;font-size:17px}.trtop{display:flex;margin:0 0 16px}.trtop #tr-go{min-width:120px;justify-content:center}
 table{border-collapse:collapse;width:100%}
 td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 tr:last-child td{border-bottom:0}
@@ -520,8 +520,9 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 </div>
 <div class="card trinfo" id="tr-info"></div>
 <div class="trainer" id="tr" tabindex="0">
+<div class="trtop"><button type="button" class="pri" id="tr-go">Start</button></div>
 <div class="steps" id="tr-steps"></div>
-<div class="trbar"><p class="msg" id="tr-msg">Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu.</p><button type="button" class="pri" id="tr-go">Start</button></div>
+<p class="msg" id="tr-msg">Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu. Mit Beenden oder Esc hörst du auf.</p>
 <div class="stats">
 <div class="stat"><b id="s-streak">0</b><span>fehlerfrei in Folge</span></div>
 <div class="stat"><b id="s-best">–</b><span>Bestzeit</span></div>
