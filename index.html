@@ -325,6 +325,7 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 .kba{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}.kbo{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.kbx{display:flex;justify-content:flex-end}.kbo.kbn{color:var(--mute);background:var(--card2)}
 .settabs{max-width:100%;overflow-x:auto}.settabs button{white-space:nowrap}#kbo-q{margin:10px 0}.kbo-msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 6px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}.kbo-msg.hide{display:none}.kbo-msg span{flex:1 1 220px}
 .oth{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);margin-top:8px}.oth-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.oth-n{font-weight:600;font-size:15px}.oth-m{font-size:13px;opacity:.85}.oth-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dkb{margin:0 0 12px}.dkb .oth-n{margin:1px 0}
 .oth-p{display:grid;grid-template-columns:auto auto auto;gap:4px 14px;justify-content:start;margin-top:8px;font-size:13px}.oth-ask{margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .set-ft{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.set-hint{margin:12px 0 0}
 @media(max-width:760px){.set-sec.card{padding:16px 14px}.kbp{display:grid;grid-template-columns:1fr 1fr}.kbp select,.kbp input{width:100%;min-width:0}.kbp-b{grid-column:1/-1;margin:0}.kbp-b button{flex:1}
@@ -445,6 +446,8 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 <div class="card fs"><h3>Gear-Sets</h3><p class="small">Wähle die Sets und ob du den 2er- oder 4er-Bonus meinst. Der Bonus wird direkt angezeigt. Das Attunement darunter richtet sich nach den gewählten Waffen.</p><div class="setcols"><div><p class="meta setcol-h" data-g="wa">Weapon / Accessory</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Weapon-Set</button><div class="attn"><label for="n-rw">Attunement (letzter Wert)</label><select id="n-rw"></select><p class="small attn-h" id="n-rw-h" aria-live="polite"></p></div></div><div><p class="meta setcol-h" data-g="ruestung">Armor</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Armor-Set</button><div class="attn"><label for="n-ra">Attunement (letzter Wert)</label><select id="n-ra"></select><p class="small attn-h" id="n-ra-h" aria-live="polite"></p></div></div></div></div>
 
 <div class="card fs"><h3>Stats</h3><p class="small">Substats unabhängig von der Ausrüstung, wichtigster zuerst. Reihenfolge per ↑ ↓ oder Ziehen an der Nummer. Unter „Nicht erwünscht“ Substats, die man nicht haben will.</p><div id="n-stats" class="statgrid"></div></div>
+
+<div class="card fs"><h3>Empfohlene Tastaturbelegung</h3><p class="small">Optional: Empfiehl eins deiner Profile aus der <a href="#tasten">Tastaturbelegung</a>. Andere sehen es beim Build und können es mit einem Klick übernehmen. Rotationen zeigen trotzdem immer die Tasten des Betrachters.</p><select id="n-kb" aria-label="Empfohlene Tastaturbelegung"></select><p class="small" id="n-kb-h" aria-live="polite"></p></div>
 
 <div class="card fs"><h3>Rotationen</h3><div id="n-rot"></div><button type="button" id="n-rot-add">+ Rotation hinzufügen</button></div>
 
@@ -871,7 +874,9 @@ const msOpts=sel=>opt("","Mystic Skill wählen",!sel)+G.mystic.map(n=>opt(n,n,n=
 const listOpts=(arr,ph,sel)=>opt("",ph,!sel)+arr.map(n=>opt(n,n,n===sel)).join("");
 const actOpts=()=>ACTS.filter(a=>!a[0].startsWith("team_")).concat(ACTS.filter(a=>a[0].startsWith("team_"))).map(([a,n])=>opt(a,n)).join("");
 
-const fromRow=r=>{const d=r.daten||{};return {id:r.id,quelle:r.quelle||"user",quelle_url:d.quelle_url||"",owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],sets:d.sets||(d.gear||[]).filter(Boolean).map(n=>({name:n,teile:4})),stats:normStats(d.stats),rot:d.rot||[],roll:d.roll||{},tipp:d.tipp||"",geaendert:r.geaendert_am,erstellt:r.erstellt_am}};
+const fromRow=r=>{const d=r.daten||{};return {id:r.id,quelle:r.quelle||"user",quelle_url:d.quelle_url||"",owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],sets:d.sets||(d.gear||[]).filter(Boolean).map(n=>({name:n,teile:4})),stats:normStats(d.stats),rot:d.rot||[],roll:d.roll||{},tipp:d.tipp||"",kb:okBkb(d.kb)?{name:String(d.kb.name||"Belegung").slice(0,40),ov:d.kb.ov}:null,geaendert:r.geaendert_am,erstellt:r.erstellt_am}};
+// Empfohlene Tastaturbelegung im Build: daten.kb={name,ov} (ov = nur Abweichungen von der Standardbelegung)
+const okBkb=k=>!!(k&&typeof k==="object"&&k.ov&&typeof k.ov==="object"&&!Array.isArray(k.ov));
 
 // Liste
 $("fp").innerHTML='<option value="">Alle</option>'+PATHS.map(p=>`<option>${p}</option>`).join("");
@@ -948,9 +953,10 @@ function renderDetail(id){
   <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${b.stats.liste.length?`<div class="sl"><span class="meta">Priorität (wichtigster zuerst)</span><ol class="stats-l">${b.stats.liste.map(v=>`<li>${esc(v)}</li>`).join("")}</ol></div>`:""}${b.stats.nicht.length?`<div class="sl"><span class="meta">Nicht erwünscht</span><ul class="stats-l nope">${b.stats.nicht.map(v=>`<li>${esc(v)}</li>`).join("")}</ul></div>`:""}${!b.stats.liste.length&&!b.stats.nicht.length?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
  </div>
  <h2 style="margin-top:32px">Rotationen</h2>
- ${b.rot.length?'<p class="kbhint">'+kbHint()+'</p>':""}${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
+ ${b.kb?'<div id="d-kb"></div>':""}${b.rot.length?'<p class="kbhint">'+kbHint()+'</p>':""}${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
  ${b.tipp?`<h2 style="margin-top:32px">Erklärung</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(b.tipp)}</p></div>`:""}`;
  document.querySelectorAll("[data-tr]").forEach(a=>a.addEventListener("click",()=>{pick=a.dataset.tr}));
+ if(b.kb)renderDkb(b);
  $("d-edit")?.addEventListener("click",()=>{editId=b.id;location.hash="neu"});
  let armed=false;
  $("d-del")?.addEventListener("click",async()=>{
@@ -1105,8 +1111,16 @@ function drawStats(){
   });
  });
 }
+let formKb=null;
+const kbChanged=o=>Object.keys(o).filter(a=>!NOKB.has(a)).length;
+const kbDesc=o=>{const n=kbChanged(o);return n?`${n} ${n===1?"Aktion":"Aktionen"} geändert, Rest = Standard`:"Standardbelegung des Spiels"};
+function fillKbSel(){const sel=$("n-kb");if(!sel)return;const fk=formKb?ovKey(formKb.ov):null;const hit=fk!=null&&KP.profile.find(p=>ovKey(p.ov)===fk);
+ sel.innerHTML='<option value="">Keine Empfehlung</option>'+(formKb&&!hit?`<option value="__keep" selected>„${esc(formKb.name)}“ (bisher gespeichert)</option>`:"")+KP.profile.map(p=>`<option value="${esc(p.id)}"${hit&&hit.id===p.id?" selected":""}>${esc(p.name||"Profil")}${p.id===curP().id?" (aktiv)":""}</option>`).join("");kbSelHint()}
+function kbSelHint(){const v=$("n-kb").value,h=$("n-kb-h");if(!v){h.textContent="";return}const o=v==="__keep"?normOv(formKb.ov):normOv((KP.profile.find(p=>p.id===v)||{}).ov);h.textContent=kbDesc(o)+"."}
+function readKbSel(){const v=$("n-kb").value;if(!v)return null;if(v==="__keep")return {name:formKb.name,ov:normOv(formKb.ov)};const p=KP.profile.find(x=>x.id===v);return p?{name:String(p.name||"Profil").slice(0,40),ov:normOv(p.ov)}:null}
+$("n-kb").addEventListener("change",kbSelHint);
 function fillForm(b){
- $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";formAutor=b?b.autor:null;$("n-d").value=b?.tipp||"";formLink=b?.link||"";
+ $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";formAutor=b?b.autor:null;$("n-d").value=b?.tipp||"";formLink=b?.link||"";formKb=b?.kb||null;fillKbSel();
  updAttune({w:b?.roll?.waffe||"",a:b?.roll?.ruestung||""});
  $("n-v").innerHTML=PATCHES.map(p=>opt(p,p,p===(b?.patch||PATCHES[0]))).join("");
  $("n-tags").innerHTML=TAGS.map(t=>`<label class="chk"><input type="checkbox" value="${t}" ${b?.tags.includes(t)?"checked":""}><span>${t}</span></label>`).join("");
@@ -1136,7 +1150,7 @@ $("nf").addEventListener("submit",async e=>{
  if(!w1||!w2){$("n-msg").textContent="Bitte beide Waffen wählen.";return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:cleanRot(r.s)})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||"Mitglied",martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
-  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:formLink}};
+  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:formLink,kb:readKbSel()}};
  if(editId&&!canEdit(builds.find(x=>x.id===editId))){$("n-msg").textContent="Das ist nicht dein Build.";return}
  $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
@@ -1226,13 +1240,32 @@ function renderOthers(){const l=$("kbo-list");if(!l)return;const q=$("kbo-q").va
   ${kboAsk&&kboAsk.key===e.key?`<div class="oth-ask">Du hast schon ein Profil „${esc(kboAsk.name)}“ mit anderer Belegung. <button type="button" data-kboa="rep">Ersetzen</button><button type="button" data-kboa="new">Als neues Profil</button><button type="button" data-kboa="x">Abbrechen</button></div>`:""}
   ${kboOpen===e.key?`<div class="oth-p">${Object.entries(e.ov).map(([a,v])=>`<span>${esc(nm[a]||a)}</span><span>${v.k?inputIcon(v.k.in,false):"—"}</span><span>${v.m?inputIcon(v.m.in,false):"—"}</span>`).join("")}</div>`:""}</div>`}).join("")}
 const kboSay=t=>{$("kbo-mt").textContent=t;$("kbo-msg").classList.remove("hide")};
-function kboTake(e,mode){const msg={set textContent(t){kboSay(t)}};const base=`${e.namen[0]} (von ${e.autoren[0]})`.slice(0,40);
+// Fremde Belegung als eigenes Profil „Name (von Autor)“ übernehmen; c = {say, ask(v), redraw} (Einstellungen oder Build-Ansicht)
+function takeKb(e,mode,c){const base=`${e.namen[0]} (von ${e.autoren[0]})`.slice(0,40);
  const same=KP.profile.find(p=>(p.name||"")===base);
- if(same&&mode==="rep"){same.ov=JSON.parse(JSON.stringify(e.ov));kboAsk=null;if(same.id===curP().id){ov=same.ov;effKb();save();renderKb()}else useP(same.id);renderOthers();msg.textContent=`Profil „${base}“ ersetzt und aktiviert.`;return}
- if(same&&!mode){kboAsk={key:e.key,name:base};renderOthers();return}
- if(KP.profile.length>=12){kboAsk=null;renderOthers();msg.textContent="Maximal 12 Profile. Lösche zuerst ein Profil.";return}
+ if(same&&mode==="rep"){same.ov=JSON.parse(JSON.stringify(e.ov));c.ask(null);if(same.id===curP().id){ov=same.ov;effKb();save();renderKb()}else useP(same.id);c.redraw();c.say(`Profil „${base}“ ersetzt und aktiviert.`);return}
+ if(same&&!mode){c.ask({key:e.key,name:base});c.redraw();return}
+ if(KP.profile.length>=12){c.ask(null);c.redraw();c.say("Maximal 12 Profile. Lösche zuerst ein Profil.");return}
  let name=base,i=2;while(KP.profile.some(p=>(p.name||"")===name))name=`${base.slice(0,36)} ${i++}`;
- const id=newId();KP.profile.push({id,name,ov:JSON.parse(JSON.stringify(e.ov))});kboAsk=null;useP(id);renderOthers();msg.textContent=`Als eigenes Profil „${name}“ übernommen und aktiviert.`}
+ const id=newId();KP.profile.push({id,name,ov:JSON.parse(JSON.stringify(e.ov))});c.ask(null);useP(id);c.redraw();c.say(`Als eigenes Profil „${name}“ übernommen und aktiviert.`)}
+const kboTake=(e,mode)=>takeKb(e,mode,{say:kboSay,ask:v=>{kboAsk=v},redraw:renderOthers});
+// Empfohlene Belegung in der Build-Ansicht
+let dkbOpen=false,dkbAsk=null,dkbMsg="",dkbFor=null;
+function renderDkb(b){const w=$("d-kb");if(!w||!b.kb)return;if(dkbFor!==b.id){dkbFor=b.id;dkbOpen=false;dkbAsk=null;dkbMsg=""}
+ const o=normOv(b.kb.ov),key=JSON.stringify(o),own=KP.profile.find(p=>ovKey(p.ov)===key),act=own&&own.id===curP().id;const nm=Object.fromEntries(ACTS.map(x=>[x[0],x[1]]));const who=b.quelle==="import"?"Import":b.autor||"Mitglied";
+ w.innerHTML=`<div class="oth dkb"><div class="oth-h"><div><div class="oth-m">Empfohlene Tastaturbelegung</div><div class="oth-n">${esc(b.kb.name)}</div><div class="oth-m">${esc(kbDesc(o))}${own?` · bei dir als „${esc(own.name||"Profil")}“`:""}${act?" (aktiv)":""}</div></div>
+ <div class="oth-b">${kbChanged(o)?`<button type="button" data-dkb="v">${dkbOpen?"Vorschau schließen":"Ansehen"}</button>`:""}${own?`<button type="button" data-dkb="use"${act?" disabled":""}>${act?"Aktiv":"Verwenden"}</button>`:'<button type="button" class="pri" data-dkb="take">Übernehmen</button>'}</div></div>
+ ${dkbAsk?`<div class="oth-ask">Du hast schon ein Profil „${esc(dkbAsk.name)}“ mit anderer Belegung. <button type="button" data-dkb="rep">Ersetzen</button><button type="button" data-dkb="new">Als neues Profil</button><button type="button" data-dkb="x">Abbrechen</button></div>`:""}
+ ${dkbOpen?`<div class="oth-p">${Object.entries(o).filter(([a])=>!NOKB.has(a)).map(([a,v])=>`<span>${esc(nm[a]||a)}</span><span>${v.k?inputIcon(v.k.in,false):"—"}</span><span>${v.m?inputIcon(v.m.in,false):"—"}</span>`).join("")}</div>`:""}
+ ${dkbMsg?`<div class="oth-m" style="margin-top:6px" aria-live="polite">${esc(dkbMsg)}</div>`:""}</div>`;
+ const e={key,ov:o,namen:[b.kb.name],autoren:[who]};
+ const c={say:t=>{dkbMsg=t;renderDetail(b.id)},ask:v=>{dkbAsk=v},redraw:()=>renderDetail(b.id)};
+ w.querySelectorAll("[data-dkb]").forEach(x=>x.addEventListener("click",()=>{const k=x.dataset.dkb;dkbMsg="";
+  if(k==="v"){dkbOpen=!dkbOpen;renderDkb(b)}
+  else if(k==="use"){useP(own.id);dkbMsg="Diese Belegung hast du schon, Profil gewechselt.";renderDetail(b.id)}
+  else if(k==="take")takeKb(e,null,c);
+  else if(k==="x"){dkbAsk=null;renderDkb(b)}
+  else takeKb(e,k,c)}))}
 $("kbo-q").addEventListener("input",renderOthers);
 $("kbo-list").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const find=k=>kbo.find(e=>e.key===k);
  if(b.dataset.kbov!=null){kboOpen=kboOpen===b.dataset.kbov?null:b.dataset.kbov;renderOthers()}
