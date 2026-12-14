@@ -127,6 +127,11 @@ ul.list li:last-child{border:0}
 .trinfo{margin:0 0 14px;padding:14px 16px}.trinfo .trw{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trinfo .trw .meta{min-width:100px}.trinfo .tag .ico{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
 .wn{display:inline-flex;align-items:center;gap:6px}.wn .wi{width:18px;height:18px}.tag .wn{gap:4px}.tag .wn .wi{width:16px;height:16px}.sl b .wn .wi{width:22px;height:22px;margin-right:2px}.wns{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.wplus{color:var(--mute2)}
 .arrow{color:var(--mute2)}
+.wrows{display:flex;flex-direction:column;gap:10px;flex:1 1 100%;min-width:0}.wrow{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:14px;align-items:center}
+.wlab{display:inline-flex;align-items:center;gap:6px;color:var(--acc2t);font-size:13px;line-height:1.2;overflow-wrap:anywhere}.wlab b{font-weight:700}.wlab .wi{width:20px;height:20px;flex:none}
+.wrow>.wlab{padding:8px 10px;border-left:3px solid var(--acc2);background:color-mix(in srgb,var(--acc2) 10%,transparent);border-radius:0 6px 6px 0}
+.dropz>.wlab{padding:4px 8px;border-left:3px solid var(--acc2);background:color-mix(in srgb,var(--acc2) 10%,transparent);border-radius:0 6px 6px 0}.dropz>.wbrk{flex-basis:100%;height:0}
+@media(max-width:640px){.wrow{grid-template-columns:minmax(0,1fr);row-gap:6px}.wrow>.wlab{justify-self:start}}
 .trainer{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 8%,transparent),color-mix(in srgb,var(--acc2) 6%,transparent)),var(--bg2);border:1px solid var(--line2);border-radius:22px;padding:clamp(18px,3vw,34px);user-select:none;outline:none}
 .trainer:focus-visible{outline:2px solid var(--acc)}
 .trainer .key{min-width:76px;min-height:72px;font-size:18px;transition:transform .12s,background .12s}
@@ -630,10 +635,10 @@ const ser=S=>multi(S)?S.flatMap(k=>["#"+(k.solo?"!":"")+(k.loop?"@":"")+String(k
 const onlySteps=s=>(s||[]).map(String).filter(x=>!isMk(x));
 const cleanRot=s=>{const S=secs(s).filter(k=>k.s.length);return S.length?ser(S):[]};
 const NEWROT=()=>({name:"",s:["#Opener","#@Loop"]});
-function rotView(s,b){const S=secs(s),cx=stepCtx(onlySteps(s),b);let o=0;
- const ch=k=>{const h=k.s.map((a,j)=>keyChip(a,"",cx[o+j])).join('<span class="arrow">→</span>');o+=k.s.length;return h};
- if(!multi(S))return `<div class="steps">${ch(S[0])}</div>`;
- return S.map((k,i)=>k.s.length?`<div class="secv ${k.loop?"loop":""} ${k.solo?"solo":""}"><div class="sech-v"><b>${esc(k.n||"Abschnitt "+(i+1))}</b>${k.loop?'<span class="badge loopb">↻ danach wiederholen</span>':""}${k.solo?'<span class="badge solob" title="Gehört nicht zur Übung „Ganze Rotation“, im Trainer einzeln wählbar">nur einzeln üben</span>':""}</div><div class="steps">${ch(k)}</div></div>`:"").join("")}
+function rotView(s,b){const S=secs(s),F=onlySteps(s),cx=stepCtx(F,b);let o=0;
+ const ch=k=>{const h=wRows(rng(o,k.s.length),cx,i=>keyChip(F[i],"",cx[i]));o+=k.s.length;return h};
+ if(!multi(S))return ch(S[0]);
+ return S.map((k,i)=>k.s.length?`<div class="secv ${k.loop?"loop":""} ${k.solo?"solo":""}"><div class="sech-v"><b>${esc(k.n||"Abschnitt "+(i+1))}</b>${k.loop?'<span class="badge loopb">↻ danach wiederholen</span>':""}${k.solo?'<span class="badge solob" title="Gehört nicht zur Übung „Ganze Rotation“, im Trainer einzeln wählbar">nur einzeln üben</span>':""}</div>${ch(k)}</div>`:"").join("")}
 const status=t=>{$("status").textContent=t};
 
 // Eingaben benennen
@@ -1006,7 +1011,7 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
  box.innerHTML=`<div class="toolbar-w"><p class="small" style="margin:0 0 8px">Aktion in einen Abschnitt ziehen oder anklicken (fügt sie dem markierten Abschnitt hinzu).${unb?' Mit ? = noch nicht belegt, <a href="#tasten">Tastaturbelegung</a>.':""}</p><p class="kbhint">${kbHint()}</p><div class="toolbar">${tb}</div></div>`+
  R.map((r,ri)=>{const S=secs(r.s),M=multi(S),cx=stepCtx(onlySteps(r.s),ctxB(r));let o=0;const ak=Math.min(RK[el]||0,S.length-1);
   return `<div class="rotbox ${ri===rotActive?"act":""}" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="Name, z. B. Boss Single Target" aria-label="Name der Rotation" style="flex:1">${X?X.html(r,ri):""}<button type="button" class="x r-del" aria-label="Rotation entfernen">×</button></div>
-  ${S.map((k,ki)=>{const off=o;o+=k.s.length;return `<div class="sec ${M?"named":""} ${M&&ri===rotActive&&ki===ak?"act":""} ${k.loop?"loop":""} ${k.solo?"solo":""}" data-k="${ki}">${M?`<div class="row sech"><input class="k-name" value="${esc(k.n)}" placeholder="Abschnitt, z. B. Übergang" aria-label="Name des Abschnitts"><button type="button" class="btn sm k-loop" aria-pressed="${k.loop}" title="Einmalig (z. B. Opener) oder danach wiederholen (Loop)">${k.loop?"↻ wird wiederholt":"→ einmalig"}</button><button type="button" class="btn sm k-solo" aria-pressed="${!k.solo}" title="An: Teil der Übung „Ganze Rotation“. Aus: Sondersituation, wird im Trainer nur einzeln geübt">${k.solo?"nur einzeln üben":"✓ in Gesamtübung"}</button><button type="button" class="btn sm x k-up" ${ki?"":"disabled"} aria-label="Abschnitt nach oben">↑</button><button type="button" class="btn sm x k-dn" ${ki<S.length-1?"":"disabled"} aria-label="Abschnitt nach unten">↓</button><button type="button" class="x k-del" ${S.length>1?"":"disabled"} aria-label="Abschnitt entfernen">×</button></div>`:""}<div class="steps dropz" data-r="${ri}" data-k="${ki}">${k.s.length?k.s.map((x,si)=>chip(x,si,cx[off+si])).join(""):'<span class="meta drophint">Aktionen hierher ziehen oder oben anklicken.</span>'}</div></div>`}).join("")}
+  ${S.map((k,ki)=>{const off=o;o+=k.s.length;return `<div class="sec ${M?"named":""} ${M&&ri===rotActive&&ki===ak?"act":""} ${k.loop?"loop":""} ${k.solo?"solo":""}" data-k="${ki}">${M?`<div class="row sech"><input class="k-name" value="${esc(k.n)}" placeholder="Abschnitt, z. B. Übergang" aria-label="Name des Abschnitts"><button type="button" class="btn sm k-loop" aria-pressed="${k.loop}" title="Einmalig (z. B. Opener) oder danach wiederholen (Loop)">${k.loop?"↻ wird wiederholt":"→ einmalig"}</button><button type="button" class="btn sm k-solo" aria-pressed="${!k.solo}" title="An: Teil der Übung „Ganze Rotation“. Aus: Sondersituation, wird im Trainer nur einzeln geübt">${k.solo?"nur einzeln üben":"✓ in Gesamtübung"}</button><button type="button" class="btn sm x k-up" ${ki?"":"disabled"} aria-label="Abschnitt nach oben">↑</button><button type="button" class="btn sm x k-dn" ${ki<S.length-1?"":"disabled"} aria-label="Abschnitt nach unten">↓</button><button type="button" class="x k-del" ${S.length>1?"":"disabled"} aria-label="Abschnitt entfernen">×</button></div>`:""}<div class="steps dropz" data-r="${ri}" data-k="${ki}">${k.s.length?k.s.map((x,si)=>{const w=(cx[off+si]||{}).w||"",pw=si?(cx[off+si-1]||{}).w||"":null;return (w&&w!==pw?(si?'<span class="wbrk"></span>':"")+wLab(w):"")+chip(x,si,cx[off+si])}).join(""):'<span class="meta drophint">Aktionen hierher ziehen oder oben anklicken.</span>'}</div></div>`}).join("")}
   <div class="row secadd"><button type="button" class="btn sm k-add">${M?"+ Abschnitt":"+ Opener / Abschnitte"}</button><span class="small">${M?"Opener läuft einmal zu Beginn, Abschnitte mit ↻ werden danach wiederholt. Dazwischen beliebig viele Zwischenschritte. „Nur einzeln üben“ für Sondersituationen, die nicht in die Gesamtübung gehören.":"Teilt die Rotation in Opener (einmal zu Beginn) und Loop (wird wiederholt)."}</span></div></div>`}).join("");
  const upd=(ri,f)=>{const S=secs(R[ri].s);f(S);R[ri].s=ser(S)};
  const mark=(ri,ki)=>{rotActive=RA[el]=ri;RK[el]=ki;box.querySelectorAll(".rotbox").forEach(x=>x.classList.toggle("act",+x.dataset.r===ri));box.querySelectorAll(".sec.named").forEach(y=>y.classList.toggle("act",+y.closest(".rotbox").dataset.r===ri&&+y.dataset.k===ki))};
@@ -1317,14 +1322,21 @@ const wIco=w=>wSvg(wTyp(w)).replace("<svg ",`<svg role="img" aria-label="${esc(w
 // Waffenname mit Typ-Icon davor (ohne bekannten Typ nur der Name)
 const wNm=(w,pre="")=>`<span class="wn">${wIco(w)}${pre}${esc(w)}</span>`;
 // Kontext je Schritt: {t:Text, i:Icon-HTML}
-function stepCtx(sq=seq,bb=trB){const trB=bb;const ws=trB?(trB.waffen||[]).filter(Boolean):[];let w=0;return sq.map(x=>{const {a}=step(x);
+// w = aktive Waffe beim Schritt (Switch gehört noch zur alten Waffe); die Waffe steht als Zeilen-Beschriftung, nicht auf der Kachel
+function stepCtx(sq=seq,bb=trB){const trB=bb;const ws=trB?(trB.waffen||[]).filter(Boolean):[];let w=0;return sq.map(x=>{const {a}=step(x);const cw=ws[w]||"";
  const wt=x=>wTyp(x)||x;
- if((a==="swap"||a==="quick_swap")&&ws.length>1){w=1-w;return {t:"→ "+wt(ws[w]),i:wIco(ws[w])}}
- if(WACT.has(a)&&ws.length)return {t:wt(ws[w]),i:wIco(ws[w])};
- if(a==="dual"&&ws.length>1)return {t:ws.map(wt).join(" + "),i:ws.map(wIco).join("")};
- if(a==="bow"||a==="bow_shoot"||a==="bow_aim")return {t:"Bow",i:wSvg("Bow")};
- const m=/^mystic_(\d)$/.exec(a);if(m&&trB){const ms=(trB.ms||[]).filter(z=>z&&z.name)[+m[1]-1];return ms?{t:ms.name,i:ico("ms:"+ms.name)}:""}
- return ""})}
+ if((a==="swap"||a==="quick_swap")&&ws.length>1){w=1-w;return {w:cw}}
+ if(a==="dual"&&ws.length>1)return {t:ws.map(wt).join(" + "),i:ws.map(wIco).join(""),w:cw};
+ if(a==="bow"||a==="bow_shoot"||a==="bow_aim")return {t:"Bow",i:wSvg("Bow"),w:cw};
+ const m=/^mystic_(\d)$/.exec(a);if(m&&trB){const ms=(trB.ms||[]).filter(z=>z&&z.name)[+m[1]-1];return ms?{t:ms.name,i:ico("ms:"+ms.name),w:cw}:{w:cw}}
+ return {w:cw}})}
+// Schritte (globale Indizes) in Zeilen je Waffe: links die Waffe, gilt bis zum nächsten Switch
+const wLab=w=>`<span class="wlab" title="${esc(w)}">${wSvg(wTyp(w))}<b>${esc(wTyp(w)||w)}</b></span>`;
+function wRows(ids,cx,chip){const R=[];for(const i of ids){const w=(cx[i]&&cx[i].w)||"",l=R[R.length-1];if(l&&l.w===w)l.i.push(i);else R.push({w,i:[i]})}
+ const st=r=>`<div class="steps">${r.i.map(chip).join('<span class="arrow">→</span>')}</div>`;
+ if(!R.some(r=>r.w))return R.map(st).join("");
+ return `<div class="wrows">${R.map(r=>`<div class="wrow">${r.w?wLab(r.w):"<span></span>"}${st(r)}</div>`).join("")}</div>`}
+const rng=(a,n)=>Array.from({length:n},(_,j)=>a+j);
 function drawInfo(){const el=$("tr-info");if(!el)return;
  const tp=$("tr-tipp"),tx=trB&&!trB.priv&&trB.tipp;tp.classList.toggle("hide",!tx);tp.innerHTML=tx?`<h2 style="margin-top:32px">Erklärung zum Build</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(tx)}</p></div>`:"";
  if(!trB){el.innerHTML=seq.length?'<span class="meta">Private Rotation ohne Waffen. Unter „Meine Rotationen“ kannst du Weapon 1 und 2 festlegen.</span>':"";el.classList.toggle("hide",!seq.length);return}
@@ -1332,10 +1344,11 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b>${trB.priv?esc(trB.titel)+' <span class="meta">(privat)</span>':`<a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a>`}</b><span class="tag">${esc(trB.path||"")}</span></div>
  <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${wNm(w,(i+1)+". ")}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
- <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welchem Waffentyp er ausgeführt wird (Start mit Weapon 1, „Switch Weapon“ und „Quick Switch Weapon“ wechseln).</p>`}
+ <p class="meta" style="margin:6px 0 0">Links steht die aktive Waffe. Sie gilt bis zum nächsten „Switch Weapon“ bzw. „Quick Switch Weapon“ (Start mit Weapon 1).</p>`}
 function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:trIdx.map(j=>cf[j]);const ml=multi(secs(trRaw));const kc=(a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i]);const el=$("tr-steps");el.classList.toggle("srows",!!ml);
- if(!ml)el.innerHTML=seq.map((a,i)=>(i?'<span class="arrow">→</span>':"")+kc(a,i)).join("");
- else{let h="",cur=null,row="";const fl=()=>{if(cur)h+=`<span class="sect">${esc(cur.n)}${cur.loop?" ↻":""}</span><div class="steps">${row}</div>`};seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;row=""}else if(i)row+='<span class="arrow">→</span>';if(!cur)cur={n:"",loop:false};row+=kc(a,i)});fl();el.innerHTML=h}
+ const ch=ids=>wRows(ids,cx,i=>kc(seq[i],i));
+ if(!ml)el.innerHTML=ch(rng(0,seq.length));
+ else{let h="",cur=null,ids=[];const fl=()=>{if(cur)h+=`<span class="sect">${esc(cur.n)}${cur.loop?" ↻":""}</span><div>${ch(ids)}</div>`};seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;ids=[]}if(!cur)cur={n:"",loop:false};ids.push(i)});fl();el.innerHTML=h}
  const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h?" (halten)":"")};
