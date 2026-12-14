@@ -586,7 +586,7 @@ const all=()=>builds;
 let authReady=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const step=x=>{const [a,h]=String(x).split(":");return {a,h:h==="h"&&a!=="martial",c:a==="deflect"&&h==="c"}};
+const step=x=>{const [a,h]=String(x).split(":");return {a,h:h==="h"&&a!=="martial"&&!a.startsWith("mystic"),c:a==="deflect"&&h==="c"}};
 // Deflection kann als „Cancel Deflect“ markiert werden (Schritt "deflect:c", gleiche Taste)
 const stepNm=x=>{const {a,c}=step(x);return c?"Cancel Deflect":AN[a]||a};
 const cdSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.8 6.5h6.7a3.5 3.5 0 0 1 0 7H7"/></svg>';
@@ -902,8 +902,8 @@ function msMoreUpd(){const b=$("n-ms-more");if(!b)return;const n=msN();b.classLi
 const readSlots=k=>[...document.querySelectorAll(`.slotrow[data-k="${k}"]`)].map(r=>({name:r.querySelector(".s-name").value,prio:r.querySelector(".seg .on").dataset.p,alt:r.querySelector(".seg .on").dataset.p==="must"?"":r.querySelector(".s-alt").value}));
 function updPath(){const a=W2P[$("n-w1").value],b=W2P[$("n-w2").value];$("n-path").innerHTML=a?`Martial Path: <b>${esc(a)}</b>${b&&b!==a?` + ${esc(b)}`:""}`:"Wähle zwei Waffen, der Martial Path ergibt sich daraus."}
 let rotActive=0,dragSrc=null;
-// Halten nur bei Angriffen deklarierbar (Martial Art Skill immer tippen) (im Rotations-Editor pro Schritt)
-const ATK=new Set(["light","heavy","special","dual","mystic_1","mystic_2","mystic_3","mystic_4","mystic_5","mystic_6","mystic_7","mystic_8","bow_shoot"]);
+// Halten nur bei Angriffen deklarierbar (Martial Art Skill und Mystic Skills immer tippen) (im Rotations-Editor pro Schritt)
+const ATK=new Set(["light","heavy","special","dual","bow_shoot"]);
 const NOTOOL=new Set(["still_water","lock","bow_shoot","bow_aim"]);
 const MS58=/^mystic_([5-8])$/;
 const toolActs=(R,X)=>ACTS.filter(a=>!a[0].startsWith("team_")&&!NOTOOL.has(a[0])&&(X||!R||!MS58.test(a[0])||+a[0].slice(7)<=msN()||R.some(r=>onlySteps(r.s).some(x=>step(x).a===a[0]))));
