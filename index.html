@@ -70,6 +70,7 @@ nav a.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var
 .onl .pop ul{margin:0;padding:0}.onl .pop img,.onl .pop .av{width:24px;height:24px;border-radius:50%;flex:none;background:var(--card2);display:inline-grid;place-items:center;font-size:11px}
 .proto{font-size:13px;color:var(--mute);margin:10px 0 0}
 .proto:empty{display:none}
+#b-cnt{font:400 15px var(--fb);color:var(--mute);margin-left:14px;letter-spacing:0;vertical-align:middle}
 button,.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,background .15s,border-color .15s}
 button:hover,.btn:hover{border-color:color-mix(in srgb,var(--fg) 28%,transparent)}
 button:active{transform:translateY(1px)}
@@ -289,7 +290,7 @@ details.card summary{cursor:pointer}
 <section id="v-gate" class="gate"></section>
 
 <section id="v-builds" class="hide">
-<div class="pghead"><h1>Builds</h1><a class="btn pri" href="#neu">+ Build eintragen</a></div>
+<div class="pghead"><h1>Builds<small id="b-cnt"></small></h1><a class="btn pri" href="#neu">+ Build eintragen</a></div>
 <div class="filters">
 <div><label for="q">Suche</label><input id="q" placeholder="Titel, Autor, Waffe …"></div>
 <div><label for="fp">Martial Path</label><select id="fp"></select></div>
@@ -502,7 +503,7 @@ async function loadBuilds(){
  const {data,error}=await sb.from("builds").select("*").order("geaendert_am",{ascending:false});
  if(error){status("Builds konnten nicht geladen werden: "+error.message);return}
  builds=data.map(fromRow);
- status(builds.length?builds.length+" Build"+(builds.length===1?"":"s")+"":"Noch keine Builds eingetragen.");
+ status("");
 }
 
 let isAdmin=false;
@@ -636,6 +637,7 @@ $("ft").innerHTML='<option value="">Alle</option>'+TAGS.map(t=>`<option>${t}</op
 function renderList(){
  const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value;
  const r=all().filter(b=>(!p||b.path===p)&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
+ {const n=all().length;$("b-cnt").textContent=n?(r.length<n?r.length+" von ":"")+n+" Build"+(n===1?"":"s"):""}
  $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta">${esc(b.waffen.filter(Boolean).join(" + "))}</div><div class="meta">${b.quelle==="import"?'<span class="tag imp">Import</span>':"von "+esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
 }
 ["q","fp","ft"].forEach(i=>$(i).addEventListener("input",renderList));
