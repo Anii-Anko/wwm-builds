@@ -223,7 +223,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .lxnote{margin-bottom:16px}.lx h3{margin:0;font-size:17px}.lxh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
 .lx{display:flex;flex-direction:column}.lxf{margin-top:auto;padding-top:12px;display:flex;justify-content:flex-end}.lxold{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px;background:transparent;color:var(--mute);border-color:var(--line)}.lxst{margin:-6px 0 16px}
 .lxb{margin:6px 0 0;font-size:14px;line-height:1.5}.lxb b{display:inline-block;min-width:34px;margin-right:6px;color:var(--acc2t);font-size:12px}
-.lx h3:has(.lxw){display:flex;align-items:center}.lx h3 .wi.lxw{width:30px;height:30px;margin-right:10px;stroke-width:1.4}
+.lx h3{display:flex;align-items:center;gap:14px;min-width:0;line-height:1.25}.lxh{align-items:center}.lxi{flex:none;width:60px;height:60px;display:inline-grid;place-items:center;border-radius:14px;border:1px solid var(--line2);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 16%,var(--card2)),var(--card2) 72%);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 6%,transparent)}.lxi .ico.lg{width:48px;height:48px;margin:0;vertical-align:0}.lxi .wi.lxw{width:40px;height:40px;margin:0;stroke-width:1.3}[data-theme=light] .lxi{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card2) 75%)}[data-theme=light] .lxi .ico{background:linear-gradient(180deg,color-mix(in srgb,var(--icon1) 85%,#000),var(--icon1))}@media(max-width:560px){.lxi{width:52px;height:52px;border-radius:12px}.lxi .ico.lg{width:42px;height:42px}.lxi .wi.lxw{width:34px;height:34px}.lx h3{gap:12px}}
 .lxd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.lxd dt{color:var(--mute)}.lxd dd{margin:0}
 .tag.miss{background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:color-mix(in srgb,var(--warn) 35%,transparent);color:var(--warnt)}
 .tag.r-0{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}.tag.r-1{color:var(--epict);border-color:color-mix(in srgb,var(--epic) 40%,transparent)}.tag.r-2{color:var(--raret,var(--acc2t));border-color:color-mix(in srgb,var(--acc2) 40%,transparent)}
@@ -1600,6 +1600,7 @@ function lexFilters(){
  $("lx-fl").textContent=lexTab==="sets"||lexTab==="ms"?"Kategorie":"Martial Path";
  $("lx-r").parentElement.classList.toggle("hide",lexTab!=="iw");
 }
+const lxI=h=>h?`<span class="lxi">${h}</span>`:"";
 function renderLex(){
  document.querySelectorAll("#lx-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===lexTab));
  const q=$("lx-q").value.trim().toLowerCase(),fv=$("lx-f").value,rv=$("lx-r").value;
@@ -1607,19 +1608,19 @@ function renderLex(){
  if(lexTab==="sets"){
   for(const [cat,o] of Object.entries(SETS)){if(fv&&fv!==cat)continue;
    for(const [name,b] of Object.entries(o)){if(!hit(name,cat,b?b.join(" "):""))continue;n++;
-    html+=`<article class="card lx"><div class="lxh"><h3>${ico("set:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(cat)}</span></div>${b?`<p class="lxb"><b>2er</b>${esc(b[0])}</p>`+(cat==="Bow/Ring"?"":`<p class="lxb"><b>4er</b>${esc(b[1])}</p>`):miss}${oldBtn("Gear-Set",name)}</article>`}}
+    html+=`<article class="card lx"><div class="lxh"><h3>${lxI(ico("set:"+name,"lg"))}${esc(name)}</h3><span class="tag">${esc(cat)}</span></div>${b?`<p class="lxb"><b>2er</b>${esc(b[0])}</p>`+(cat==="Bow/Ring"?"":`<p class="lxb"><b>4er</b>${esc(b[1])}</p>`):miss}${oldBtn("Gear-Set",name)}</article>`}}
   html=`<div class="grid">${html}</div>`;
  }else if(lexTab==="waffen"){
   html=`<div class="grid">`;
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
    for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
-    html+=`<article class="card lx"><div class="lxh"><h3>${d?wSvg(d[0],"wi lxw"):""}${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
+    html+=`<article class="card lx"><div class="lxh"><h3>${d?lxI(wSvg(d[0],"wi lxw")):""}${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
     <dl class="lxd"><dt>Martial Path</dt><dd>${pathB(p,1)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${partner?esc(partner):"–"}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
   html+="</div>";
  }else if(lexTab==="ms"){
   const names=[...new Set([...G.mystic,...Object.keys(MYS)])].sort((a,b)=>mso(a)-mso(b)||a.localeCompare(b));
   for(const name of names){const d=MYS[name],c=d?.[0]||"Ohne Kategorie";if(fv&&fv!==c)continue;if(!hit(name,c,d?d[1]:""))continue;n++;
-   html+=`<article class="card lx"><div class="lxh"><h3>${ico("ms:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(c)}</span></div>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${oldBtn("Mystic Skill",name)}</article>`}
+   html+=`<article class="card lx"><div class="lxh"><h3>${lxI(ico("ms:"+name,"lg"))}${esc(name)}</h3><span class="tag">${esc(c)}</span></div>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${oldBtn("Mystic Skill",name)}</article>`}
   html=`<p class="meta lxnote">Beschreibungen englisch wie im Spiel, gekürzt.</p><div class="grid">${html}</div>`;
  }else{
   const names=[...new Set([...G.paths.flatMap(p=>p[2]),...G.iwAll,...Object.keys(IWD)])];
@@ -1627,7 +1628,7 @@ function renderLex(){
   names.sort((a,b)=>(order[IWD[a]?.[0]]??3)-(order[IWD[b]?.[0]]??3)||a.localeCompare(b));
   for(const name of names){const d=IWD[name],p=IW2P[name]||"Universal";
    if(fv&&fv!==p)continue;if(rv&&rv!==(d?.[0]||""))continue;if(!hit(name,p,d?d.join(" "):"",(IWT[name]||[]).join(" ")))continue;n++;
-   html+=`<article class="card lx"><div class="lxh"><h3>${ico("iw:"+name,"lg")}${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${pathB(p,1)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${tierList(name)}${oldBtn("Inner Way",name)}</article>`}
+   html+=`<article class="card lx"><div class="lxh"><h3>${lxI(ico("iw:"+name,"lg"))}${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${pathB(p,1)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${tierList(name)}${oldBtn("Inner Way",name)}</article>`}
   html=`<div class="grid">${html}</div>`;
  }
  $("lx-out").innerHTML=n?html:'<p class="meta">Keine Treffer.</p>';
