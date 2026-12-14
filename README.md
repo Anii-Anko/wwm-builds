@@ -47,6 +47,7 @@ Auf der Builds-Seite **+ Build eintragen**. Fast alles sind Auswahlfelder.
 | Mystic Skills | Bis zu **8 Slots**, freie bleiben leer. Pflicht/Optional wie bei Inner Ways. |
 | Gear-Sets | Getrennt nach *Weapon / Accessory* und *Rüstung*, jeweils 2er- oder 4er-Bonus. Der Bonus wird direkt angezeigt. Darunter das **Attunement** (letzter Wert) für Weapon/Accessory und Armor; die Auswahl zeigt nur Werte, die zu den gewählten Waffen passen. |
 | Stats | **Prioritätsliste** der Substats, wichtigster zuerst (↑ ↓ oder an der Nummer ziehen). Dazu „Nicht erwünscht“. |
+| Empfohlene Tastaturbelegung | Optional eins deiner eigenen Profile. Andere sehen es im Build über den Rotationen und können es mit **Übernehmen** als eigenes Profil „Name (von Autor)“ speichern. Die Rotationen zeigen trotzdem immer die Tasten des Betrachters. |
 | Rotationen | Siehe unten. |
 | Erklärung | Freitext: Worauf kommt es an, wann welche Alternative? |
 
