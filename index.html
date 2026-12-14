@@ -94,7 +94,6 @@ label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
 .fb-like:hover:not(:disabled){border-color:color-mix(in srgb,var(--acc2) 55%,transparent);color:var(--acc2t)}
 .fb-like.on{color:var(--acc2t);background:color-mix(in srgb,var(--acc2) 14%,transparent);border-color:color-mix(in srgb,var(--acc2) 50%,transparent)}
 .fb-like.on svg{fill:currentColor}
-.fb-like:disabled{cursor:default;opacity:.75}
 @media(max-width:640px){.filters,#fb-f{grid-template-columns:minmax(0,1fr)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
@@ -590,7 +589,7 @@ const fbMine=id=>!!fbLikes&&fbLikes.some(l=>l.feedback_id===id&&l.user_id===user
 function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk").value,fs=$("fb-fs").value,fa=$("fb-fa").value;
  const L=fbData.filter(f=>(!fa||f.user_id===user?.id)&&(!fk||f.kategorie===fk)&&(!fs||f.status===fs)&&(!q||(f.text+" "+(f.autor||"")).toLowerCase().includes(q)));
  if(fbLikes&&$("fb-so").value==="likes")L.sort((a,b)=>fbCnt(b.id)-fbCnt(a.id)||new Date(b.erstellt_am)-new Date(a.erstellt_am));
- const likeBtn=f=>{if(!fbLikes)return"";const n=fbCnt(f.id),own=f.user_id===user?.id,on=fbMine(f.id);return `<button type="button" class="fb-like${on?" on":""}" data-id="${f.id}" aria-pressed="${on}" ${own?'disabled title="Eigene Einträge kann man nicht liken"':`title="${on?"Like entfernen":"Gefällt mir, bitte priorisieren"}"`} aria-label="Likes: ${n}">${HEART}<span>${n}</span></button>`};
+ const likeBtn=f=>{if(!fbLikes||f.user_id===user?.id)return"";const n=fbCnt(f.id),on=fbMine(f.id);return `<button type="button" class="fb-like${on?" on":""}" data-id="${f.id}" aria-pressed="${on}" title="${on?"Like entfernen":"Gefällt mir, bitte priorisieren"}" aria-label="Likes: ${n}">${HEART}<span>${n}</span></button>`};
  $("fb-list").innerHTML=L.map(f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(f.kategorie)}</span> <span class="meta">${esc(f.autor||"?")}${f.user_id===user?.id?" (du)":""} · ${new Date(f.erstellt_am).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}</span></span><span class="fb-r">${likeBtn(f)}${isAdmin?`<select class="fb-st st-${FBST.indexOf(f.status)}" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,x,x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(f.status)}</span>`}</span></div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p></div>`).join("")||`<p class="meta">${fbData.length?"Keine Einträge für diesen Filter.":"Noch keine Einträge."}</p>`;
  document.querySelectorAll(".fb-like").forEach(b=>b.onclick=async()=>{const id=+b.dataset.id;if(!user||b.disabled)return;const on=fbMine(id),bak=fbLikes.slice();
   const paint=()=>{const m=fbMine(id),n=fbCnt(id);b.classList.toggle("on",m);b.setAttribute("aria-pressed",m);b.title=m?"Like entfernen":"Gefällt mir, bitte priorisieren";b.setAttribute("aria-label","Likes: "+n);b.querySelector("span").textContent=n};
