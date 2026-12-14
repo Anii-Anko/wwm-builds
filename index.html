@@ -378,6 +378,17 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 .hl-err{padding:18px 22px}
 :root[data-style=ink] .hl-box{border-radius:4px}
 @media(max-width:760px){.hl-sec.card{padding:16px 14px}.hl-box{padding:14px 14px 14px 18px}.hl-tbl thead{display:none}.hl-tbl tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.hl-tbl td{display:block;border:0;padding:2px 0}.hl-tbl td:first-child{white-space:normal}}
+/* Trainer: Lesbarkeit der Zustände (aktiv/richtig/falsch) */
+.trainer .key.now,.trainer .key.done,.trainer .key.bad{text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.trainer .key.now small,.trainer .key.done small,.trainer .key.bad small{font-weight:600}
+.trainer .key.now .kc,.trainer .key.now .kc *{text-shadow:none;color:var(--nowk,#14110d)}
+.trainer .key.now.emp .kc{color:var(--nowke,#b0281c)}
+:root[data-style=ink]{--nowk:#7a1a12;--nowke:#a3261b}
+:root[data-style=ink] .trainer .key.now{--onacc:#fff6e6}
+.trainer .key.done{color:#f2fbf6}.trainer .key.done small{color:#e3f4ec}.trainer .key.done .ctx{color:#ffe2a8}
+.trainer .key.done .kc,.trainer .key.bad .kc{text-shadow:none}
+.trainer .key.bad{color:#fff}.trainer .key.bad small,.trainer .key.bad .ctx{color:#fff}
+:root[data-style=ink] .trainer .key.bad{background:linear-gradient(180deg,#a3261b,#6e1610);border-color:#e0705f}
 </style>
 </head>
 <body>
