@@ -25,9 +25,7 @@ Seite: **https://anii-anko.github.io/wwm-builds/**
 - [Sonstiges](#sonstiges)
 
 ## Anmeldung
-- **Mit Discord anmelden** klicken. Zugang haben nur Mitglieder unseres Gilden-Discords.
-- Gelesen werden nur dein Name und deine Server-Liste, um die Mitgliedschaft zu prüfen.
-- „Kein Zugang“, obwohl du gerade beigetreten bist? Abmelden und neu anmelden.
+- Anmelden können sich nur Mitglieder des Moonflower-Discord-Servers.
 
 ## Builds ansehen
 Menü **Builds**. Filter:
