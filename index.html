@@ -522,6 +522,7 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 </div>
 </div>
 <p class="small">Tipp: Klicke und scrolle innerhalb der Trainer-Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu. Mit „Beenden“ oder Esc hörst du auf.</p>
+<div id="tr-tipp" class="hide"></div>
 </section>
 <section id="v-lexikon" class="hide">
 <h1>Lexikon</h1>
@@ -1325,6 +1326,7 @@ function stepCtx(sq=seq,bb=trB){const trB=bb;const ws=trB?(trB.waffen||[]).filte
  const m=/^mystic_(\d)$/.exec(a);if(m&&trB){const ms=(trB.ms||[]).filter(z=>z&&z.name)[+m[1]-1];return ms?{t:ms.name,i:ico("ms:"+ms.name)}:""}
  return ""})}
 function drawInfo(){const el=$("tr-info");if(!el)return;
+ const tp=$("tr-tipp"),tx=trB&&!trB.priv&&trB.tipp;tp.classList.toggle("hide",!tx);tp.innerHTML=tx?`<h2 style="margin-top:32px">Erklärung zum Build</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(tx)}</p></div>`:"";
  if(!trB){el.innerHTML=seq.length?'<span class="meta">Private Rotation ohne Waffen. Unter „Meine Rotationen“ kannst du Weapon 1 und 2 festlegen.</span>':"";el.classList.toggle("hide",!seq.length);return}
  el.classList.remove("hide");const ws=trB.waffen.filter(Boolean),ms=(trB.ms||[]).filter(z=>z&&z.name);
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b>${trB.priv?esc(trB.titel)+' <span class="meta">(privat)</span>':`<a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a>`}</b><span class="tag">${esc(trB.path||"")}</span></div>
