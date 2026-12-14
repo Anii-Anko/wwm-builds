@@ -47,8 +47,8 @@ Auf der Builds-Seite **+ Build eintragen**. Fast alles sind Auswahlfelder.
 | Waffen | Hauptwaffe und Zweitwaffe, der **Martial Path** ergibt sich daraus. |
 | Inner Ways | 4 Slots, je *Pflicht* oder *Optional*, bei Optional mit Alternative. |
 | Mystic Skills | Bis zu **8 Slots**, freie bleiben leer. Pflicht/Optional wie bei Inner Ways. |
-| Gear-Sets | Getrennt nach *Weapon / Accessory* und *Rüstung*, jeweils 2er- oder 4er-Bonus. Der Bonus wird direkt angezeigt. |
-| Stats | **Prioritätsliste** der Substats, wichtigster zuerst (↑ ↓ oder an der Nummer ziehen). Dazu „Nicht erwünscht“ und das **Attunement** (letzter Wert) für Weapon/Accessory und Armor. |
+| Gear-Sets | Getrennt nach *Weapon / Accessory* und *Rüstung*, jeweils 2er- oder 4er-Bonus. Der Bonus wird direkt angezeigt. Darunter das **Attunement** (letzter Wert) für Weapon/Accessory und Armor; die Auswahl zeigt nur Werte, die zu den gewählten Waffen passen. |
+| Stats | **Prioritätsliste** der Substats, wichtigster zuerst (↑ ↓ oder an der Nummer ziehen). Dazu „Nicht erwünscht“. |
 | Rotationen | Siehe unten. |
 | Erklärung | Freitext: Worauf kommt es an, wann welche Alternative? |
 
