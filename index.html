@@ -169,7 +169,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .ii{display:inline-flex;align-items:center;gap:4px}
 .kc{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:7px;font:600 14px var(--fb);color:var(--ink);background:linear-gradient(180deg,var(--kc1),var(--kc2));border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);box-shadow:0 2px 0 var(--kshadow),inset 0 1px 0 color-mix(in srgb,var(--fg) 12%,transparent)}
 .kbnote.note{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);margin:0 0 12px}tr.own td:first-child{box-shadow:inset 3px 0 0 var(--acc)}.pw{display:inline-flex;gap:6px;flex-wrap:wrap}.btn.sm,select.sm{min-height:36px;padding:4px 10px;font-size:13px;width:auto}
-.rsc{text-align:right;width:1%;white-space:nowrap}.kbp{margin:0 0 12px;align-items:center}.kbp label{margin:0}.kbp select{width:auto;min-width:180px}.kbp input{width:200px}
+.rsc{text-align:right;width:1%;white-space:nowrap}
 .kc.w{font-size:13px}.kc.none{border-style:dashed;color:var(--mute);background:transparent;box-shadow:none}
 .plus,.or{font-size:12px;color:var(--mute)}
 .mi{display:inline-flex;align-items:center;gap:3px}.mi em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc)}
@@ -289,7 +289,18 @@ details.card summary{cursor:pointer}
 :root[data-style=ink] .hdr-r .setb{border-radius:2px}
 .set-toc:not(:has(a+a)){display:none}.set-toc{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.set-toc a{font-size:14px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--mute);text-decoration:none;background:var(--card)}.set-toc a:hover{color:var(--ink);border-color:var(--line2)}
 :root[data-style=ink] .set-toc a{border-radius:3px}
-.set-sec{padding-top:6px}.set-sec+.set-sec{margin-top:28px;padding-top:22px;border-top:1px solid var(--line2)}.set-sec>h2{margin:0 0 8px}
+.set-sec.card{padding:22px 24px}.set-sec+.set-sec{margin-top:22px}.set-hd{margin:0 0 18px}.set-hd h2{margin:0 0 6px}.set-desc{margin:0;color:var(--mute);max-width:75ch}
+.kbp{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:14px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}.kbp-f{display:grid;gap:4px}.kbp-f label{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.06em}.kbp select{width:auto;min-width:190px}.kbp input{width:210px}.kbp-b{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(--line))}button.dng:not(:disabled):hover{background:color-mix(in srgb,var(--hot) 12%,transparent);border-color:var(--hot)}
+.kbstat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 18px;font-size:14px;color:var(--mute)}.kbn{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}.kbn.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.kbg{display:grid;gap:14px}.kbgrp{border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden}
+.kbh,.kbr{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(180px,1fr) minmax(180px,1fr) 44px;gap:12px;align-items:center;padding:0 14px}
+.kbh{padding-top:10px;padding-bottom:8px;border-bottom:1px solid var(--line);background:var(--card2)}.kbh h3{margin:0;font:600 15px var(--fb);color:var(--acc);letter-spacing:.02em}.kbh span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.kbr{min-height:56px;padding-top:6px;padding-bottom:6px;box-shadow:inset 3px 0 0 transparent}.kbr+.kbr{border-top:1px solid var(--line)}.kbr.own{box-shadow:inset 3px 0 0 var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.kba{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}.kbo{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.kbx{display:flex;justify-content:flex-end}
+.set-ft{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.set-hint{margin:12px 0 0}
+@media(max-width:760px){.set-sec.card{padding:16px 14px}.kbp{display:grid;grid-template-columns:1fr 1fr}.kbp select,.kbp input{width:100%;min-width:0}.kbp-b{grid-column:1/-1;margin:0}.kbp-b button{flex:1}
+.kbh{grid-template-columns:1fr}.kbh span{display:none}.kbr{grid-template-columns:1fr 1fr;column-gap:10px;row-gap:6px;padding:10px 12px}.kba{grid-column:1/-1;grid-row:1;min-height:44px;padding-right:52px}.kbx{grid-column:2;grid-row:1;justify-self:end}.kbs .x{min-width:38px}.kbs .cap{white-space:nowrap}.kbs::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);margin-bottom:3px}.kbs .cap{min-width:0;flex:1}.kbs .slot{flex-wrap:nowrap}.set-ft>.row{width:100%}}
 :root[data-style=ink] .hdr-r{border-radius:3px}:root[data-style=ink] .hdr-r button{border-radius:2px}
 .setinfo{display:flex;align-items:flex-start;gap:8px}.setinfo .ico{margin:2px 0 0;flex:none}.sb{display:block}.sb+.sb{margin-top:3px}.sb b{display:inline-block;min-width:30px;font-weight:700;color:var(--ink)}
 .isel{position:relative;min-width:0;width:100%}.isel.sm{width:auto;min-width:170px}
@@ -405,19 +416,21 @@ details.card summary{cursor:pointer}
 <section id="v-einstellungen" class="hide">
 <h1>Einstellungen</h1>
 <nav class="set-toc" aria-label="Abschnitte"><a href="#tasten">Tastaturbelegung</a></nav>
-<div class="set-sec" id="set-tasten">
-<h2>Tastaturbelegung</h2>
-<p>Klicke auf ein Feld und drücke dann die Taste oder Maustaste oder scrolle, wie du es im Spiel nutzt. Alle Rotationen werden danach mit deinen Tasten angezeigt.</p>
-<div class="row kbp"><label for="kbp-sel">Profil</label><select id="kbp-sel"></select><input id="kbp-name" maxlength="40" aria-label="Name des Profils" placeholder="Name des Profils"><button id="kbp-new" type="button">+ Neu</button><button id="kbp-dup" type="button">Duplizieren</button><button id="kbp-del" type="button">Löschen</button></div>
-<p class="kbnote note"></p>
-<div class="card scroll"><table><thead><tr><th>Aktion</th><th>Tastatur</th><th>Maus</th><th class="rsc"></th></tr></thead><tbody id="kb"></tbody></table></div>
-<div class="row" style="margin-top:14px">
-<button id="kb-copy">Belegung als Code kopieren</button>
-<button id="kb-imp">Code importieren</button>
-<button id="kb-reset">Alles auf Standard zurücksetzen</button>
-<span class="small" id="kb-msg"></span>
+<div class="set-sec card" id="set-tasten">
+<div class="set-hd"><h2>Tastaturbelegung</h2>
+<p class="set-desc">Klicke auf ein Feld und drücke dann die Taste oder Maustaste oder scrolle, wie du es im Spiel nutzt. Alle Rotationen werden danach mit deinen Tasten angezeigt.</p></div>
+<div class="kbp">
+<div class="kbp-f"><label for="kbp-sel">Profil</label><select id="kbp-sel"></select></div>
+<div class="kbp-f"><label for="kbp-name">Name</label><input id="kbp-name" maxlength="40" placeholder="Name des Profils"></div>
+<div class="kbp-b"><button id="kbp-new" type="button">+ Neu</button><button id="kbp-dup" type="button">Duplizieren</button><button id="kbp-del" type="button" class="dng">Löschen</button></div>
 </div>
-<p class="small">Solange du nichts änderst, gilt die Standardbelegung des Spiels (PC). Geänderte Aktionen sind markiert und lassen sich mit ↺ einzeln zurücksetzen. Beim Ändern einer Maus-Taste kannst du klicken, das Mausrad drücken oder scrollen. Tastatur-Kombinationen wie Strg+1 gehen auch. Ob eine Taste gehalten wird, legst du beim Anlegen einer Rotation pro Angriff fest.</p>
+<p class="kbstat"><span class="kbn" id="kb-n"></span><span class="kbnote"></span></p>
+<div id="kb" class="kbg"></div>
+<div class="set-ft">
+<div class="row"><button id="kb-copy">Belegung als Code kopieren</button><button id="kb-imp">Code importieren</button><span class="small" id="kb-msg" aria-live="polite"></span></div>
+<button id="kb-reset" class="dng">Alles auf Standard zurücksetzen</button>
+</div>
+<p class="small set-hint">Solange du nichts änderst, gilt die Standardbelegung des Spiels (PC). Geänderte Aktionen sind markiert und lassen sich mit ↺ einzeln zurücksetzen. Beim Ändern einer Maus-Taste kannst du klicken, das Mausrad drücken oder scrollen. Tastatur-Kombinationen wie Strg+1 gehen auch. Ob eine Taste gehalten wird, legst du beim Anlegen einer Rotation pro Angriff fest.</p>
 </div>
 </section>
 
@@ -501,6 +514,9 @@ const ACTS=[
 ["bow_aim","Bow and Arrow - Aiming",null,"Maus rechts"],
 ["team_1","Select Teammate 1","STRG+1",null],["team_2","Select Teammate 2","STRG+2",null],["team_3","Select Teammate 3","STRG+3",null],["team_4","Select Teammate 4","STRG+4",null],["team_5","Select Teammate 5","STRG+5",null]];
 const AN=Object.fromEntries(ACTS.map(a=>[a[0],a[1]]));
+// Gruppen nur für die Anzeige in den Einstellungen (Reihenfolge = Anzeige)
+const KBG=[["Kampf",["light","heavy","defense","dodge","deflect"]],["Skills",["martial","special","dual","mystic_1","mystic_2","mystic_3","mystic_4","still_water"]],["Waffe & Bogen",["swap","bow","bow_shoot","bow_aim"]],["Ziel & Interaktion",["lock","execute"]],["Team",["team_1","team_2","team_3","team_4","team_5"]]];
+{const k=new Set(KBG.flatMap(g=>g[1]));const r=ACTS.map(a=>a[0]).filter(a=>!k.has(a));if(r.length)KBG.push(["Sonstiges",r])}
 const HOLD=400;
 const def=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:null,m:null}]));
 const STD=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:a[2]?{in:a[2],hold:false}:null,m:a[3]?{in:a[3],hold:false}:null}]));
@@ -973,12 +989,13 @@ async function loadKbRemote(){if(!sb||!user)return;const {data,error}=await sb.f
 function renderKbp(){const sel=$("kbp-sel");if(!sel)return;sel.innerHTML=KP.profile.map(p=>`<option value="${esc(p.id)}" ${p.id===curP().id?"selected":""}>${esc(p.name||"Profil")}</option>`).join("");$("kbp-name").value=curP().name||"";$("kbp-del").disabled=KP.profile.length<2;$("kbp-del").textContent="Löschen";delArm=false}
 let delArm=false;
 function useP(id){KP.aktiv=id;ov=curP().ov;effKb();save();renderKbp();renderKb()}
-function kbNote(){const n=ACTS.filter(([a])=>ov[a]).length;const t=`Profil „${curP().name||"Profil"}“: `+(n?`eigene Belegung (${n} ${n===1?"Aktion":"Aktionen"} geändert, Rest = Standard).`:"Standardbelegung des Spiels. Ändere einzelne Aktionen, wenn du anders spielst.");document.querySelectorAll(".kbnote").forEach(e=>e.textContent=t)}
+function kbNote(){const n=ACTS.filter(([a])=>ov[a]).length;const t=`Profil „${curP().name||"Profil"}“: `+(n?`eigene Belegung (${n} ${n===1?"Aktion":"Aktionen"} geändert, Rest = Standard).`:"Standardbelegung des Spiels. Ändere einzelne Aktionen, wenn du anders spielst.");document.querySelectorAll(".kbnote").forEach(e=>e.textContent=t);const c=$("kb-n");if(c){c.textContent=n?n+" geändert":"Standard";c.classList.toggle("on",!!n)}const r=$("kb-reset");if(r)r.disabled=!n}
 function slotHtml(a,t){const s=kb[a][t];const w=cap&&cap.a===a&&cap.t===t;
  return `<div class="slot"><button class="cap ${w?"wait":""}" data-a="${a}" data-t="${t}">${w?(t==="k"?"Taste drücken …":"Klicken / scrollen …"):(s?inputIcon(s.in,false):"—")}</button>${s?`<button class="x" data-clr="${a}|${t}" aria-label="Leeren">×</button>`:""}</div>`}
 const MLIST=["Maus links","Maus rechts","Mausrad-Klick","Maus 4","Maus 5","Mausrad hoch","Mausrad runter"];
 function renderKb(){
- $("kb").innerHTML=ACTS.map(([a,n])=>`<tr class="${ov[a]?"own":""}"><td>${esc(n)}</td><td>${slotHtml(a,"k")}</td><td>${slotHtml(a,"m")}</td><td class="rsc">${ov[a]?`<button class="x rs" data-rs="${a}" title="Auf Standard zurücksetzen" aria-label="Auf Standard zurücksetzen">↺</button>`:""}</td></tr>`).join("");
+ const nm=Object.fromEntries(ACTS.map(x=>[x[0],x[1]]));
+ $("kb").innerHTML=KBG.map(([g,ids])=>`<section class="kbgrp"><div class="kbh"><h3>${g}</h3><span>Tastatur</span><span>Maus</span><span></span></div>${ids.map(a=>`<div class="kbr${ov[a]?" own":""}"><div class="kba">${esc(nm[a])}${ov[a]?'<em class="kbo">geändert</em>':""}</div><div class="kbs" data-l="Tastatur">${slotHtml(a,"k")}</div><div class="kbs" data-l="Maus">${slotHtml(a,"m")}</div><div class="kbx">${ov[a]?`<button class="x rs" data-rs="${a}" title="Auf Standard zurücksetzen" aria-label="${esc(nm[a])} auf Standard zurücksetzen">↺</button>`:""}</div></div>`).join("")}</section>`).join("");
  document.querySelectorAll(".cap").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const n={a:b.dataset.a,t:b.dataset.t};cap=cap&&cap.a===n.a&&cap.t===n.t?null:n;capMod=null;renderKb()}));
  document.querySelectorAll("[data-clr]").forEach(c=>c.addEventListener("click",()=>{const [a,t]=c.dataset.clr.split("|");touch(a);kb[a][t]=null;save();renderKb()}));
  document.querySelectorAll("[data-rs]").forEach(c=>c.addEventListener("click",()=>{delete ov[c.dataset.rs];effKb();save();renderKb()}));
