@@ -278,6 +278,12 @@ details.card summary{cursor:pointer}
 .hdr-r #auth>span{padding:0 8px;color:var(--ink);font-size:14px;font-weight:500;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:20px}
 .hdr-r .thm,.hdr-r .lo{min-width:34px;width:34px;padding:0;font-size:15px}
 .hdr-r #auth:empty{display:none}
+.hdr-r .setb{min-height:34px;height:34px;width:34px;min-width:34px;padding:0;display:inline-grid;place-items:center;border:0;background:transparent;color:var(--mute);border-radius:8px;box-shadow:none;text-decoration:none}
+.hdr-r .setb:hover,.hdr-r .setb.on{background:var(--card2);color:var(--ink)}.hdr-r .setb.on{color:var(--acc)}
+:root[data-style=ink] .hdr-r .setb{border-radius:2px}
+.set-toc:not(:has(a+a)){display:none}.set-toc{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.set-toc a{font-size:14px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--mute);text-decoration:none;background:var(--card)}.set-toc a:hover{color:var(--ink);border-color:var(--line2)}
+:root[data-style=ink] .set-toc a{border-radius:3px}
+.set-sec{padding-top:6px}.set-sec+.set-sec{margin-top:28px;padding-top:22px;border-top:1px solid var(--line2)}.set-sec>h2{margin:0 0 8px}
 :root[data-style=ink] .hdr-r{border-radius:3px}:root[data-style=ink] .hdr-r button{border-radius:2px}
 .setinfo{display:flex;align-items:flex-start;gap:8px}.setinfo .ico{margin:2px 0 0;flex:none}.sb{display:block}.sb+.sb{margin-top:3px}.sb b{display:inline-block;min-width:30px;font-weight:700;color:var(--ink)}
 .isel{position:relative;min-width:0;width:100%}.isel.sm{width:auto;min-width:170px}
@@ -310,7 +316,6 @@ details.card summary{cursor:pointer}
 <div class="brand"><span class="seal">风</span>Moonflower Builds</div>
 <nav id="nav" class="hide">
 <a href="#builds">Builds</a>
-<a href="#tasten">Tastaturbelegung</a>
 <a href="#rotationen">Meine Rotationen</a>
 <a href="#trainer">Trainer</a>
 <a href="#lexikon">Lexikon</a>
@@ -391,8 +396,11 @@ details.card summary{cursor:pointer}
 </form>
 </section>
 
-<section id="v-tasten" class="hide">
-<h1>Tastaturbelegung</h1>
+<section id="v-einstellungen" class="hide">
+<h1>Einstellungen</h1>
+<nav class="set-toc" aria-label="Abschnitte"><a href="#tasten">Tastaturbelegung</a></nav>
+<div class="set-sec" id="set-tasten">
+<h2>Tastaturbelegung</h2>
 <p>Klicke auf ein Feld und drücke dann die Taste oder Maustaste oder scrolle, wie du es im Spiel nutzt. Alle Rotationen werden danach mit deinen Tasten angezeigt.</p>
 <div class="row kbp"><label for="kbp-sel">Profil</label><select id="kbp-sel"></select><input id="kbp-name" maxlength="40" aria-label="Name des Profils" placeholder="Name des Profils"><button id="kbp-new" type="button">+ Neu</button><button id="kbp-dup" type="button">Duplizieren</button><button id="kbp-del" type="button">Löschen</button></div>
 <p class="kbnote note"></p>
@@ -404,6 +412,7 @@ details.card summary{cursor:pointer}
 <span class="small" id="kb-msg"></span>
 </div>
 <p class="small">Solange du nichts änderst, gilt die Standardbelegung des Spiels (PC). Geänderte Aktionen sind markiert und lassen sich mit ↺ einzeln zurücksetzen. Beim Ändern einer Maus-Taste kannst du klicken, das Mausrad drücken oder scrollen. Tastatur-Kombinationen wie Strg+1 gehen auch. Ob eine Taste gehalten wird, legst du beim Anlegen einer Rotation pro Angriff fest.</p>
+</div>
 </section>
 
 <section id="v-rotationen" class="hide">
@@ -602,7 +611,7 @@ function drawOnline(){const n=$("onl-n"),l=$("onl-l");if(!n||!l)return;
  l.innerHTML=L.map(o=>`<li>${/^https:\/\/cdn\.discordapp\.com\//.test(o.avatar||"")?`<img src="${esc(o.avatar)}" alt="">`:`<span class="av">${esc(String(o.name||"?").slice(0,1).toUpperCase())}</span>`}${esc(o.name||"Mitglied")}</li>`).join("")}
 document.addEventListener("click",e=>{const p=$("onl-p");if(p&&!p.classList.contains("hide")&&!e.target.closest(".onl")){p.classList.add("hide");$("onl-b")?.setAttribute("aria-expanded","false")}});
 function renderAuth(){
- $("auth").innerHTML=user&&member?`<div class="onl"><button id="onl-b" aria-expanded="false" title="Mitglieder, die gerade auf der Website aktiv sind"><i class="dot"></i><b id="onl-n">1</b></button><div class="pop hide" id="onl-p"><ul id="onl-l"></ul></div></div><span>${esc(dname||"Angemeldet")}</span><button id="logout" class="lo" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6.5"/></svg></button>`:"";
+ $("auth").innerHTML=user&&member?`<div class="onl"><button id="onl-b" aria-expanded="false" title="Mitglieder, die gerade auf der Website aktiv sind"><i class="dot"></i><b id="onl-n">1</b></button><div class="pop hide" id="onl-p"><ul id="onl-l"></ul></div></div><span>${esc(dname||"Angemeldet")}</span><a id="set-b" class="btn setb${/^#(einstellungen|tasten)$/.test(location.hash)?" on":""}" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a><button id="logout" class="lo" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6.5"/></svg></button>`:"";
  $("logout")?.addEventListener("click",logout);
  $("onl-b")?.addEventListener("click",e=>{e.stopPropagation();const p=$("onl-p");p.classList.toggle("hide");$("onl-b").setAttribute("aria-expanded",!p.classList.contains("hide"))});
  drawOnline();
@@ -1224,22 +1233,26 @@ function route(){
  const ok=user&&member;
  $("nav").classList.toggle("hide",!ok);
  $("v-gate").classList.toggle("hide",ok);
- if(!ok){["builds","detail","neu","tasten","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
+ if(!ok){["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
  const h=location.hash.slice(1)||"builds";
- const v=h.startsWith("build-")?"detail":["builds","neu","tasten","trainer","lexikon","feedback","rotationen"].includes(h)?h:"builds";
- ["builds","detail","neu","tasten","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+ const v=h.startsWith("build-")?"detail":h==="tasten"?"einstellungen":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen"].includes(h)?h:"builds";
+ ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
+ $("set-b")?.classList.toggle("on",v==="einstellungen");
  cap=null;on=false;held=null;$("capov").classList.add("hide");
  if(v!=="neu"&&v!=="detail")editId=null;
  if(v==="builds")renderList();
  if(v==="detail")renderDetail(h.slice(6));
  if(v==="neu")renderForm();
- if(v==="tasten"){renderKbp();renderKb()}
+ if(v==="einstellungen"){renderKbp();renderKb();if(h==="tasten")requestAnimationFrame(()=>setGo("set-tasten",false))}
  if(v==="rotationen")drawPRots();
  if(v==="trainer"){fillSel();kbNote()}
  if(v==="lexikon"){lexFilters();renderLex()}
  if(v==="feedback"){$("fb-msg").textContent="";loadFeedback()}
 }
+// Einstellungen: Abschnitt anspringen (unter der Kopfleiste); erster Abschnitt = Seitenanfang
+function setGo(id,smooth){const el=$(id);if(!el)return;const first=el===document.querySelector("#v-einstellungen .set-sec");const y=first?0:el.getBoundingClientRect().top+scrollY-document.querySelector("header").offsetHeight-12;scrollTo({top:y,behavior:smooth?"smooth":"auto"})}
+document.querySelector(".set-toc").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();setGo("set-"+a.getAttribute("href").slice(1),true)});
 $("fb-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("fb-t").value.trim();if(t.length<3){alertMsg("Bitte etwas mehr schreiben.");return}
  $("fb-s").disabled=true;const {error}=await sb.from("feedback").insert({kategorie:$("fb-k").value,text:t});$("fb-s").disabled=false;
  if(error){alertMsg("Senden fehlgeschlagen: "+error.message);return}$("fb-t").value="";alertMsg("Danke, ist angekommen.");loadFeedback()});
