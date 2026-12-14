@@ -8,8 +8,8 @@ Seite: **https://anii-anko.github.io/wwm-builds/**
 > **Zahnrad oben rechts → Einstellungen → Tastaturbelegung**
 >
 > - Klicke auf ein Feld und drück die Taste, Maustaste oder scroll so, wie du es im Spiel nutzt. Kombinationen wie Strg+1 gehen auch.
-> - Rotationen speichern **Aktionen** (z. B. *Light Attack*, *Dodge*, *Mystic Skill 3*), **keine Tasten**.
-> - Deshalb siehst **du jede Rotation mit deinen eigenen Tasten**, auch wenn jemand anderes sie angelegt hat. Und wenn du eine Rotation anlegst, sehen alle anderen sie mit **ihren** Tasten.
+> - **Du siehst jede Rotation mit deinen eigenen Tasten**, auch wenn jemand anderes sie angelegt hat.
+> - Wer eine Rotation anlegt, legt nur die Aktionen fest (z. B. *Light Attack*, *Dodge*, *Mystic Skill 3*). Welche Taste dazu gehört, nimmt die Seite aus der Tastaturbelegung der Person, die gerade zusieht. Legst du eine Rotation an, sehen alle anderen sie also mit **ihren** Tasten.
 > - Das gilt überall: Build-Ansicht, Rotations-Editor, Meine Rotationen und Trainer.
 
 ## Inhalt
