@@ -193,6 +193,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lxtabs{margin:0 0 18px}.lxtabs button.on{background:var(--grad);color:var(--onacc);font-weight:600}
 .lxnote{margin-bottom:16px}.lx h3{margin:0;font-size:17px}.lxh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.lx{display:flex;flex-direction:column}.lxf{margin-top:auto;padding-top:12px;display:flex;justify-content:flex-end}.lxold{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px;background:transparent;color:var(--mute);border-color:var(--line)}.lxst{margin:-6px 0 16px}
 .lxb{margin:6px 0 0;font-size:14px;line-height:1.5}.lxb b{display:inline-block;min-width:34px;margin-right:6px;color:var(--acc2t);font-size:12px}
 .lx h3:has(.lxw){display:flex;align-items:center}.lx h3 .wi.lxw{width:30px;height:30px;margin-right:10px;stroke-width:1.4}
 .lxd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.lxd dt{color:var(--mute)}.lxd dd{margin:0}
@@ -409,6 +410,7 @@ details.card summary{cursor:pointer}
 </section>
 <section id="v-lexikon" class="hide">
 <h1>Lexikon</h1>
+<p class="meta lxst" id="lx-st"></p>
 <div class="seg lxtabs" id="lx-tabs" role="tablist"><button type="button" data-t="sets" class="on">Gear-Sets</button><button type="button" data-t="waffen">Weapons</button><button type="button" data-t="iw">Inner Ways</button><button type="button" data-t="ms">Mystic Skills</button></div>
 <div class="filters">
 <div><label for="lx-q">Suche</label><input id="lx-q" placeholder="Name, Effekt, Wert …"></div>
@@ -1008,6 +1010,8 @@ function renderGate(){
 }
 
 // Navigation
+// Daten-Stand des Lexikons: bei jeder Prüfung/Aktualisierung anpassen
+const DATENSTAND={patch:"2.4",geprueft:"2026-12-14"};
 // Lexikon-Daten (Quellen: wherewindsmeetgame.org Waffen-Datenbank, bloxodes.com Wiki; Stand 12/2026)
 const WEAP={
 "Trialedge Spear":["Spear", "DPS", "Defeat Ding Yuan in Kaifeng's Martial Fellowship, then hear his friend's story", "2.4"],
@@ -1101,6 +1105,7 @@ const IW2P={};G.paths.forEach(([p,,iws])=>iws.forEach(n=>IW2P[n]=p));
 const mso=n=>{const i=MSCAT.indexOf(MYS[n]?.[0]);return i<0?99:i};
 const MSCAT=["Puzzle","Area Debuff","Area DMG","Single-target Control","Single-target Burst","Support","Entertainment","General"];let lexTab="sets";
 const miss='<span class="tag miss">Noch nicht hinterlegt</span>';
+const oldBtn=(typ,name)=>`<div class="lxf"><button type="button" class="lxold" data-typ="${esc(typ)}" data-n="${esc(name)}" title="Meldet im Feedback, dass dieser Eintrag nicht mehr stimmt">Wert veraltet?</button></div>`;
 function lexFilters(){
  const f=$("lx-f");const opts={sets:["Weapon/Accessory","Armor","Bow/Ring"],waffen:G.paths.map(p=>p[0]),iw:["Universal",...G.paths.map(p=>p[0])],ms:[...MSCAT,"Ohne Kategorie"]}[lexTab];
  f.innerHTML=`<option value="">Alle</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join("");
@@ -1114,19 +1119,19 @@ function renderLex(){
  if(lexTab==="sets"){
   for(const [cat,o] of Object.entries(SETS)){if(fv&&fv!==cat)continue;
    for(const [name,b] of Object.entries(o)){if(!hit(name,cat,b?b.join(" "):""))continue;n++;
-    html+=`<article class="card lx"><div class="lxh"><h3>${ico("set:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(cat)}</span></div>${b?`<p class="lxb"><b>2er</b>${esc(b[0])}</p>`+(cat==="Bow/Ring"?"":`<p class="lxb"><b>4er</b>${esc(b[1])}</p>`):miss}</article>`}}
+    html+=`<article class="card lx"><div class="lxh"><h3>${ico("set:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(cat)}</span></div>${b?`<p class="lxb"><b>2er</b>${esc(b[0])}</p>`+(cat==="Bow/Ring"?"":`<p class="lxb"><b>4er</b>${esc(b[1])}</p>`):miss}${oldBtn("Gear-Set",name)}</article>`}}
   html=`<div class="grid">${html}</div>`;
  }else if(lexTab==="waffen"){
   html=`<details class="card lxnote"><summary><b>Mögliche Stats auf Weapons</b> <span class="meta">(Zufallswerte beim Ausrüstungsteil Weapon)</span></summary><div class="chips" style="margin-top:12px">${OFF.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div><p class="meta" style="margin-top:10px">Feste Zahlenwerte je Waffe (Angriff, Skalierung) sind in den Quellen noch nicht hinterlegt.</p></details><div class="grid">`;
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
    for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
     html+=`<article class="card lx"><div class="lxh"><h3>${d?wSvg(d[0],"wi lxw"):""}${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
-    <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${esc(partner)}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl></article>`}}
+    <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${esc(partner)}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
   html+="</div>";
  }else if(lexTab==="ms"){
   const names=[...new Set([...G.mystic,...Object.keys(MYS)])].sort((a,b)=>mso(a)-mso(b)||a.localeCompare(b));
   for(const name of names){const d=MYS[name],c=d?.[0]||"Ohne Kategorie";if(fv&&fv!==c)continue;if(!hit(name,c,d?d[1]:""))continue;n++;
-   html+=`<article class="card lx"><div class="lxh"><h3>${ico("ms:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(c)}</span></div>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}</article>`}
+   html+=`<article class="card lx"><div class="lxh"><h3>${ico("ms:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(c)}</span></div>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${oldBtn("Mystic Skill",name)}</article>`}
   html=`<p class="meta lxnote">Beschreibungen englisch wie im Spiel, gekürzt.</p><div class="grid">${html}</div>`;
  }else{
   const names=[...new Set([...G.paths.flatMap(p=>p[2]),...G.iwAll,...Object.keys(IWD)])];
@@ -1134,13 +1139,18 @@ function renderLex(){
   names.sort((a,b)=>(order[IWD[a]?.[0]]??3)-(order[IWD[b]?.[0]]??3)||a.localeCompare(b));
   for(const name of names){const d=IWD[name],p=IW2P[name]||"Universal";
    if(fv&&fv!==p)continue;if(rv&&rv!==(d?.[0]||""))continue;if(!hit(name,p,d?d.join(" "):""))continue;n++;
-   html+=`<article class="card lx"><div class="lxh"><h3>${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${esc(p)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}</article>`}
+   html+=`<article class="card lx"><div class="lxh"><h3>${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${esc(p)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${oldBtn("Inner Way",name)}</article>`}
   html=`<div class="grid">${html}</div>`;
  }
  $("lx-out").innerHTML=n?html:'<p class="meta">Keine Treffer.</p>';
 }
 document.querySelectorAll("#lx-tabs button").forEach(b=>b.onclick=()=>{lexTab=b.dataset.t;$("lx-q").value="";lexFilters();renderLex()});
 ["lx-q","lx-f","lx-r"].forEach(id=>$(id).addEventListener("input",renderLex));
+$("lx-st").textContent=`Daten-Stand: Patch ${DATENSTAND.patch} · geprüft am ${new Date(DATENSTAND.geprueft+"T12:00").toLocaleDateString("de-DE")}`;
+$("lx-out").addEventListener("click",e=>{const b=e.target.closest(".lxold");if(!b)return;
+ $("fb-k").value="Daten fehlen/falsch";
+ $("fb-t").value=`Wert veraltet: ${b.dataset.typ} „${b.dataset.n}“ (Daten-Stand Patch ${DATENSTAND.patch}). Was stimmt nicht mehr? `;
+ location.hash="#feedback";setTimeout(()=>{const t=$("fb-t");t.focus();t.setSelectionRange(t.value.length,t.value.length);alertMsg("Text ergänzen und absenden.")},50)});
 
 function route(){
  const ok=user&&member;
