@@ -556,7 +556,7 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 <section id="v-lexikon" class="hide">
 <h1>Lexikon</h1>
 <p class="meta lxst" id="lx-st"></p>
-<div class="seg lxtabs" id="lx-tabs" role="tablist"><button type="button" data-t="sets" class="on">Gear-Sets</button><button type="button" data-t="waffen">Weapons</button><button type="button" data-t="iw">Inner Ways</button><button type="button" data-t="ms">Mystic Skills</button></div>
+<div class="seg lxtabs" id="lx-tabs" role="tablist"><button type="button" data-t="sets" class="on">Gear-Sets</button><button type="button" data-t="waffen">Martial Art</button><button type="button" data-t="iw">Inner Ways</button><button type="button" data-t="ms">Mystic Skills</button></div>
 <div class="filters">
 <div><label for="lx-q">Suche</label><input id="lx-q" placeholder="Name, Effekt, Wert …"></div>
 <div><label for="lx-f" id="lx-fl">Kategorie</label><select id="lx-f"></select></div>
@@ -1607,7 +1607,7 @@ const IWT={
 "Wind Beneath Wings":["Increases the Endurance cost reduction of Skywalk Dash to 20%.","Increases Max HP based on Solo Mode Level.","Increases the dash speed of Skywalk Dash by 30%.","Increases the Max HP restored after defeating an enemy to 2,400.","Increases Physical DMG Reduction by 2.2%.","For 3s after Skywalk Dash ends, reduces all Endurance costs by 10% (30% outside the Arena)."],
 "Wolfchaser's Art":["Increases the duration of the buff from Sober Sorrow combo to 15 seconds.","Increases Affinity Rate based on Solo Mode Level.","Increases the damage of Sober Sorrow by 10%. While casting this skill, gain Tenacity and 60% DMG Reduction.","When the combo count of Sober Sorrow reaches 10, the Empowered River Flow effect is gained: Damage increased by 25%, restores HP equal to 20% of the damage dealt by Special Skill Sweep All, deals High Bleed damage, and restores 20 Endurance (Cooldown: 12 seconds).","Increases Affinity DMG Bonus by 5.2%.","When Sober Sorrow hits a unit, it applies another stack of Soul-Shaken; when it hits the same target 3 times within 3s, it applies 15s of Wine Gu: Increases all damage taken from the source of the effect by 5%."],
 "Zephyr Whispers":["When End of Gale's closing strike hits, it applies Ink Rhythm for 8s. Willowbend Fan and Drumbeat skills deal 5% more damage to targets affected by Ink Rhythm, while those targets deal 5% less damage.","Increases Critical Rate based on Solo Mode Level.","Increase End of Gale damage by 20%. Also restores 30 Noble Will for each target hit. This recovery effect can trigger up to 2 times every 15 seconds.","Increases Ink Rhythm duration to 18s. Non-player targets under Ink Rhythm take 10% more damage and deal 10% less damage.","Increases Critical DMG Bonus by 4.0%.","Attack Buff Effects from Silkbind - Wings grant additional bonuses to the user: Rustling grants an extra 6% Attribute Attack, while Radiant Drum grants an extra 6% to all Attack types."]};
-// Lexikon: Gear-Sets, Waffen, Inner Ways
+// Lexikon: Gear-Sets, Martial Arts, Inner Ways
 const IW2P={};G.paths.forEach(([p,,iws])=>iws.forEach(n=>IW2P[n]=p));
 const mso=n=>{const i=MSCAT.indexOf(MYS[n]?.[0]);return i<0?99:i};
 const MSCAT=["Puzzle","Area Debuff","Area DMG","Single-target Control","Single-target Burst","Support","Entertainment"];let lexTab="sets";
@@ -1635,7 +1635,7 @@ function renderLex(){
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
    for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
     html+=`<article class="card lx"><div class="lxh"><h3>${d?lxI(wSvg(d[0],"wi lxw")):""}${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
-    <dl class="lxd"><dt>Martial Path</dt><dd>${pathB(p,1)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${partner?esc(partner):"–"}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
+    <dl class="lxd"><dt>Martial Path</dt><dd>${pathB(p,1)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${partner?esc(partner):"–"}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Martial Art",w)}</article>`}}
   html+="</div>";
  }else if(lexTab==="ms"){
   const names=[...new Set([...G.mystic,...Object.keys(MYS)])].sort((a,b)=>mso(a)-mso(b)||a.localeCompare(b));
