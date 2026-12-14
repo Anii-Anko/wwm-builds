@@ -727,7 +727,7 @@ function updPath(){const a=W2P[$("n-w1").value],b=W2P[$("n-w2").value];$("n-path
 let rotActive=0,dragSrc=null;
 // Halten nur bei Angriffen deklarierbar (im Rotations-Editor pro Schritt)
 const ATK=new Set(["light","heavy","martial","special","dual","mystic_1","mystic_2","mystic_3","mystic_4","bow_shoot"]);
-const NOTOOL=new Set(["still_water","bow_shoot","bow_aim"]);
+const NOTOOL=new Set(["still_water","lock","bow_shoot","bow_aim"]);
 const toolActs=()=>ACTS.filter(a=>!a[0].startsWith("team_")&&!NOTOOL.has(a[0]));
 const RA={};
 function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotActive=RA[el]||0;
