@@ -97,7 +97,8 @@ select option{background:var(--pop)}
 label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
 .filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
 #fb-f{grid-template-columns:minmax(0,1fr) repeat(4,minmax(120px,auto))}
-.fb-r{display:flex;align-items:center;gap:8px}
+.fb-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.fb-del{min-height:34px;padding:4px 12px;font-size:14px}
 .fb-like{min-height:34px;padding:4px 12px;font-size:14px;gap:6px;border-radius:999px;color:var(--mute);background:transparent}
 .fb-like svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 .fb-like:hover:not(:disabled){border-color:color-mix(in srgb,var(--acc2) 55%,transparent);color:var(--acc2t)}
@@ -720,12 +721,19 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
  const L=fbData.filter(f=>(!fa||f.user_id===user?.id)&&(!fk||f.kategorie===fk)&&(!fs||f.status===fs)&&(!q||(f.text+" "+(f.autor||"")).toLowerCase().includes(q)));
  const byLk=fbLikes&&$("fb-so").value==="likes";L.sort((a,b)=>(a.status==="erledigt")-(b.status==="erledigt")||(byLk?fbCnt(b.id)-fbCnt(a.id):0)||new Date(b.erstellt_am)-new Date(a.erstellt_am));
  const likeBtn=f=>{if(!fbLikes||f.user_id===user?.id)return"";const n=fbCnt(f.id),on=fbMine(f.id);return `<button type="button" class="fb-like${on?" on":""}" data-id="${f.id}" aria-pressed="${on}" title="${on?"Like entfernen":"Gefällt mir, bitte priorisieren"}" aria-label="Likes: ${n}">${HEART}<span>${n}</span></button>`};
- $("fb-list").innerHTML=L.map(f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(f.kategorie)}</span> <span class="meta">${esc(f.autor||"?")}${f.user_id===user?.id?" (du)":""} · ${new Date(f.erstellt_am).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}</span></span><span class="fb-r">${likeBtn(f)}${isAdmin?`<select class="fb-st st-${FBST.indexOf(f.status)}" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,x,x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(f.status)}</span>`}</span></div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p></div>`).join("")||`<p class="meta">${fbData.length?"Keine Einträge für diesen Filter.":"Noch keine Einträge."}</p>`;
+ $("fb-list").innerHTML=L.map(f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(f.kategorie)}</span> <span class="meta">${esc(f.autor||"?")}${f.user_id===user?.id?" (du)":""} · ${new Date(f.erstellt_am).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})}</span></span><span class="fb-r">${likeBtn(f)}${isAdmin?`<select class="fb-st st-${FBST.indexOf(f.status)}" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,x,x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(f.status)}</span>`}${isAdmin?`<button type="button" class="fb-del dng" data-id="${f.id}" title="Ticket löschen (nur Admin)">Löschen</button>`:""}</span></div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p></div>`).join("")||`<p class="meta">${fbData.length?"Keine Einträge für diesen Filter.":"Noch keine Einträge."}</p>`;
  document.querySelectorAll(".fb-like").forEach(b=>b.onclick=async()=>{const id=+b.dataset.id;if(!user||b.disabled)return;const on=fbMine(id),bak=fbLikes.slice();
   const paint=()=>{const m=fbMine(id),n=fbCnt(id);b.classList.toggle("on",m);b.setAttribute("aria-pressed",m);b.title=m?"Like entfernen":"Gefällt mir, bitte priorisieren";b.setAttribute("aria-label","Likes: "+n);b.querySelector("span").textContent=n};
   fbLikes=on?fbLikes.filter(l=>!(l.feedback_id===id&&l.user_id===user.id)):[...fbLikes,{feedback_id:id,user_id:user.id}];paint();
   const {error}=on?await sb.from("feedback_likes").delete().eq("feedback_id",id).eq("user_id",user.id):await sb.from("feedback_likes").insert({feedback_id:id});
   if(error){fbLikes=bak;paint();alertMsg("Like fehlgeschlagen: "+error.message)}});
+ // Admin: Ticket löschen mit Rückfrage (zweiter Klick bestätigt)
+ document.querySelectorAll(".fb-del").forEach(b=>b.onclick=async()=>{const id=+b.dataset.id;
+  if(!b.dataset.arm){document.querySelectorAll(".fb-del").forEach(x=>{delete x.dataset.arm;x.textContent="Löschen"});b.dataset.arm="1";b.textContent="Wirklich löschen?";alertMsg("Nochmal klicken zum endgültigen Löschen.");return}
+  b.disabled=true;const {data:del,error}=await sb.from("feedback").delete().eq("id",id).select("id");b.disabled=false;delete b.dataset.arm;b.textContent="Löschen";
+  if(error){alertMsg("Löschen fehlgeschlagen: "+error.message);return}
+  if(!del?.length){alertMsg("Löschen noch nicht möglich: Das Datenbank-Update 12 (Feedback löschen) ist noch nicht ausgeführt.");return}
+  fbData=fbData.filter(f=>f.id!==id);if(fbLikes)fbLikes=fbLikes.filter(l=>l.feedback_id!==id);fbBadge(fbData.filter(f=>f.status!=="erledigt").length);drawFeedback();alertMsg("Ticket gelöscht.")});
  document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value;fbBadge(fbData.filter(f=>f.status!=="erledigt").length);s.className="fb-st st-"+FBST.indexOf(s.value)}});
 }
 ["fb-q","fb-fk","fb-fa","fb-fs","fb-so"].forEach(id=>$(id).addEventListener("input",drawFeedback));
