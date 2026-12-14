@@ -246,7 +246,7 @@ details.card summary{cursor:pointer}
 .dropz{min-height:58px;margin:12px 0 4px;padding:10px;border:1px dashed var(--line2);border-radius:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sec{margin:12px 0 0}.sec.named{padding:10px 12px;border:1px solid var(--line);border-radius:12px}.sec.named.act{border-color:color-mix(in srgb,var(--acc) 40%,transparent)}.sec.loop{border-left:3px solid var(--acc2)}
 .sech{gap:6px;flex-wrap:wrap}.sech .k-name{flex:1;min-width:140px;width:auto;min-height:38px;padding:6px 12px;font-size:14px;font-weight:600}.sec.named .dropz{margin:8px 0 0}.k-loop[aria-pressed=true]{color:var(--acc2t);border-color:color-mix(in srgb,var(--acc2) 55%,transparent)}.secadd{margin-top:10px;gap:10px;flex-wrap:wrap}
-.secv{margin-top:12px;padding-left:12px;border-left:2px solid var(--line2)}.secv.loop{border-left-color:var(--acc2)}.sech-v{display:flex;gap:8px;align-items:center;margin-bottom:8px}.badge.loopb{background:color-mix(in srgb,var(--acc2) 16%,transparent);color:var(--acc2t)}
+.secv{margin-top:12px;padding-left:12px;border-left:2px solid var(--line2)}.secv.loop{border-left-color:var(--acc2)}.secv.solo,.sec.solo{border-left-style:dashed}.badge.solob{background:transparent;border:1px dashed var(--line2);color:var(--mute);font-weight:500}.k-solo[aria-pressed=false]{color:var(--mute);border-style:dashed}.sech-v{display:flex;gap:8px;align-items:center;margin-bottom:8px}.badge.loopb{background:color-mix(in srgb,var(--acc2) 16%,transparent);color:var(--acc2t)}
 .sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);line-height:1.35;overflow-wrap:anywhere}
 /* Schritte: Kacheln einer Zeile gleich hoch, Inhalt oben bündig, Pfeile mittig */
 .steps:has(>.key){align-items:stretch}.steps>.arrow{align-self:center}.key{justify-content:flex-start}.trainer .kg{min-height:42px}
@@ -617,18 +617,18 @@ const empB='<span class="emb" title="Empowered: Skill ist durch vorherigen Buff 
 // Deflection kann als „Cancel Deflect“ markiert werden (Schritt "deflect:c", gleiche Taste)
 const stepNm=x=>{const {a,c}=step(x);return c?"Cancel Deflect":AN[a]||a};
 const cdSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.8 6.5h6.7a3.5 3.5 0 0 1 0 7H7"/></svg>';
-// Rotations-Abschnitte (Opener, Zwischenschritte, Loop): Marker "#Name" (einmalig) bzw. "#@Name" (wird wiederholt) in der flachen Schrittliste. Ohne Marker = ein unbenannter Abschnitt (ältere Rotationen).
+// Rotations-Abschnitte (Opener, Zwischenschritte, Loop): Marker "#Name" (einmalig) bzw. "#@Name" (wird wiederholt) in der flachen Schrittliste; "#!" davor = nur einzeln üben (nicht in „Ganze Rotation“). Ohne Marker = ein unbenannter Abschnitt (ältere Rotationen).
 const isMk=x=>String(x).charAt(0)==="#";
-function secs(s){const S=[];let c=null;for(const x of s||[]){const v=String(x);if(isMk(v)){const l=v.charAt(1)==="@";c={n:v.slice(l?2:1),loop:l,s:[]};S.push(c)}else{if(!c){c={n:"",loop:false,s:[]};S.push(c)}c.s.push(v)}}if(!S.length)S.push({n:"",loop:false,s:[]});return S}
-const multi=S=>S.length>1||!!S[0].n||S[0].loop;
-const ser=S=>multi(S)?S.flatMap(k=>["#"+(k.loop?"@":"")+String(k.n||"").replace(/^@+/,"").slice(0,40),...k.s]):S[0].s.slice();
+function secs(s){const S=[];let c=null;for(const x of s||[]){const v=String(x);if(isMk(v)){let r=v.slice(1);const so=r.charAt(0)==="!";if(so)r=r.slice(1);const l=r.charAt(0)==="@";c={n:r.slice(l?1:0),loop:l,solo:so,s:[]};S.push(c)}else{if(!c){c={n:"",loop:false,solo:false,s:[]};S.push(c)}c.s.push(v)}}if(!S.length)S.push({n:"",loop:false,solo:false,s:[]});return S}
+const multi=S=>S.length>1||!!S[0].n||S[0].loop||!!S[0].solo;
+const ser=S=>multi(S)?S.flatMap(k=>["#"+(k.solo?"!":"")+(k.loop?"@":"")+String(k.n||"").replace(/^[@!]+/,"").slice(0,40),...k.s]):S[0].s.slice();
 const onlySteps=s=>(s||[]).map(String).filter(x=>!isMk(x));
 const cleanRot=s=>{const S=secs(s).filter(k=>k.s.length);return S.length?ser(S):[]};
 const NEWROT=()=>({name:"",s:["#Opener","#@Loop"]});
 function rotView(s,b){const S=secs(s),cx=stepCtx(onlySteps(s),b);let o=0;
  const ch=k=>{const h=k.s.map((a,j)=>keyChip(a,"",cx[o+j])).join('<span class="arrow">→</span>');o+=k.s.length;return h};
  if(!multi(S))return `<div class="steps">${ch(S[0])}</div>`;
- return S.map((k,i)=>k.s.length?`<div class="secv ${k.loop?"loop":""}"><div class="sech-v"><b>${esc(k.n||"Abschnitt "+(i+1))}</b>${k.loop?'<span class="badge loopb">↻ danach wiederholen</span>':""}</div><div class="steps">${ch(k)}</div></div>`:"").join("")}
+ return S.map((k,i)=>k.s.length?`<div class="secv ${k.loop?"loop":""} ${k.solo?"solo":""}"><div class="sech-v"><b>${esc(k.n||"Abschnitt "+(i+1))}</b>${k.loop?'<span class="badge loopb">↻ danach wiederholen</span>':""}${k.solo?'<span class="badge solob" title="Gehört nicht zur Übung „Ganze Rotation“, im Trainer einzeln wählbar">nur einzeln üben</span>':""}</div><div class="steps">${ch(k)}</div></div>`:"").join("")}
 const status=t=>{$("status").textContent=t};
 
 // Eingaben benennen
@@ -999,8 +999,8 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
  box.innerHTML=`<div class="toolbar-w"><p class="small" style="margin:0 0 8px">Aktion in einen Abschnitt ziehen oder anklicken (fügt sie dem markierten Abschnitt hinzu).${unb?' Mit ? = noch nicht belegt, <a href="#tasten">Tastaturbelegung</a>.':""}</p><p class="kbhint">${kbHint()}</p><div class="toolbar">${tb}</div></div>`+
  R.map((r,ri)=>{const S=secs(r.s),M=multi(S),cx=stepCtx(onlySteps(r.s),ctxB(r));let o=0;const ak=Math.min(RK[el]||0,S.length-1);
   return `<div class="rotbox ${ri===rotActive?"act":""}" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="Name, z. B. Boss Single Target" aria-label="Name der Rotation" style="flex:1">${X?X.html(r,ri):""}<button type="button" class="x r-del" aria-label="Rotation entfernen">×</button></div>
-  ${S.map((k,ki)=>{const off=o;o+=k.s.length;return `<div class="sec ${M?"named":""} ${M&&ri===rotActive&&ki===ak?"act":""} ${k.loop?"loop":""}" data-k="${ki}">${M?`<div class="row sech"><input class="k-name" value="${esc(k.n)}" placeholder="Abschnitt, z. B. Übergang" aria-label="Name des Abschnitts"><button type="button" class="btn sm k-loop" aria-pressed="${k.loop}" title="Einmalig (z. B. Opener) oder danach wiederholen (Loop)">${k.loop?"↻ wird wiederholt":"→ einmalig"}</button><button type="button" class="btn sm x k-up" ${ki?"":"disabled"} aria-label="Abschnitt nach oben">↑</button><button type="button" class="btn sm x k-dn" ${ki<S.length-1?"":"disabled"} aria-label="Abschnitt nach unten">↓</button><button type="button" class="x k-del" ${S.length>1?"":"disabled"} aria-label="Abschnitt entfernen">×</button></div>`:""}<div class="steps dropz" data-r="${ri}" data-k="${ki}">${k.s.length?k.s.map((x,si)=>chip(x,si,cx[off+si])).join(""):'<span class="meta drophint">Aktionen hierher ziehen oder oben anklicken.</span>'}</div></div>`}).join("")}
-  <div class="row secadd"><button type="button" class="btn sm k-add">${M?"+ Abschnitt":"+ Opener / Abschnitte"}</button><span class="small">${M?"Opener läuft einmal zu Beginn, Abschnitte mit ↻ werden danach wiederholt. Dazwischen beliebig viele Zwischenschritte.":"Teilt die Rotation in Opener (einmal zu Beginn) und Loop (wird wiederholt)."}</span></div></div>`}).join("");
+  ${S.map((k,ki)=>{const off=o;o+=k.s.length;return `<div class="sec ${M?"named":""} ${M&&ri===rotActive&&ki===ak?"act":""} ${k.loop?"loop":""} ${k.solo?"solo":""}" data-k="${ki}">${M?`<div class="row sech"><input class="k-name" value="${esc(k.n)}" placeholder="Abschnitt, z. B. Übergang" aria-label="Name des Abschnitts"><button type="button" class="btn sm k-loop" aria-pressed="${k.loop}" title="Einmalig (z. B. Opener) oder danach wiederholen (Loop)">${k.loop?"↻ wird wiederholt":"→ einmalig"}</button><button type="button" class="btn sm k-solo" aria-pressed="${!k.solo}" title="An: Teil der Übung „Ganze Rotation“. Aus: Sondersituation, wird im Trainer nur einzeln geübt">${k.solo?"nur einzeln üben":"✓ in Gesamtübung"}</button><button type="button" class="btn sm x k-up" ${ki?"":"disabled"} aria-label="Abschnitt nach oben">↑</button><button type="button" class="btn sm x k-dn" ${ki<S.length-1?"":"disabled"} aria-label="Abschnitt nach unten">↓</button><button type="button" class="x k-del" ${S.length>1?"":"disabled"} aria-label="Abschnitt entfernen">×</button></div>`:""}<div class="steps dropz" data-r="${ri}" data-k="${ki}">${k.s.length?k.s.map((x,si)=>chip(x,si,cx[off+si])).join(""):'<span class="meta drophint">Aktionen hierher ziehen oder oben anklicken.</span>'}</div></div>`}).join("")}
+  <div class="row secadd"><button type="button" class="btn sm k-add">${M?"+ Abschnitt":"+ Opener / Abschnitte"}</button><span class="small">${M?"Opener läuft einmal zu Beginn, Abschnitte mit ↻ werden danach wiederholt. Dazwischen beliebig viele Zwischenschritte. „Nur einzeln üben“ für Sondersituationen, die nicht in die Gesamtübung gehören.":"Teilt die Rotation in Opener (einmal zu Beginn) und Loop (wird wiederholt)."}</span></div></div>`}).join("");
  const upd=(ri,f)=>{const S=secs(R[ri].s);f(S);R[ri].s=ser(S)};
  const mark=(ri,ki)=>{rotActive=RA[el]=ri;RK[el]=ki;box.querySelectorAll(".rotbox").forEach(x=>x.classList.toggle("act",+x.dataset.r===ri));box.querySelectorAll(".sec.named").forEach(y=>y.classList.toggle("act",+y.closest(".rotbox").dataset.r===ri&&+y.dataset.k===ki))};
  box.querySelectorAll(".tool").forEach(t=>{
@@ -1018,6 +1018,7 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
    const q=c=>sx.querySelector(c);
    if(q(".k-name"))q(".k-name").oninput=e=>upd(ri,S=>{S[ki].n=e.target.value});
    if(q(".k-loop"))q(".k-loop").onclick=()=>{upd(ri,S=>{S[ki].loop=!S[ki].loop});redraw()};
+   if(q(".k-solo"))q(".k-solo").onclick=()=>{upd(ri,S=>{S[ki].solo=!S[ki].solo});redraw()};
    if(q(".k-up"))q(".k-up").onclick=()=>{upd(ri,S=>{[S[ki-1],S[ki]]=[S[ki],S[ki-1]]});RK[el]=ki-1;redraw()};
    if(q(".k-dn"))q(".k-dn").onclick=()=>{upd(ri,S=>{[S[ki+1],S[ki]]=[S[ki],S[ki+1]]});RK[el]=ki+1;redraw()};
    if(q(".k-del"))q(".k-del").onclick=()=>{upd(ri,S=>{S.splice(ki,1)});RK[el]=Math.max(0,ki-1);redraw()};
@@ -1045,7 +1046,7 @@ const myBuilds=()=>builds.filter(b=>user&&b.owner===user.id&&b.quelle!=="import"
 const PX={
  html:(r)=>`<span class="pw">${[0,1].map(k=>`<select class="p-w sm" data-k="${k}" aria-label="Weapon ${k+1}"><option value="">Weapon ${k+1} …</option>${G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,(r.w||[])[k]===w)).join("")}</optgroup>`).join("")}</select>`).join("")}</span>${r.id&&onlySteps(r.s).length?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">Trainieren</a>`:""}${r.id&&myBuilds().length?`<select class="p-tob sm" aria-label="In Build übernehmen"><option value="">In Build übernehmen …</option>${myBuilds().map(b=>`<option value="${esc(b.id)}">${esc(b.titel)}</option>`).join("")}</select>`:""}`,
  bind:(bx,r)=>{bx.querySelectorAll(".p-w").forEach(sel=>sel.addEventListener("change",()=>{r.w=r.w||["",""];r.w[+sel.dataset.k]=sel.value;pDirty=true;drawPRots();$("pr-msg").textContent="Nicht gespeichert."}));bx.querySelector("[data-ptr]")?.addEventListener("click",e=>{pick=e.currentTarget.dataset.ptr});
-  bx.addEventListener("input",()=>{pDirty=true;$("pr-msg").textContent="Nicht gespeichert."});bx.addEventListener("click",e=>{if(e.target.closest(".tool,.hbtn,.c-del,.k-loop,.k-up,.k-dn,.k-del,.k-add"))pDirty=true});
+  bx.addEventListener("input",()=>{pDirty=true;$("pr-msg").textContent="Nicht gespeichert."});bx.addEventListener("click",e=>{if(e.target.closest(".tool,.hbtn,.c-del,.k-loop,.k-solo,.k-up,.k-dn,.k-del,.k-add"))pDirty=true});
   bx.querySelector(".p-tob")?.addEventListener("change",async e=>{const id=e.target.value;if(!id)return;if(!myBuilds().some(b=>b.id===id)){$("pr-msg").textContent="Das ist nicht dein Build.";e.target.value="";return}e.target.disabled=true;
    const {data,error}=await sb.from("builds").select("daten").eq("id",id).single();
    if(!error){const d=data.daten||{};d.rot=[...(d.rot||[]),{name:r.name.trim()||"Rotation",s:cleanRot(r.s)}];const u=await sb.from("builds").update({daten:d}).eq("id",id).select("id");if(u.error)$("pr-msg").textContent="Übernehmen fehlgeschlagen: "+u.error.message;else if(!u.data?.length)$("pr-msg").textContent="Übernehmen nicht erlaubt: Das ist nicht dein Build.";else{$("pr-msg").textContent=`„${r.name||"Rotation"}“ in den Build übernommen.`;await loadBuilds()}}
@@ -1255,12 +1256,12 @@ function fillSel(){
  if(pick&&opts.some(o=>o[0]===pick))$("tr-sel").value=pick;
  loadSeq();
 }
-function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);trRaw=r?r.s.slice():[];const w=(r&&r.w||[]).filter(Boolean);trB=w.length?{priv:true,titel:r.name,path:W2P[w[0]]||"",waffen:w,ms:[]}:null}else{const b=all().find(x=>x.id===id);trRaw=b&&b.rot[+i]?b.rot[+i].s:[];trB=b||null}trFull=onlySteps(trRaw);trSec=[];{let o=0;secs(trRaw).forEach((k,ki)=>{if(k.s.length)trSec.push({n:k.n||"Abschnitt "+(ki+1),loop:k.loop,from:o,to:o+k.s.length});o+=k.s.length})}
- const ms=multi(secs(trRaw));$("tr-abs").innerHTML=opt("","Ganze Rotation",true)+(ms?trSec.map((k,j)=>opt(String(j),k.n+(k.loop?" ↻":""),false)).join(""):"");$("tr-absw").classList.toggle("hide",!ms);$("tr-f").style.gridTemplateColumns=ms?"minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)":"minmax(0,2fr) minmax(0,1fr)";setAbs();drawInfo()}
-function setAbs(){const v=$("tr-abs").value,k=v===""?null:trSec[+v];trOff=k?k.from:0;seq=k?trFull.slice(k.from,k.to):trFull.slice();on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
-let trB=null,trRaw=[],trFull=[],trSec=[],trOff=0;
+function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);trRaw=r?r.s.slice():[];const w=(r&&r.w||[]).filter(Boolean);trB=w.length?{priv:true,titel:r.name,path:W2P[w[0]]||"",waffen:w,ms:[]}:null}else{const b=all().find(x=>x.id===id);trRaw=b&&b.rot[+i]?b.rot[+i].s:[];trB=b||null}trFull=onlySteps(trRaw);trSec=[];{let o=0;secs(trRaw).forEach((k,ki)=>{if(k.s.length)trSec.push({n:k.n||"Abschnitt "+(ki+1),loop:k.loop,solo:!!k.solo,from:o,to:o+k.s.length});o+=k.s.length})}
+ const ms=multi(secs(trRaw));$("tr-abs").innerHTML=opt("","Ganze Rotation"+(trSec.some(k=>k.solo)&&trSec.some(k=>!k.solo)?" (ohne Sondersituationen)":""),true)+(ms?trSec.map((k,j)=>opt(String(j),k.n+(k.loop?" ↻":"")+(k.solo?" (einzeln)":""),false)).join(""):"");$("tr-absw").classList.toggle("hide",!ms);$("tr-f").style.gridTemplateColumns=ms?"minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)":"minmax(0,2fr) minmax(0,1fr)";setAbs();drawInfo()}
+function setAbs(){const v=$("tr-abs").value,k=v===""?null:trSec[+v];let ks=k?[k]:trSec.filter(x=>!x.solo);if(!ks.length)ks=trSec;trIdx=ks.length?ks.flatMap(x=>Array.from({length:x.to-x.from},(_,j)=>x.from+j)):trFull.map((_,j)=>j);trWhole=!k;seq=trIdx.map(j=>trFull[j]);on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
+let trB=null,trRaw=[],trFull=[],trSec=[],trIdx=[],trWhole=true;
 $("tr-abs").addEventListener("change",setAbs);
-const secAt=i=>trSec.find(k=>k.from===i+trOff&&(trSec.length>1||k.n));
+const secAt=i=>trSec.find(k=>k.from===trIdx[i]&&(trSec.length>1||k.n));
 const WACT=new Set(["light","heavy","special","martial","defense","deflect","execute"]);
 // Waffen-Icons (Inline-SVG, viewBox 24, Farbe über currentColor, Akzent über --wi-acc)
 const WICON={
@@ -1297,7 +1298,7 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
  <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${wNm(w,(i+1)+". ")}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
  <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welchem Waffentyp er ausgeführt wird (Start mit Weapon 1, „Switch Weapon“ und „Quick Switch Weapon“ wechseln).</p>`}
-function drawSteps(bad=-1){const cx=stepCtx(trFull).slice(trOff);const ml=multi(secs(trRaw));const kc=(a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i]);const el=$("tr-steps");el.classList.toggle("srows",!!ml);
+function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:trIdx.map(j=>cf[j]);const ml=multi(secs(trRaw));const kc=(a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i]);const el=$("tr-steps");el.classList.toggle("srows",!!ml);
  if(!ml)el.innerHTML=seq.map((a,i)=>(i?'<span class="arrow">→</span>':"")+kc(a,i)).join("");
  else{let h="",cur=null,row="";const fl=()=>{if(cur)h+=`<span class="sect">${esc(cur.n)}${cur.loop?" ↻":""}</span><div class="steps">${row}</div>`};seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;row=""}else if(i)row+='<span class="arrow">→</span>';if(!cur)cur={n:"",loop:false};row+=kc(a,i)});fl();el.innerHTML=h}
  const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
