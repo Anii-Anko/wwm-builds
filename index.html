@@ -1104,7 +1104,7 @@ function renderLex(){
   for(const [cat,o] of Object.entries(SETS)){if(fv&&fv!==cat)continue;
    for(const [name,b] of Object.entries(o)){if(!hit(name,cat,b?b.join(" "):""))continue;n++;
     html+=`<article class="card lx"><div class="lxh"><h3>${ico("set:"+name,"lg")}${esc(name)}</h3><span class="tag">${esc(cat)}</span></div>${b?`<p class="lxb"><b>2er</b>${esc(b[0])}</p>`+(cat==="Bow/Ring"?"":`<p class="lxb"><b>4er</b>${esc(b[1])}</p>`):miss}</article>`}}
-  html=`<p class="meta lxnote">2er-Werte sind Basiswerte und steigen mit der Ausrüstungsstufe. Texte englisch wie im Spiel, 4er-Texte teils gekürzt. Bow/Ring-Sets gibt es nur als 2er.</p>`+`<div class="grid">${html}</div>`;
+  html=`<div class="grid">${html}</div>`;
  }else if(lexTab==="waffen"){
   html=`<details class="card lxnote"><summary><b>Mögliche Stats auf Weapons</b> <span class="meta">(Zufallswerte beim Ausrüstungsteil Weapon)</span></summary><div class="chips" style="margin-top:12px">${OFF.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div><p class="meta" style="margin-top:10px">Feste Zahlenwerte je Waffe (Angriff, Skalierung) sind in den Quellen noch nicht hinterlegt.</p></details><div class="grid">`;
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
