@@ -301,6 +301,9 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 .kbh{padding-top:10px;padding-bottom:8px;border-bottom:1px solid var(--line);background:var(--card2)}.kbh h3{margin:0;font:600 15px var(--fb);color:var(--acc);letter-spacing:.02em}.kbh span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .kbr{min-height:56px;padding-top:6px;padding-bottom:6px;box-shadow:inset 3px 0 0 transparent}.kbr+.kbr{border-top:1px solid var(--line)}.kbr.own{box-shadow:inset 3px 0 0 var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
 .kba{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}.kbo{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.kbx{display:flex;justify-content:flex-end}.kbo.kbn{color:var(--mute);background:var(--card2)}
+.kbo-sec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.kbo-sec h3{margin:0 0 4px}#kbo-q{margin:10px 0}
+.oth{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);margin-top:8px}.oth-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.oth-n{font-weight:600;font-size:15px}.oth-m{font-size:13px;opacity:.85}.oth-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.oth-p{display:grid;grid-template-columns:auto auto auto;gap:4px 14px;justify-content:start;margin-top:8px;font-size:13px}.oth-ask{margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .set-ft{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.set-hint{margin:12px 0 0}
 @media(max-width:760px){.set-sec.card{padding:16px 14px}.kbp{display:grid;grid-template-columns:1fr 1fr}.kbp select,.kbp input{width:100%;min-width:0}.kbp-b{grid-column:1/-1;margin:0}.kbp-b button{flex:1}
 .kbh{grid-template-columns:1fr}.kbh span{display:none}.kbr{grid-template-columns:1fr 1fr;column-gap:10px;row-gap:6px;padding:10px 12px}.kba{grid-column:1/-1;grid-row:1;min-height:44px;padding-right:52px}.kbx{grid-column:2;grid-row:1;justify-self:end}.kbs .x{min-width:38px}.kbs .cap{white-space:nowrap}.kbs::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);margin-bottom:3px}.kbs .cap{min-width:0;flex:1}.kbs .slot{flex-wrap:nowrap}.set-ft>.row{width:100%}}
@@ -454,6 +457,12 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 <button id="kb-reset" class="dng">Alles auf Standard zurücksetzen</button>
 </div>
 <p class="small set-hint">Solange du nichts änderst, gilt die Standardbelegung des Spiels (PC). Geänderte Aktionen sind markiert und lassen sich mit ↺ einzeln zurücksetzen.</p>
+<div id="kbo-wrap" class="kbo-sec hide">
+<div class="set-hd"><h3>Belegungen anderer Mitglieder</h3>
+<p class="set-desc">Gespeicherte Profile der Gilde. „Übernehmen“ legt eine Kopie als eigenes Profil an, das Original bleibt unverändert.</p></div>
+<input id="kbo-q" type="search" placeholder="Suche nach Mitglied oder Profilname" aria-label="Belegungen anderer suchen">
+<div id="kbo-list"></div>
+</div>
 </div>
 </section>
 
@@ -1047,7 +1056,7 @@ async function loadKbRemote(){if(!sb||!user)return;const {data,error}=await sb.f
  if(data&&okKP(data.daten)){KP=data.daten;ls.set("wwm-kbp",KP);ov=curP().ov;effKb();renderKbp();renderKb()}else syncKb()}
 function renderKbp(){const sel=$("kbp-sel");if(!sel)return;sel.innerHTML=KP.profile.map(p=>`<option value="${esc(p.id)}" ${p.id===curP().id?"selected":""}>${esc(p.name||"Profil")}</option>`).join("");$("kbp-name").value=curP().name||"";$("kbp-del").disabled=KP.profile.length<2;$("kbp-del").textContent="Löschen";delArm=false}
 let delArm=false;
-function useP(id){KP.aktiv=id;ov=curP().ov;effKb();save();renderKbp();renderKb()}
+function useP(id){KP.aktiv=id;ov=curP().ov;effKb();save();renderKbp();renderKb();if(kbo.length)renderOthers()}
 const KBH_ICO='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 // Dezenter Hinweis auf die eigene Tastaturbelegung (Trainer, Build-Ansicht, Rotations-Editor)
 function kbHint(){const n=ACTS.filter(([a])=>ov[a]&&!NOKB.has(a)).length;
@@ -1093,6 +1102,41 @@ const newId=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 $("kbp-new").addEventListener("click",()=>{if(KP.profile.length>=12)return;const id=newId();KP.profile.push({id,name:"Profil "+(KP.profile.length+1),ov:{}});useP(id);$("kb-msg").textContent="Neues Profil mit Standardbelegung angelegt."});
 $("kbp-dup").addEventListener("click",()=>{if(KP.profile.length>=12)return;const id=newId(),c=curP();KP.profile.push({id,name:(c.name||"Profil")+" (Kopie)",ov:JSON.parse(JSON.stringify(c.ov))});useP(id);$("kb-msg").textContent="Profil dupliziert."});
 $("kbp-del").addEventListener("click",()=>{if(KP.profile.length<2)return;if(!delArm){delArm=true;$("kbp-del").textContent="Wirklich löschen?";return}const id=curP().id;KP.profile=KP.profile.filter(p=>p.id!==id);useP(KP.profile[0].id);$("kb-msg").textContent="Profil gelöscht."});
+
+// Belegungen anderer Mitglieder (RPC tasten_andere; ohne update-9 bleibt der Abschnitt ausgeblendet)
+const normOv=o=>{const st=STD(),r={};for(const [a] of ACTS){if(!o||!o[a])continue;const v={k:cleanSlot(o[a].k),m:cleanSlot(o[a].m)};if(JSON.stringify(v)!==JSON.stringify(st[a]))r[a]=v}return r};
+const ovKey=o=>JSON.stringify(normOv(o));
+let kbo=[],kboOpen=null,kboAsk=null;
+async function loadOthers(){const w=$("kbo-wrap");if(!w)return;if(!sb||!user||!member){w.classList.add("hide");return}
+ const {data,error}=await sb.rpc("tasten_andere");if(error||!Array.isArray(data)){w.classList.add("hide");return}
+ const g=new Map();
+ for(const r of data){if(!r||r.user_id===user.id||!okKP(r.daten))continue;const seen=new Set();
+  for(const p of r.daten.profile.slice(0,12)){const ovn=normOv(p.ov),key=JSON.stringify(ovn);if(key==="{}"||seen.has(key))continue;seen.add(key);
+   const n=String(p.name||"Profil").slice(0,40),who=String(r.name||"Mitglied").slice(0,60);
+   if(!g.has(key))g.set(key,{key,ov:ovn,namen:[],autoren:[]});const e=g.get(key);if(!e.namen.includes(n))e.namen.push(n);if(!e.autoren.includes(who))e.autoren.push(who)}}
+ kbo=[...g.values()];w.classList.remove("hide");renderOthers()}
+function renderOthers(){const l=$("kbo-list");if(!l)return;const q=$("kbo-q").value.trim().toLowerCase();const nm=Object.fromEntries(ACTS.map(x=>[x[0],x[1]]));
+ const L=kbo.filter(e=>!q||(e.namen.join(" ")+" "+e.autoren.join(" ")).toLowerCase().includes(q));
+ if(!kbo.length){l.innerHTML='<p class="small">Noch keine gespeicherten Belegungen anderer Mitglieder (nur Profile mit Änderungen gegenüber der Standardbelegung werden gezeigt).</p>';return}
+ if(!L.length){l.innerHTML='<p class="small">Keine Treffer.</p>';return}
+ l.innerHTML=L.map(e=>{const own=KP.profile.find(p=>ovKey(p.ov)===e.key);const n=Object.keys(e.ov).filter(a=>!NOKB.has(a)).length;const k=esc(e.key);
+  return `<div class="oth"><div class="oth-h"><div><div class="oth-n">${esc(e.namen.join(" / "))}</div><div class="oth-m">von ${esc(e.autoren.join(", "))}${e.autoren.length>1?` (${e.autoren.length} Mitglieder)`:""} · ${n} ${n===1?"Aktion":"Aktionen"} geändert${own?` · bei dir als „${esc(own.name||"Profil")}“`:""}</div></div>
+  <div class="oth-b"><button type="button" data-kbov="${k}">${kboOpen===e.key?"Vorschau schließen":"Vorschau"}</button>${own?`<button type="button" data-kbouse="${esc(own.id)}"${own.id===curP().id?" disabled":""}>${own.id===curP().id?"Aktiv":"Verwenden"}</button>`:`<button type="button" class="pri" data-kbot="${k}">Übernehmen</button>`}</div></div>
+  ${kboAsk&&kboAsk.key===e.key?`<div class="oth-ask">Du hast schon ein Profil „${esc(kboAsk.name)}“ mit anderer Belegung. <button type="button" data-kboa="rep">Ersetzen</button><button type="button" data-kboa="new">Als neues Profil</button><button type="button" data-kboa="x">Abbrechen</button></div>`:""}
+  ${kboOpen===e.key?`<div class="oth-p">${Object.entries(e.ov).map(([a,v])=>`<span>${esc(nm[a]||a)}</span><span>${v.k?inputIcon(v.k.in,false):"—"}</span><span>${v.m?inputIcon(v.m.in,false):"—"}</span>`).join("")}</div>`:""}</div>`}).join("")}
+function kboTake(e,mode){const msg=$("kb-msg");const base=`${e.namen[0]} (von ${e.autoren[0]})`.slice(0,40);
+ const same=KP.profile.find(p=>(p.name||"")===base);
+ if(same&&mode==="rep"){same.ov=JSON.parse(JSON.stringify(e.ov));kboAsk=null;if(same.id===curP().id){ov=same.ov;effKb();save();renderKb()}else useP(same.id);renderOthers();msg.textContent=`Profil „${base}“ ersetzt und aktiviert.`;return}
+ if(same&&!mode){kboAsk={key:e.key,name:base};renderOthers();return}
+ if(KP.profile.length>=12){kboAsk=null;renderOthers();msg.textContent="Maximal 12 Profile. Lösche zuerst ein Profil.";return}
+ let name=base,i=2;while(KP.profile.some(p=>(p.name||"")===name))name=`${base.slice(0,36)} ${i++}`;
+ const id=newId();KP.profile.push({id,name,ov:JSON.parse(JSON.stringify(e.ov))});kboAsk=null;useP(id);renderOthers();msg.textContent=`Als eigenes Profil „${name}“ übernommen und aktiviert.`}
+$("kbo-q").addEventListener("input",renderOthers);
+$("kbo-list").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const find=k=>kbo.find(e=>e.key===k);
+ if(b.dataset.kbov!=null){kboOpen=kboOpen===b.dataset.kbov?null:b.dataset.kbov;renderOthers()}
+ else if(b.dataset.kbouse){useP(b.dataset.kbouse);renderOthers();$("kb-msg").textContent="Diese Belegung hast du schon, Profil gewechselt."}
+ else if(b.dataset.kbot!=null){const e=find(b.dataset.kbot);if(e)kboTake(e)}
+ else if(b.dataset.kboa){const e=kboAsk&&find(kboAsk.key);if(b.dataset.kboa==="x"||!e){kboAsk=null;renderOthers();return}kboTake(e,b.dataset.kboa)}});
 $("kb-copy").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(kb))));try{await navigator.clipboard.writeText(code);$("kb-msg").textContent="Code kopiert."}catch(e){$("kb-msg").textContent="Kopieren nicht möglich. Code: "+code}});
 $("kb-reset").addEventListener("click",()=>{ov=curP().ov={};effKb();save();renderKb();$("kb-msg").textContent="Standardbelegung wiederhergestellt."});
 $("kb-imp").addEventListener("click",()=>{$("dlg").classList.remove("hide");$("imp-t").value="";$("imp-msg").textContent="";$("imp-t").focus()});
@@ -1424,7 +1468,7 @@ function route(){
  if(v==="builds")renderList();
  if(v==="detail")renderDetail(h.slice(6));
  if(v==="neu")renderForm();
- if(v==="einstellungen"){renderKbp();renderKb();if(h==="tasten")requestAnimationFrame(()=>setGo("set-tasten",false))}
+ if(v==="einstellungen"){renderKbp();renderKb();loadOthers();if(h==="tasten")requestAnimationFrame(()=>setGo("set-tasten",false))}
  if(v==="rotationen")drawPRots();
  if(v==="trainer"){fillSel();kbNote()}
  if(v==="lexikon"){lexFilters();renderLex()}

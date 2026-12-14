@@ -91,6 +91,7 @@ Menü **Feedback**: Wünsche, Bugs oder falsche Daten melden.
 Zahnrad oben rechts → **Einstellungen** → **Tastaturbelegung**.
 - **Standardbelegung**: Solange du nichts änderst, gilt die PC-Standardbelegung des Spiels. Geänderte Aktionen sind markiert und lassen sich mit ↺ einzeln zurücksetzen, oder alles mit *Alles auf Standard zurücksetzen*.
 - **Profile**: Mehrere Belegungen anlegen (*+ Neu*, *Duplizieren*, *Löschen*), z. B. für verschiedene Builds. Sie werden in deinem Konto gespeichert und sind auf jedem Gerät da, auf dem du angemeldet bist.
+- **Belegungen anderer Mitglieder**: Unten in der Tastaturbelegung siehst du die gespeicherten Profile der anderen (Profilname + Mitglied, Vorschau, Suche). *Übernehmen* legt eine Kopie als eigenes Profil an, das Original bleibt unverändert. Hast du dieselbe Belegung schon, wird nur auf dein Profil gewechselt. **Hinweis**: Deine eigenen gespeicherten Profile sind ebenso für alle Mitglieder sichtbar.
 - **Teilen**: *Belegung als Code kopieren* und bei jemand anderem über *Code importieren* einfügen.
 - **Hinweis**: Mystic Skill 5–8 sind mit **Alt+1 bis Alt+4** vorbelegt. Das ist **unsicher**, bitte im Spiel prüfen und ggf. anpassen.
 - Ob eine Taste gehalten wird, gehört zur Rotation, nicht zur Belegung.
