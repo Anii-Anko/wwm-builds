@@ -230,6 +230,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 details.card summary{cursor:pointer}
 .lxt{margin-top:10px;font-size:13.5px}.lxt summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px;width:max-content;max-width:100%}.lxt summary:hover{text-decoration:underline}.lxt ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}.lxt li{display:grid;grid-template-columns:28px 1fr;gap:8px;line-height:1.45}.lxt li b{color:var(--acc2t);font-size:12px;padding-top:2px}.lxt li.dim{opacity:.55}.lxt li.on b{color:var(--acc)}.lx:has(.lxt){cursor:pointer}.lx:has(.lxt) .lxt li{cursor:auto}.sl .lxt{margin-top:4px}
 .pghead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:.5em}.pghead h1{margin:0}
+.pb{display:inline-flex;align-items:center;gap:3px;padding:2px 9px 2px 6px;border-radius:999px;background:var(--pc);vertical-align:middle;margin-right:6px}.pb .ico{width:16px;height:16px;margin:0;vertical-align:0;background:#fff}.pb .ico.pf{opacity:.45}.prole{font-size:12px;color:var(--mute)}
 .ico{display:inline-block;width:22px;height:22px;vertical-align:-5px;margin-right:8px;background:linear-gradient(180deg,var(--icon1),var(--icon2));-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;mask-mode:luminance;-webkit-mask-source-type:luminance}.ico.lg{width:30px;height:30px;vertical-align:-8px;margin-right:10px}
 .slotrow .num .ico{margin:0;width:26px;height:26px}.slotrow .num:has(.ico) .nn{display:none}.isel-on .slotrow .num .ico{display:none}.isel-on .slotrow .num .nn{display:inline}.setinfo .ico{width:18px;height:18px;vertical-align:-4px}
 .tag.aut{background:color-mix(in srgb,var(--aut,var(--acc)) 14%,transparent);border-color:color-mix(in srgb,var(--aut,var(--acc)) 40%,transparent);color:var(--autt,var(--acc));font-size:12px;padding:2px 8px}
@@ -898,7 +899,7 @@ function renderList(){
  const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value,s=$("fs").value;
  const r=all().filter(b=>(!p||b.path===p)&&(!s||(s==="import")===(b.quelle==="import"))&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
  {const n=all().length;$("b-cnt").textContent=n?(r.length<n?r.length+" von ":"")+n+" Build"+(n===1?"":"s"):""}
- $("list").innerHTML=r.length?r.map(b=>{const m=seenMark(b);return `<a class="card${m?" gs-on":""}" href="#build-${esc(b.id)}">${m}<div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta wns">${b.waffen.filter(Boolean).map(w=>wNm(w)).join('<span class="wplus">+</span>')}</div><div class="meta">${b.quelle==="import"?'<span class="tag imp">Import</span>':`<span class="tag aut">von ${esc(b.autor)}</span>`} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`}).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
+ $("list").innerHTML=r.length?r.map(b=>{const m=seenMark(b);return `<a class="card${m?" gs-on":""}" href="#build-${esc(b.id)}">${m}<div class="path">${pathB(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta wns">${b.waffen.filter(Boolean).map(w=>wNm(w)).join('<span class="wplus">+</span>')}</div><div class="meta">${b.quelle==="import"?'<span class="tag imp">Import</span>':`<span class="tag aut">von ${esc(b.autor)}</span>`} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`}).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
 }
 ["q","fp","ft","fs"].forEach(i=>$(i).addEventListener("input",renderList));
 
@@ -942,6 +943,10 @@ const MYS={
 "Ghostly Steps":["Support","Cuts ground dodge Endurance cost by 40% and extends Untargetable."],
 "Honking Havoc":["Support","Summons a goose for area damage that inflicts Breath-hold."],
 "Veil of Stillness":["Support","Makes you harder for enemies to detect for a short time."],};
+// Martial-Path-Abzeichen wie im Spiel: Farbe + Familien-Symbol + Pfad-Symbol (Icons in Tabelle icons, key path:...)
+const PCOL={Bellstrike:"#3f5f8f",Stonesplit:"#83463f",Silkbind:"#55705a",Bamboocut:"#665a85"};
+const PROLE={"Bellstrike - Umbra":"DPS Melee Combat","Bellstrike - Splendor":"DPS Melee Combat","Bellstrike - Bolt":"DPS Melee Combat","Stonesplit - Might":"Tank Melee Combat","Stonesplit - Strength":"DPS Melee Combat","Silkbind - Jade":"DPS Ranged Combat","Silkbind - Deluge":"Heal Ranged Combat","Silkbind - Wings":"Buff Ranged Combat","Bamboocut - Wind":"DPS Melee Combat","Bamboocut - Dust":"DPS Ranged Combat","Bamboocut - Kite":"DPS Melee Combat","Bamboocut - Draught":"DMG Melee Combat"};
+const pathB=(p,role)=>{const f=String(p||"").split(" - ")[0];if(!PCOL[f])return esc(p||"");const ic=ico("path:"+f,"pf")+ico("path:"+p);return `${ic?`<span class="pb" style="--pc:${PCOL[f]}" title="${esc(PROLE[p]||"")}">${ic}</span>`:""}${esc(p)}${role&&PROLE[p]?` <span class="prole">· ${PROLE[p]}</span>`:""}`};
 const ico=(k,cls="")=>ICONS[k]?`<span class="ico ${cls}" style="--m:url(${ICONS[k]})" aria-hidden="true"></span>`:"";
 const slotCards=(arr,kind)=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico(kind+":"+x.name)}${esc(x.name)}${kind==="ms"?"":rarB(x.name)}${tierB(x.tier)}</b>${badge(x.prio)}</div>${kind!=="ms"?tierList(x.name,x.tier):""}${x.prio!=="must"&&x.alt?`<div class="meta">Alternative: ${esc(x.alt)}${kind==="ms"?"":rarB(x.alt)}${tierB(x.altTier)}</div>${kind!=="ms"&&IWT[x.alt]?tierList(x.alt,x.altTier):""}`:""}</div>`).join("")||'<p class="meta">Nichts eingetragen.</p>';
 function renderDetail(id){
@@ -951,7 +956,7 @@ function renderDetail(id){
  markSeen(b);
  const link=/^https:\/\//.test(b.link)?b.link:"";
  $("v-detail").innerHTML=`<p><a href="#builds">← Alle Builds</a></p>
- <div class="path">${esc(b.path)}</div><h1>${esc(b.titel)}</h1>
+ <div class="path">${pathB(b.path,1)}</div><h1>${esc(b.titel)}</h1>
  <div class="row"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> Quelle: ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:"extern"}`:`<span class="tag aut">von ${esc(b.autor)}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
  <p class="row" style="margin-top:14px">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Im Build-Planer öffnen ↗</a>`:""}${mine?'<button id="d-edit">Bearbeiten</button><button id="d-del">Löschen</button>':""}</p>
  <p class="small" id="d-msg"></p>
@@ -1599,7 +1604,7 @@ function renderLex(){
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
    for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
     html+=`<article class="card lx"><div class="lxh"><h3>${d?wSvg(d[0],"wi lxw"):""}${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
-    <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${partner?esc(partner):"–"}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
+    <dl class="lxd"><dt>Martial Path</dt><dd>${pathB(p,1)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${partner?esc(partner):"–"}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
   html+="</div>";
  }else if(lexTab==="ms"){
   const names=[...new Set([...G.mystic,...Object.keys(MYS)])].sort((a,b)=>mso(a)-mso(b)||a.localeCompare(b));
@@ -1612,7 +1617,7 @@ function renderLex(){
   names.sort((a,b)=>(order[IWD[a]?.[0]]??3)-(order[IWD[b]?.[0]]??3)||a.localeCompare(b));
   for(const name of names){const d=IWD[name],p=IW2P[name]||"Universal";
    if(fv&&fv!==p)continue;if(rv&&rv!==(d?.[0]||""))continue;if(!hit(name,p,d?d.join(" "):"",(IWT[name]||[]).join(" ")))continue;n++;
-   html+=`<article class="card lx"><div class="lxh"><h3>${ico("iw:"+name,"lg")}${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${esc(p)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${tierList(name)}${oldBtn("Inner Way",name)}</article>`}
+   html+=`<article class="card lx"><div class="lxh"><h3>${ico("iw:"+name,"lg")}${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${pathB(p,1)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${tierList(name)}${oldBtn("Inner Way",name)}</article>`}
   html=`<div class="grid">${html}</div>`;
  }
  $("lx-out").innerHTML=n?html:'<p class="meta">Keine Treffer.</p>';
