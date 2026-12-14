@@ -210,7 +210,7 @@ details.card summary{cursor:pointer}
 .gi{display:inline-flex;align-items:center;gap:3px;color:var(--acc);vertical-align:-4px;margin-right:6px}.gi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.sl>.gi{margin-bottom:2px}.rollv{display:flex;align-items:center;gap:4px}.rollv .gi{min-width:46px}
 .rollgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:760px){.rollgrid{grid-template-columns:1fr}}
 .stats-l.nope{list-style:none;padding-left:0}.stats-l.nope li::before{content:"✕ ";color:var(--hott)}
-.statcol[data-k=nicht] h4{color:var(--hott)}
+.statcol[data-k=nicht] h4{color:var(--hott)}.st-row[draggable]{cursor:default}.st-grip{cursor:grab}.st-row.dragging{opacity:.4}.st-row.over{outline:2px dashed var(--acc);outline-offset:2px;border-radius:10px}.st-mv[disabled]{opacity:.35}
 #capov{position:fixed;inset:0;z-index:80;background:var(--veil);backdrop-filter:blur(3px);display:grid;place-items:center;cursor:crosshair;user-select:none}
 #capov>div{display:grid;gap:8px;text-align:center;padding:28px 36px;border-radius:20px;border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);background:var(--pop);box-shadow:0 0 40px color-mix(in srgb,var(--acc) 18%,transparent)}#capov b{font-size:20px}#capov span{color:var(--mute);font-size:14px}
 .msel{width:auto;min-height:34px;padding:4px 8px;font-size:13px;margin-left:6px}
@@ -375,7 +375,7 @@ details.card summary{cursor:pointer}
 
 <div class="card fs"><h3>Gear-Sets</h3><p class="small">Wähle die Sets und ob du den 2er- oder 4er-Bonus meinst. Der Bonus wird direkt angezeigt.</p><div class="setcols"><div><p class="meta setcol-h">Weapon / Accessory</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Weapon-Set</button></div><div><p class="meta setcol-h">Rüstung</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Armor-Set</button></div></div></div>
 
-<div class="card fs"><h3>Stats</h3><p class="small">Pro Ausrüstungsart beliebig viele Stats, wichtigster zuerst. Unter „Nicht erwünscht“ Substats, die man nicht haben will.</p><div id="n-stats" class="statgrid"></div><div class="rollgrid"><div><label for="n-rw">Letzter Wert Weapon/Accessory (Attunement)</label><select id="n-rw"></select></div><div><label for="n-ra">Letzter Wert Armor (Attunement)</label><select id="n-ra"></select></div></div></div>
+<div class="card fs"><h3>Stats</h3><p class="small">Substats unabhängig von der Ausrüstung, wichtigster zuerst. Reihenfolge per ↑ ↓ oder Ziehen an der Nummer. Unter „Nicht erwünscht“ Substats, die man nicht haben will. Nur das Attunement ist nach Ausrüstung getrennt.</p><div id="n-stats" class="statgrid"></div><div class="rollgrid"><div><label for="n-rw">Letzter Wert Weapon/Accessory (Attunement)</label><select id="n-rw"></select></div><div><label for="n-ra">Letzter Wert Armor (Attunement)</label><select id="n-ra"></select></div></div></div>
 
 <div class="card fs"><h3>Rotationen</h3><div id="n-rot"></div><button type="button" id="n-rot-add">+ Rotation hinzufügen</button></div>
 
@@ -653,7 +653,10 @@ const HEAL=["Attribute Healing","Critical Healing Bonus","Physical Healing Bonus
 const GSVG={w:'<path d="M20 4l-1 4.5-8.2 8.2-3.5-3.5L15.5 5zM5.8 12.2l6 6M8.2 15.8L4.6 19.4"/><circle cx="4" cy="20" r=".9"/>',a:'<path d="M12 3a2.6 2.6 0 0 1 0 5.2A2.6 2.6 0 0 1 12 3zM12 8.2v1.3"/><circle cx="12" cy="15" r="5.2"/><circle cx="12" cy="15" r="1.8"/>',r:'<path d="M8.5 3.5L12 5.5l3.5-2 4 2.5-1.5 4.5.5 9.5H6.5l.5-9.5L5.5 6zM12 5.5V20M7 13h10"/>'};
 const gIco=(keys,label)=>`<span class="gi" role="img" aria-label="${label}" title="${label}">${keys.map(k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${GSVG[k]}</svg>`).join("")}</span>`;
 const GICO={waffe:gIco(["w"],"Weapon"),schmuck:gIco(["a"],"Accessory (Pendant, Disc)"),ruestung:gIco(["r"],"Armor"),wa:gIco(["w","a"],"Weapon/Accessory")};
-const STATCATS=[["waffe","Weapon",OFF],["schmuck","Accessory (Pendant, Disc)",OFF.concat(DEFS,HEAL)],["ruestung","Armor",OFF.concat(DEFS,HEAL)],["nicht","Nicht erwünscht",OFF.concat(DEFS,HEAL)]];
+const STATPOOL=[...new Set(OFF.concat(DEFS,HEAL))];
+const STATCATS=[["liste","Stats (Priorität)",STATPOOL],["nicht","Nicht erwünscht",STATPOOL]];
+// Stats normalisieren: neues Format {liste,nicht}; altes {waffe,schmuck,ruestung,bogen,nicht} oder Array wird zusammengeführt (ohne Duplikate, Reihenfolge Weapon, Accessory, Armor)
+const normStats=x=>{const u=a=>[...new Set((a||[]).filter(Boolean))];if(Array.isArray(x))return {liste:u(x),nicht:[]};x=x||{};if(Array.isArray(x.liste))return {liste:u(x.liste),nicht:u(x.nicht)};return {liste:u([].concat(x.waffe||[],x.schmuck||[],x.ruestung||[],x.bogen||[])),nicht:u(x.nicht)}};
 // Letzter Wert (Attunement) – Auswahl
 const ROLLW=["Physical Penetration","Formless Penetration","Bellstrike Penetration","Bamboocut Penetration","Silkbind Penetration","Stonesplit Penetration","Physical Resistance"];
 const ROLLA=[...G.paths.flatMap(p=>p[1]).flatMap(w=>[w+" Charged Skill DMG Boost",w+" Martial Art Skill DMG Boost",w+" Special Skill DMG Boost"]),"Panacea Fan Martial Art Skill Healing Boost","Panacea Fan Special Skill Healing Boost","Mortal Rope Dart Rodent DMG Boost","Boss DMG Boost","Bleeding DMG Boost","All Martial Arts DMG Boost"];
@@ -665,7 +668,7 @@ const msOpts=sel=>opt("","Mystic Skill wählen",!sel)+G.mystic.map(n=>opt(n,n,n=
 const listOpts=(arr,ph,sel)=>opt("",ph,!sel)+arr.map(n=>opt(n,n,n===sel)).join("");
 const actOpts=()=>ACTS.filter(a=>!a[0].startsWith("team_")).concat(ACTS.filter(a=>a[0].startsWith("team_"))).map(([a,n])=>opt(a,n)).join("");
 
-const fromRow=r=>{const d=r.daten||{};return {id:r.id,quelle:r.quelle||"user",quelle_url:d.quelle_url||"",owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],sets:d.sets||(d.gear||[]).filter(Boolean).map(n=>({name:n,teile:4})),stats:Array.isArray(d.stats)?{waffe:d.stats}:(d.stats||{}),rot:d.rot||[],roll:d.roll||{},tipp:d.tipp||"",geaendert:r.geaendert_am}};
+const fromRow=r=>{const d=r.daten||{};return {id:r.id,quelle:r.quelle||"user",quelle_url:d.quelle_url||"",owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],sets:d.sets||(d.gear||[]).filter(Boolean).map(n=>({name:n,teile:4})),stats:normStats(d.stats),rot:d.rot||[],roll:d.roll||{},tipp:d.tipp||"",geaendert:r.geaendert_am}};
 
 // Liste
 $("fp").innerHTML='<option value="">Alle</option>'+PATHS.map(p=>`<option>${p}</option>`).join("");
@@ -730,7 +733,7 @@ function renderDetail(id){
   <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${setInfo(x.name,x.teile)}</div></div>`).join(""):'<p class="meta">Nichts eingetragen.</p>'}</div>
   <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
   <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>
-  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${(sc=>sc.map(([k,n])=>`<div class="sl">${k==="nicht"?`<span class="meta">${n}</span>`:sc.length>1?GICO[k]:""}${k==="nicht"?`<ul class="stats-l nope">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ul>`:`<ol class="stats-l">${b.stats[k].map(v=>`<li>${esc(v)}</li>`).join("")}</ol>`}</div>`).join(""))(STATCATS.filter(([k])=>b.stats[k]?.length))}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Letzter Wert (Attunement)</span>${b.roll.waffe?`<div class="rollv">${GICO.wa}<b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div class="rollv">${GICO.ruestung}<b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}${!STATCATS.some(([k])=>b.stats[k]?.length)&&!b.roll.waffe&&!b.roll.ruestung?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
+  <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${b.stats.liste.length?`<div class="sl"><span class="meta">Priorität (wichtigster zuerst)</span><ol class="stats-l">${b.stats.liste.map(v=>`<li>${esc(v)}</li>`).join("")}</ol></div>`:""}${b.stats.nicht.length?`<div class="sl"><span class="meta">Nicht erwünscht</span><ul class="stats-l nope">${b.stats.nicht.map(v=>`<li>${esc(v)}</li>`).join("")}</ul></div>`:""}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Letzter Wert (Attunement)</span>${b.roll.waffe?`<div class="rollv">${GICO.wa}<b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div class="rollv">${GICO.ruestung}<b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}${!b.stats.liste.length&&!b.stats.nicht.length&&!b.roll.waffe&&!b.roll.ruestung?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
  </div>
  <h2 style="margin-top:32px">Rotationen</h2>
  ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:14px">${(cx=>r.s.map((a,j)=>keyChip(a,"",cx[j])).join('<span class="arrow">→</span>'))(stepCtx(r.s,b))}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
@@ -835,12 +838,21 @@ function drawSets(){
  });
 }
 document.querySelectorAll(".set-add").forEach(b=>b.addEventListener("click",()=>{fSets.push({name:"",teile:4,side:b.dataset.side});drawSets()}));
+let stDrag=null;
 function drawStats(){
- $("n-stats").innerHTML=STATCATS.map(([k,n,pool])=>`<div class="statcol" data-k="${k}"><h4>${n}</h4>${(fStats[k]||[]).map((v,i)=>`<div class="row st-row"><span class="num">${i+1}</span><select class="st" data-i="${i}" aria-label="${n} Stat ${i+1}" style="flex:1">${listOpts(pool,"Stat wählen",v)}</select><button type="button" class="x st-del" data-i="${i}" aria-label="Stat entfernen">×</button></div>`).join("")}<button type="button" class="st-add">+ Stat</button></div>`).join("");
+ $("n-stats").innerHTML=STATCATS.map(([k,n,pool])=>{const l=fStats[k]||[],ord=k==="liste";return `<div class="statcol" data-k="${k}"><h4>${n}</h4>${l.map((v,i)=>`<div class="row st-row" ${ord?`draggable="true"`:""} data-i="${i}">${ord?`<span class="num st-grip" title="Ziehen zum Sortieren">${i+1}</span>`:""}<select class="st" data-i="${i}" aria-label="${n} ${i+1}" style="flex:1">${listOpts(!v||pool.includes(v)?pool:[v,...pool],"Stat wählen",v)}</select>${ord?`<button type="button" class="x st-mv" data-i="${i}" data-d="-1" aria-label="Nach oben" ${i?"":"disabled"}>↑</button><button type="button" class="x st-mv" data-i="${i}" data-d="1" aria-label="Nach unten" ${i<l.length-1?"":"disabled"}>↓</button>`:""}<button type="button" class="x st-del" data-i="${i}" aria-label="Stat entfernen">×</button></div>`).join("")}<button type="button" class="st-add">+ Stat</button></div>`}).join("");
  document.querySelectorAll(".statcol").forEach(c=>{const k=c.dataset.k;
   c.querySelectorAll(".st").forEach(s=>s.onchange=()=>{fStats[k][+s.dataset.i]=s.value});
   c.querySelectorAll(".st-del").forEach(b=>b.onclick=()=>{fStats[k].splice(+b.dataset.i,1);drawStats()});
+  c.querySelectorAll(".st-mv").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=i+ +b.dataset.d,l=fStats[k];if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];drawStats();const f=document.querySelector(`.statcol[data-k="${k}"] .st-mv[data-i="${j}"][data-d="${b.dataset.d}"]:not([disabled])`)||document.querySelector(`.statcol[data-k="${k}"] .st[data-i="${j}"]`);f&&f.focus()});
   c.querySelector(".st-add").onclick=()=>{(fStats[k]=fStats[k]||[]).push("");drawStats();const l=[...document.querySelectorAll(`.statcol[data-k="${k}"] .st`)].pop();l&&l.focus()};
+  if(k==="liste")c.querySelectorAll(".st-row").forEach(r=>{
+   r.ondragstart=e=>{if(e.target.closest("select,button"))return;stDrag=+r.dataset.i;e.dataTransfer.setData("text/plain","st");e.dataTransfer.effectAllowed="move";r.classList.add("dragging")};
+   r.ondragend=()=>{r.classList.remove("dragging");stDrag=null};
+   r.ondragover=e=>{if(stDrag===null)return;e.preventDefault();r.classList.add("over")};
+   r.ondragleave=()=>r.classList.remove("over");
+   r.ondrop=e=>{e.preventDefault();r.classList.remove("over");if(stDrag===null)return;const l=fStats.liste,to=+r.dataset.i;const [x]=l.splice(stDrag,1);l.splice(to,0,x);stDrag=null;drawStats()};
+  });
  });
 }
 function fillForm(b){
@@ -852,7 +864,7 @@ function fillForm(b){
  $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
  $("n-ms").innerHTML=[0,1,2,3].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();
  fSets=b?JSON.parse(JSON.stringify(b.sets)):[{name:"",teile:4,side:"w"},{name:"",teile:4,side:"a"}];drawSets();
- fStats=b?JSON.parse(JSON.stringify(b.stats)):{};drawStats();
+ fStats=b?normStats(b.stats):{liste:[],nicht:[]};drawStats();
  rots=b?JSON.parse(JSON.stringify(b.rot)):[{name:"",s:[]}];drawRots();
 }
 function renderForm(){
@@ -873,7 +885,7 @@ $("nf").addEventListener("submit",async e=>{
  if(!w1||!w2){$("n-msg").textContent="Bitte beide Waffen wählen.";return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:r.s})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||"Mitglied",martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
-  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:Object.fromEntries(STATCATS.map(([k])=>[k,(fStats[k]||[]).filter(Boolean)]).filter(x=>x[1].length)),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:formLink}};
+  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:formLink}};
  $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
  const {data,error}=await q;
