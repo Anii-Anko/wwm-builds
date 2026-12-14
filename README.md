@@ -57,7 +57,7 @@ Mit **Build speichern** ist er für alle Mitglieder sichtbar.
 Im Build-Formular unter **Rotationen** (oder unter *Meine Rotationen*):
 - Aktionen oben in der Leiste **anklicken** oder **per Drag & Drop** in die Rotation ziehen. Die Leiste zeigt deine eigenen Tasten.
 - **Halten**: Bei Angriffen pro Schritt zwischen *tippen* und *halten* umschalten.
-- **Abschnitte**: Eine Rotation kann aus mehreren Abschnitten bestehen, z. B. *Opener*, Zwischenschritte und *Loop*. Pro Abschnitt umschalten zwischen **→ einmalig** und **↻ wird wiederholt**. Abschnitte lassen sich mit ↑ ↓ verschieben.
+- **Abschnitte**: Eine Rotation kann aus mehreren Abschnitten bestehen, z. B. *Opener*, Zwischenschritte und *Loop*. Pro Abschnitt umschalten zwischen **→ einmalig** und **↻ wird wiederholt**. Abschnitte lassen sich mit ↑ ↓ verschieben. Unter dem Abschnittsnamen kann optional eine **Erklärung** stehen; sie erscheint beim Build und im Trainer.
 - Unter jedem Schritt steht, mit welchem Waffentyp er läuft (Start mit Weapon 1, *Switch Weapon* wechselt).
 
 ## Rotations-Trainer
