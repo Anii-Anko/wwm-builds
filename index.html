@@ -59,6 +59,7 @@ header.band{padding-block:14px}header{position:sticky;top:0;z-index:5;background
 nav{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 nav a{text-decoration:none;padding:8px 14px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center;color:var(--mute);font-weight:500;font-size:15px;transition:color .15s,background .15s}
 nav a:hover{color:var(--ink)}
+.navn{margin-left:6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--hot);color:#fff;font-size:11.5px;font-weight:700;line-height:19px;text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box}.navn.hide{display:none}
 nav a.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
 #auth{margin-left:auto}
 #auth span{font-size:14px;color:var(--mute)}
@@ -369,7 +370,7 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 <a href="#rotationen">Meine Rotationen</a>
 <a href="#trainer">Trainer</a>
 <a href="#lexikon">Lexikon</a>
-<a href="#feedback">Feedback</a>
+<a href="#feedback">Feedback<span id="fb-n" class="navn hide" title="Offene Tickets (neu oder in Arbeit)"></span></a>
 </nav>
 <div class="hdr-r"><div id="auth" class="row"></div><a id="help-b0" class="btn setb" href="#anleitung" title="Anleitung" aria-label="Anleitung"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></a><button id="thm" class="thm" type="button" aria-label="Hell/Dunkel umschalten" title="Hell/Dunkel umschalten"></button></div>
 </div>
@@ -650,6 +651,12 @@ async function loadBuilds(){
 
 let isAdmin=false;
 const FBST=["neu","in Arbeit","erledigt"];
+// Zähler offener Tickets (alles außer „erledigt“) am Menüpunkt Feedback
+function fbBadge(n){const b=$("fb-n");if(!b)return;b.textContent=n>99?"99+":String(n||0);b.classList.toggle("hide",!n);b.title=n+" offene"+(n===1?"s Ticket":" Tickets")+" (neu oder in Arbeit)"}
+let fbCntAt=0;
+async function fbCount(){if(!sb||!user||!member)return;fbCntAt=Date.now();const {count,error}=await sb.from("feedback").select("id",{count:"exact",head:true}).neq("status","erledigt");if(!error)fbBadge(count||0)}
+setInterval(()=>{if(!document.hidden)fbCount()},180000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-fbCntAt>60000)fbCount()});
 async function loadFeedback(){
  if(!sb)return;
  const {data:adm}=await sb.rpc("ist_admin");isAdmin=!!adm;
@@ -657,7 +664,7 @@ async function loadFeedback(){
  if(error){$("fb-list").innerHTML=`<p class="meta">Einträge konnten nicht geladen werden: ${esc(error.message)}</p>`;return}
  fbData=data||[];
  const lk=await sb.from("feedback_likes").select("feedback_id,user_id");
- fbLikes=lk.error?null:lk.data||[];$("fb-so-w").classList.toggle("hide",!fbLikes);drawFeedback()}
+ fbBadge(fbData.filter(f=>f.status!=="erledigt").length);fbLikes=lk.error?null:lk.data||[];$("fb-so-w").classList.toggle("hide",!fbLikes);drawFeedback()}
 let fbData=[],fbLikes=null;
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
 const fbCnt=id=>fbLikes?fbLikes.filter(l=>l.feedback_id===id).length:0;
@@ -672,7 +679,7 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
   fbLikes=on?fbLikes.filter(l=>!(l.feedback_id===id&&l.user_id===user.id)):[...fbLikes,{feedback_id:id,user_id:user.id}];paint();
   const {error}=on?await sb.from("feedback_likes").delete().eq("feedback_id",id).eq("user_id",user.id):await sb.from("feedback_likes").insert({feedback_id:id});
   if(error){fbLikes=bak;paint();alertMsg("Like fehlgeschlagen: "+error.message)}});
- document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value;s.className="fb-st st-"+FBST.indexOf(s.value)}});
+ document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value;fbBadge(fbData.filter(f=>f.status!=="erledigt").length);s.className="fb-st st-"+FBST.indexOf(s.value)}});
 }
 ["fb-q","fb-fk","fb-fa","fb-fs","fb-so"].forEach(id=>$(id).addEventListener("input",drawFeedback));
 const alertMsg=m=>{$("fb-msg").textContent=m};
@@ -1508,7 +1515,7 @@ function route(){
  if(v==="rotationen")drawPRots();
  if(v==="trainer"){fillSel();kbNote()}
  if(v==="lexikon"){lexFilters();renderLex()}
- if(v==="feedback"){$("fb-msg").textContent="";loadFeedback()}
+ if(v==="feedback"){$("fb-msg").textContent="";loadFeedback()}else fbCount()
 }
 // Einstellungen: Abschnitt anspringen (unter der Kopfleiste); erster Abschnitt = Seitenanfang
 function setGo(id,smooth){const el=$(id);if(!el)return;const first=el===document.querySelector("#v-einstellungen .set-sec");const y=first?0:el.getBoundingClientRect().top+scrollY-document.querySelector("header").offsetHeight-12;scrollTo({top:y,behavior:smooth?"smooth":"auto"})}
