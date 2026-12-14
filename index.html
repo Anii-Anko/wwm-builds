@@ -146,7 +146,7 @@ ul.list li:last-child{border:0}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .stat b{display:block;font-family:var(--fh);font-size:30px;font-weight:600}
 .stat span{font-size:13px;color:var(--mute)}
-.msg{min-height:28px;margin:16px 0 0;font-size:17px}
+.msg{min-height:28px;margin:16px 0 0;font-size:17px}.trbar{display:flex;align-items:center;gap:14px;margin-top:16px}.trbar .msg{flex:1;margin:0;display:flex;align-items:center}.trbar #tr-go{flex:none;min-width:120px;justify-content:center}@media(max-width:560px){.trbar{flex-direction:column;align-items:stretch}}
 table{border-collapse:collapse;width:100%}
 td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 tr:last-child td{border-bottom:0}
@@ -513,12 +513,11 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 <div class="filters" id="tr-f" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
 <div><label for="tr-sel">Rotation</label><select id="tr-sel"></select></div>
 <div id="tr-absw" class="hide"><label for="tr-abs">Abschnitt</label><select id="tr-abs"></select></div>
-<div style="align-self:end"><button class="pri" id="tr-go" style="width:100%;justify-content:center">Start</button></div>
 </div>
 <div class="card trinfo" id="tr-info"></div>
 <div class="trainer" id="tr" tabindex="0">
 <div class="steps" id="tr-steps"></div>
-<p class="msg" id="tr-msg">Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu.</p>
+<div class="trbar"><p class="msg" id="tr-msg">Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu.</p><button type="button" class="pri" id="tr-go">Start</button></div>
 <div class="stats">
 <div class="stat"><b id="s-streak">0</b><span>fehlerfrei in Folge</span></div>
 <div class="stat"><b id="s-best">–</b><span>Bestzeit</span></div>
@@ -1379,8 +1378,8 @@ tr.addEventListener("keydown",e=>{if(!on||cap)return;e.preventDefault();if(e.rep
  if(MODS[e.key]){const {a}=step(seq[pos]);if(slots(a).some(z=>z.in===MODS[e.key]))press(MODS[e.key],"k:"+e.code);return}
  press(combo(e),"k:"+e.code)});
 tr.addEventListener("keyup",e=>{if(!on)return;e.preventDefault();release("k:"+e.code)});
-tr.addEventListener("mousedown",e=>{if(!on)return;e.preventDefault();tr.focus();press(mouseOf(e.button),"m:"+e.button)});
-tr.addEventListener("mouseup",e=>{if(!on)return;e.preventDefault();release("m:"+e.button)});
+tr.addEventListener("mousedown",e=>{if(!on||e.target.closest("#tr-go"))return;e.preventDefault();tr.focus();press(mouseOf(e.button),"m:"+e.button)});
+tr.addEventListener("mouseup",e=>{if(!on||e.target.closest("#tr-go"))return;e.preventDefault();release("m:"+e.button)});
 tr.addEventListener("wheel",e=>{if(!on)return;e.preventDefault();const n=performance.now();if(n-wheelT<250)return;wheelT=n;press(wheelOf(e),null)},{passive:false});
 tr.addEventListener("contextmenu",e=>{if(on)e.preventDefault()});
 tr.addEventListener("auxclick",e=>e.preventDefault());
