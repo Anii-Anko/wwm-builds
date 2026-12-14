@@ -523,8 +523,10 @@ const AN=Object.fromEntries(ACTS.map(a=>[a[0],a[1]]));
 const AH={swap:"Waffenwechsel mit Effekt",quick_swap:"Wechselt nur die Waffe, ohne Effekt (schneller)"};
 const ahT=a=>AH[a]?" – "+AH[a]:"";
 // Gruppen nur für die Anzeige in den Einstellungen (Reihenfolge = Anzeige)
-const KBG=[["Kampf",["light","heavy","defense","dodge","deflect"]],["Skills",["martial","special","dual","mystic_1","mystic_2","mystic_3","mystic_4","mystic_5","mystic_6","mystic_7","mystic_8","still_water"]],["Waffe & Bogen",["swap","quick_swap","bow","bow_shoot","bow_aim"]],["Ziel & Interaktion",["lock","execute"]],["Team",["team_1","team_2","team_3","team_4","team_5"]]];
-{const k=new Set(KBG.flatMap(g=>g[1]));const r=ACTS.map(a=>a[0]).filter(a=>!k.has(a));if(r.length)KBG.push(["Sonstiges",r])}
+const KBG=[["Kampf",["light","heavy","defense","dodge","deflect"]],["Skills",["martial","special","dual","mystic_1","mystic_2","mystic_3","mystic_4","mystic_5","mystic_6","mystic_7","mystic_8"]],["Waffenwechsel",["swap","quick_swap","bow"]],["Ziel & Interaktion",["lock","execute"]],["Team",["team_1","team_2","team_3","team_4","team_5"]]];
+// In den Einstellungen ausgeblendet (bleiben in ACTS, damit alte Rotationen/Profile weiter funktionieren)
+const NOKB=new Set(["still_water","bow_shoot","bow_aim"]);
+{const k=new Set(KBG.flatMap(g=>g[1]));const r=ACTS.map(a=>a[0]).filter(a=>!k.has(a)&&!NOKB.has(a));if(r.length)KBG.push(["Sonstiges",r])}
 const HOLD=400;
 const def=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:null,m:null}]));
 const STD=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:a[2]?{in:a[2],hold:false}:null,m:a[3]?{in:a[3],hold:false}:null}]));
@@ -998,12 +1000,12 @@ let delArm=false;
 function useP(id){KP.aktiv=id;ov=curP().ov;effKb();save();renderKbp();renderKb()}
 const KBH_ICO='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 // Dezenter Hinweis auf die eigene Tastaturbelegung (Trainer, Build-Ansicht, Rotations-Editor)
-function kbHint(){const n=ACTS.filter(([a])=>ov[a]).length;
+function kbHint(){const n=ACTS.filter(([a])=>ov[a]&&!NOKB.has(a)).length;
  if(n)return KBH_ICO+`<span>Eigene Belegung${KP.profile.length>1?` „${esc(curP().name||"Profil")}“`:""} aktiv · <a href="#tasten">ändern</a></span>`;
  if(ls.get("wwm-kbh-x",0))return "";
  return KBH_ICO+'<span><span class="kbhq">Tasten stimmen nicht? </span><a href="#tasten">Eigene Tastaturbelegung festlegen</a></span><button type="button" class="kbhx" data-kbhx title="Hinweis ausblenden" aria-label="Hinweis ausblenden">×</button>'}
 document.addEventListener("click",e=>{if(!e.target.closest("[data-kbhx]"))return;ls.set("wwm-kbh-x",1);document.querySelectorAll(".kbhint").forEach(x=>x.innerHTML=kbHint())});
-function kbNote(){document.querySelectorAll(".kbhint").forEach(x=>x.innerHTML=kbHint());const n=ACTS.filter(([a])=>ov[a]).length;const t=`Profil „${curP().name||"Profil"}“: `+(n?`eigene Belegung (${n} ${n===1?"Aktion":"Aktionen"} geändert, Rest = Standard).`:"Standardbelegung des Spiels. Ändere einzelne Aktionen, wenn du anders spielst.");document.querySelectorAll(".kbnote").forEach(e=>e.textContent=t);const c=$("kb-n");if(c){c.textContent=n?n+" geändert":"Standard";c.classList.toggle("on",!!n)}const r=$("kb-reset");if(r)r.disabled=!n}
+function kbNote(){document.querySelectorAll(".kbhint").forEach(x=>x.innerHTML=kbHint());const n=ACTS.filter(([a])=>ov[a]&&!NOKB.has(a)).length;const t=`Profil „${curP().name||"Profil"}“: `+(n?`eigene Belegung (${n} ${n===1?"Aktion":"Aktionen"} geändert, Rest = Standard).`:"Standardbelegung des Spiels. Ändere einzelne Aktionen, wenn du anders spielst.");document.querySelectorAll(".kbnote").forEach(e=>e.textContent=t);const c=$("kb-n");if(c){c.textContent=n?n+" geändert":"Standard";c.classList.toggle("on",!!n)}const r=$("kb-reset");if(r)r.disabled=!n}
 function slotHtml(a,t){const s=kb[a][t];const w=cap&&cap.a===a&&cap.t===t;
  return `<div class="slot"><button class="cap ${w?"wait":""}" data-a="${a}" data-t="${t}">${w?(t==="k"?"Taste drücken …":"Klicken / scrollen …"):(s?inputIcon(s.in,false):"—")}</button>${s?`<button class="x" data-clr="${a}|${t}" aria-label="Leeren">×</button>`:""}</div>`}
 const MLIST=["Maus links","Maus rechts","Mausrad-Klick","Maus 4","Maus 5","Mausrad hoch","Mausrad runter"];
