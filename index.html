@@ -87,7 +87,8 @@ input::placeholder,textarea::placeholder{color:var(--mute2)}
 select option{background:var(--pop)}
 label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
 .filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
-@media(max-width:640px){.filters{grid-template-columns:minmax(0,1fr)}}
+#fb-f{grid-template-columns:minmax(0,1fr) repeat(3,minmax(130px,auto))}
+@media(max-width:640px){.filters,#fb-f{grid-template-columns:minmax(0,1fr)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
 a.card{text-decoration:none;display:block;transition:transform .18s,border-color .18s,background .18s}
