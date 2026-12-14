@@ -246,7 +246,7 @@ details.card summary{cursor:pointer}
 .dropz.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .chip.st{cursor:grab;padding:4px 4px 4px 8px}.chip.st.dragging{opacity:.4}.chip.st .stn{font-size:13px}
 .hbtn{min-height:26px!important;padding:2px 8px!important;font-size:12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--mute);display:inline-flex;gap:4px;align-items:center}
-.hbtn svg{width:12px;height:12px}.chip.st.held{border-color:color-mix(in srgb,var(--warn) 50%,transparent)}.chip.st.cdf,.chip.st.held{border-color:color-mix(in srgb,var(--hot) 55%,transparent)}.chip.st.cdf .cbtn,.chip.st.held .hbtn:not(.cbtn){color:var(--hot)!important;border-color:color-mix(in srgb,var(--hot) 60%,transparent)!important;background:color-mix(in srgb,var(--hot) 12%,transparent)!important;font-weight:600}.cdm{display:inline-flex;vertical-align:-2px;margin-right:3px;color:var(--hot)}.cdm .hd{width:13px;height:13px}.trainer .key.now .cdm{color:var(--onacc)}.chip.st.held .hbtn{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.hbtn svg{width:12px;height:12px;flex:none}.hbtn{white-space:nowrap}.chip.st.held{border-color:color-mix(in srgb,var(--warn) 50%,transparent)}.chip.st.cdf,.chip.st.held{border-color:color-mix(in srgb,var(--hot) 55%,transparent)}.chip.st.cdf .cbtn,.chip.st.held .hbtn:not(.cbtn){color:var(--hot)!important;border-color:color-mix(in srgb,var(--hot) 60%,transparent)!important;background:color-mix(in srgb,var(--hot) 12%,transparent)!important;font-weight:600}.cdm{display:inline-flex;vertical-align:-2px;margin-right:3px;color:var(--hot)}.cdm .hd{width:13px;height:13px}.trainer .key.now .cdm{color:var(--onacc)}.chip.st.emp{border-color:color-mix(in srgb,var(--hot) 70%,transparent);box-shadow:inset 3px 0 0 var(--hot)}.chip.st.emp .ebtn{color:var(--hot)!important;border-color:color-mix(in srgb,var(--hot) 60%,transparent)!important;background:color-mix(in srgb,var(--hot) 12%,transparent)!important;font-weight:600}.key.emp{border-color:var(--hot);box-shadow:0 3px 0 var(--kshadow),inset 0 0 0 1px var(--hot)}.emb{display:inline-flex;align-items:center;gap:2px;margin-top:2px;padding:0 5px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,transparent);border:1px solid color-mix(in srgb,var(--hot) 45%,transparent);line-height:1.5}.emb .hd{width:11px;height:11px}.trainer .key.now .emb{color:var(--onacc);border-color:currentColor;background:transparent}.trainer .key.now.emp{box-shadow:0 10px 30px color-mix(in srgb,var(--hot) 40%,transparent),inset 0 0 0 2px var(--hot)}.chip.st.held .hbtn{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
 :root{--info:#6fa8e6}:root[data-theme=light]{--info:#2f5f9e}
 .st-0,.st-1,.st-2{font-weight:600}
 .tag.st-0,.fb-st.st-0{color:var(--info);background:color-mix(in srgb,var(--info) 15%,transparent);border-color:color-mix(in srgb,var(--info) 45%,transparent)}
@@ -592,7 +592,12 @@ const all=()=>builds;
 let authReady=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const step=x=>{const [a,h]=String(x).split(":");return {a,h:h==="h"&&a!=="martial"&&!a.startsWith("mystic"),c:a==="deflect"&&h==="c"}};
+const EMPA=new Set(["martial","special"]);
+const step=x=>{const [a,...f]=String(x).split(":");return {a,h:f.includes("h")&&a!=="martial"&&!a.startsWith("mystic"),c:a==="deflect"&&f.includes("c"),e:EMPA.has(a)&&f.includes("e")}};
+// Schritt wieder als Text: "a", "a:h", "deflect:c", "special:h:e" (e = Empowered, durch vorherigen Buff verändert)
+const mkStep=(a,o)=>a+(o.h?":h":"")+(o.c?":c":"")+(o.e&&EMPA.has(a)?":e":"");
+const empSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8c.4 2.3 3.9 3.8 3.9 7.4A3.9 3.9 0 0 1 8 13.2a3.9 3.9 0 0 1-3.9-4c0-1.7.9-2.6 1.6-3.3.1 1.3.7 2 1.4 2.3C7 6 7.3 3.7 8 1.8z"/></svg>';
+const empB='<span class="emb" title="Empowered: Skill ist durch vorherigen Buff verändert">'+empSvg+'Empowered</span>';
 // Deflection kann als „Cancel Deflect“ markiert werden (Schritt "deflect:c", gleiche Taste)
 const stepNm=x=>{const {a,c}=step(x);return c?"Cancel Deflect":AN[a]||a};
 const cdSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.8 6.5h6.7a3.5 3.5 0 0 1 0 7H7"/></svg>';
@@ -629,9 +634,9 @@ function inputIcon(v,hold){if(!v)return '<kbd class="kc none">?</kbd>';
  const m=MS[v];const lab=m==="L"?"L":m==="R"?"R":m==="4"?"M4":m==="5"?"M5":m==="U"?"Rad ↑":m==="D"?"Rad ↓":m==="M"?"Rad":"";
  const ic=m?`<span class="mi">${mouseSvg(m)}${lab?`<em>${lab}</em>`:""}</span>`:v.split("+").map(kc).join('<span class="plus">+</span>');
  return `<span class="ii" title="${esc(v)}${hold?" (halten)":""}">${ic}${hold?`<span class="hb">${holdSvg}halten</span>`:""}</span>`}
-function keyChip(x,cls="",sub=""){const {a,h,c}=step(x);const s=slots(a);if(c)cls+=" cdf";
+function keyChip(x,cls="",sub=""){const {a,h,c,e}=step(x);const s=slots(a);if(c)cls+=" cdf";if(e)cls+=" emp";
  const body=s.length?s.map(z=>inputIcon(z.in,h)).join('<span class="or">oder</span>'):inputIcon("",false);
- return `<span class="key ${cls}"${AH[a]?` title="${esc(AN[a]+ahT(a))}"`:""}><span class="kg">${body}</span><small>${c?`<span class="cdm">${cdSvg}</span>`:""}${esc(stepNm(x))}</small>${sub&&(sub.t||typeof sub==="string")?`<em class="ctx">${sub.i||""}<span>${esc(sub.t??sub)}</span></em>`:""}</span>`}
+ return `<span class="key ${cls}"${AH[a]?` title="${esc(AN[a]+ahT(a))}"`:""}><span class="kg">${body}</span><small>${c?`<span class="cdm">${cdSvg}</span>`:""}${esc(stepNm(x))}</small>${e?empB:""}${sub&&(sub.t||typeof sub==="string")?`<em class="ctx">${sub.i||""}<span>${esc(sub.t??sub)}</span></em>`:""}</span>`}
 
 // Datenbank
 async function loadBuilds(){
@@ -919,7 +924,7 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
  const tb=toolActs(R,X).map(([a,n])=>{const sl=slots(a)[0];return `<button type="button" class="tool ${sl?"":"unb"}" draggable="true" data-act="${a}" title="${esc(n+ahT(a))}${sl?"":" – noch nicht belegt"}">${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}<small>${esc(n)}</small></button>`}).join("");
  const unb=toolActs(R,X).some(([a])=>!slots(a).length);
  const ctxB=r=>X?{waffen:r.w||[],ms:[]}:{waffen:[$("n-w1").value,$("n-w2").value],ms:readSlots("ms")};
- const chip=(x,si,c)=>{const {a,h,c:cd}=step(x);const sl=slots(a)[0];return `<span class="chip st ${h?"held":""} ${cd?"cdf":""}" draggable="true" data-s="${si}">${c&&c.i?`<span class="cxi" title="${esc(c.t)}">${c.i}</span>`:""}${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}<span class="stn">${esc(stepNm(x))}</span>${a==="deflect"?`<button type="button" class="hbtn cbtn" data-s="${si}" aria-pressed="${cd}" title="Zwischen Deflection und Cancel Deflect umschalten">${cdSvg}${cd?"Cancel":"Deflect"}</button>`:""}${ATK.has(a)||h?`<button type="button" class="hbtn" data-s="${si}" aria-pressed="${h}" title="Taste halten an/aus">${holdSvg}${h?"halten":"tippen"}</button>`:""}<button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`};
+ const chip=(x,si,c)=>{const {a,h,c:cd,e:em}=step(x);const sl=slots(a)[0];return `<span class="chip st ${h?"held":""} ${cd?"cdf":""} ${em?"emp":""}" draggable="true" data-s="${si}">${c&&c.i?`<span class="cxi" title="${esc(c.t)}">${c.i}</span>`:""}${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}<span class="stn">${esc(stepNm(x))}</span>${a==="deflect"?`<button type="button" class="hbtn cbtn" data-s="${si}" aria-pressed="${cd}" title="Zwischen Deflection und Cancel Deflect umschalten">${cdSvg}${cd?"Cancel":"Deflect"}</button>`:""}${EMPA.has(a)?`<button type="button" class="hbtn ebtn" data-s="${si}" aria-pressed="${em}" title="Empowered: Skill ist durch vorherigen Buff verändert (an/aus)">${empSvg}Empowered</button>`:""}${ATK.has(a)||h?`<button type="button" class="hbtn" data-s="${si}" aria-pressed="${h}" title="Taste halten an/aus">${holdSvg}${h?"halten":"tippen"}</button>`:""}<button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`};
  box.innerHTML=`<div class="toolbar-w"><p class="small" style="margin:0 0 8px">Aktion in einen Abschnitt ziehen oder anklicken (fügt sie dem markierten Abschnitt hinzu).${unb?' Mit ? = noch nicht belegt, <a href="#tasten">Tastaturbelegung</a>.':""}</p><p class="kbhint">${kbHint()}</p><div class="toolbar">${tb}</div></div>`+
  R.map((r,ri)=>{const S=secs(r.s),M=multi(S),cx=stepCtx(onlySteps(r.s),ctxB(r));let o=0;const ak=Math.min(RK[el]||0,S.length-1);
   return `<div class="rotbox ${ri===rotActive?"act":""}" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="Name, z. B. Boss Single Target" aria-label="Name der Rotation" style="flex:1">${X?X.html(r,ri):""}<button type="button" class="x r-del" aria-label="Rotation entfernen">×</button></div>
@@ -946,8 +951,9 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
    if(q(".k-dn"))q(".k-dn").onclick=()=>{upd(ri,S=>{[S[ki+1],S[ki]]=[S[ki],S[ki+1]]});RK[el]=ki+1;redraw()};
    if(q(".k-del"))q(".k-del").onclick=()=>{upd(ri,S=>{S.splice(ki,1)});RK[el]=Math.max(0,ki-1);redraw()};
    sx.querySelectorAll(".c-del").forEach(c=>c.onclick=()=>{upd(ri,S=>{S[ki].s.splice(+c.dataset.s,1)});redraw()});
-   sx.querySelectorAll(".hbtn:not(.cbtn)").forEach(c=>c.onclick=()=>{const i=+c.dataset.s;upd(ri,S=>{const {a,h}=step(S[ki].s[i]);S[ki].s[i]=a+(h?"":":h")});redraw()});
-   sx.querySelectorAll(".cbtn").forEach(c=>c.onclick=()=>{const i=+c.dataset.s;upd(ri,S=>{const {a,c:cd}=step(S[ki].s[i]);S[ki].s[i]=a+(cd?"":":c")});redraw()});
+   sx.querySelectorAll(".hbtn:not(.cbtn):not(.ebtn)").forEach(c=>c.onclick=()=>{const i=+c.dataset.s;upd(ri,S=>{const o=step(S[ki].s[i]);S[ki].s[i]=mkStep(o.a,{...o,h:!o.h})});redraw()});
+   sx.querySelectorAll(".cbtn").forEach(c=>c.onclick=()=>{const i=+c.dataset.s;upd(ri,S=>{const o=step(S[ki].s[i]);S[ki].s[i]=mkStep(o.a,{...o,c:!o.c})});redraw()});
+   sx.querySelectorAll(".ebtn").forEach(c=>c.onclick=()=>{const i=+c.dataset.s;upd(ri,S=>{const o=step(S[ki].s[i]);S[ki].s[i]=mkStep(o.a,{...o,e:!o.e})});redraw()});
    sx.querySelectorAll(".chip.st").forEach(c=>{c.ondragstart=e=>{dragSrc={r:ri,k:ki,s:+c.dataset.s};e.dataTransfer.setData("text/plain","move");e.dataTransfer.effectAllowed="move";c.classList.add("dragging")};c.ondragend=()=>c.classList.remove("dragging")});
    const z=sx.querySelector(".dropz");
    const idx=e=>{const cs=[...z.querySelectorAll(".chip.st")];for(const c of cs){const b=c.getBoundingClientRect();if(e.clientY<b.top)return +c.dataset.s;if(e.clientY<=b.bottom&&e.clientX<b.left+b.width/2)return +c.dataset.s}return cs.length};
