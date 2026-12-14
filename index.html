@@ -314,7 +314,7 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 .kbh{padding-top:10px;padding-bottom:8px;border-bottom:1px solid var(--line);background:var(--card2)}.kbh h3{margin:0;font:600 15px var(--fb);color:var(--acc);letter-spacing:.02em}.kbh span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .kbr{min-height:56px;padding-top:6px;padding-bottom:6px;box-shadow:inset 3px 0 0 transparent}.kbr+.kbr{border-top:1px solid var(--line)}.kbr.own{box-shadow:inset 3px 0 0 var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
 .kba{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}.kbo{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.kbx{display:flex;justify-content:flex-end}.kbo.kbn{color:var(--mute);background:var(--card2)}
-.kbo-sec{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.kbo-sec h3{margin:0 0 4px}#kbo-q{margin:10px 0}
+.settabs{max-width:100%;overflow-x:auto}.settabs button{white-space:nowrap}#kbo-q{margin:10px 0}.kbo-msg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 6px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:color-mix(in srgb,var(--acc) 10%,var(--card))}.kbo-msg.hide{display:none}.kbo-msg span{flex:1 1 220px}
 .oth{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);margin-top:8px}.oth-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.oth-n{font-weight:600;font-size:15px}.oth-m{font-size:13px;opacity:.85}.oth-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .oth-p{display:grid;grid-template-columns:auto auto auto;gap:4px 14px;justify-content:start;margin-top:8px;font-size:13px}.oth-ask{margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .set-ft{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.set-hint{margin:12px 0 0}
@@ -454,8 +454,8 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 <section id="v-einstellungen" class="hide">
 <h1>Einstellungen</h1>
 <p class="small">Hilfe: <a href="#anleitung">Anleitung zur Seite</a></p>
-<nav class="set-toc" aria-label="Abschnitte"><a href="#tasten">Tastaturbelegung</a></nav>
-<div class="set-sec card" id="set-tasten">
+<div class="seg lxtabs settabs" id="set-tabs" role="tablist" aria-label="Einstellungen"><button type="button" role="tab" data-st="tasten" class="on">Meine Tastaturbelegung</button><button type="button" role="tab" data-st="andere" class="hide">Belegungen anderer</button></div>
+<div class="set-sec card" id="set-tasten" role="tabpanel">
 <div class="set-hd"><h2>Tastaturbelegung</h2>
 <p class="set-desc">Klicke auf ein Feld und drücke dann die Taste oder Maustaste oder scrolle, wie du es im Spiel nutzt. Alle Rotationen werden danach mit deinen Tasten angezeigt.</p></div>
 <div class="kbp">
@@ -470,9 +470,12 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 <button id="kb-reset" class="dng">Alles auf Standard zurücksetzen</button>
 </div>
 <p class="small set-hint">Solange du nichts änderst, gilt die Standardbelegung des Spiels (PC). Geänderte Aktionen sind markiert und lassen sich mit ↺ einzeln zurücksetzen.</p>
-<div id="kbo-wrap" class="kbo-sec hide">
-<div class="set-hd"><h3>Belegungen anderer Mitglieder</h3>
+</div>
+<div class="set-sec card hide" id="set-andere" role="tabpanel">
+<div id="kbo-wrap">
+<div class="set-hd"><h2>Belegungen anderer Mitglieder</h2>
 <p class="set-desc">Gespeicherte Profile der Gilde. „Übernehmen“ legt eine Kopie als eigenes Profil an, das Original bleibt unverändert.</p></div>
+<div class="kbo-msg hide" id="kbo-msg" aria-live="polite"><span id="kbo-mt"></span><a class="btn" href="#einstellungen/tasten">Zu meinen Profilen →</a></div>
 <input id="kbo-q" type="search" placeholder="Suche nach Mitglied oder Profilname" aria-label="Belegungen anderer suchen">
 <div id="kbo-list"></div>
 </div>
@@ -715,7 +718,7 @@ function drawOnline(){const n=$("onl-n"),l=$("onl-l");if(!n||!l)return;
  l.innerHTML=L.map(o=>`<li>${/^https:\/\/cdn\.discordapp\.com\//.test(o.avatar||"")?`<img src="${esc(o.avatar)}" alt="">`:`<span class="av">${esc(String(o.name||"?").slice(0,1).toUpperCase())}</span>`}${esc(o.name||"Mitglied")}</li>`).join("")}
 document.addEventListener("click",e=>{const p=$("onl-p");if(p&&!p.classList.contains("hide")&&!e.target.closest(".onl")){p.classList.add("hide");$("onl-b")?.setAttribute("aria-expanded","false")}});
 function renderAuth(){
- $("auth").innerHTML=user&&member?`<div class="onl"><button id="onl-b" aria-expanded="false" title="Mitglieder, die gerade auf der Website aktiv sind"><i class="dot"></i><b id="onl-n">1</b></button><div class="pop hide" id="onl-p"><ul id="onl-l"></ul></div></div><span>${esc(dname||"Angemeldet")}</span><a id="set-b" class="btn setb${/^#(einstellungen|tasten)$/.test(location.hash)?" on":""}" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a><a id="help-b" class="btn setb${location.hash==="#anleitung"?" on":""}" href="#anleitung" title="Anleitung" aria-label="Anleitung"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></a><button id="logout" class="lo" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h3.5M15 7.5l4.5 4.5-4.5 4.5M19.5 12H9.5"/></svg></button>`:"";
+ $("auth").innerHTML=user&&member?`<div class="onl"><button id="onl-b" aria-expanded="false" title="Mitglieder, die gerade auf der Website aktiv sind"><i class="dot"></i><b id="onl-n">1</b></button><div class="pop hide" id="onl-p"><ul id="onl-l"></ul></div></div><span>${esc(dname||"Angemeldet")}</span><a id="set-b" class="btn setb${/^#(einstellungen(\/.*)?|tasten)$/.test(location.hash)?" on":""}" href="#einstellungen" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a><a id="help-b" class="btn setb${location.hash==="#anleitung"?" on":""}" href="#anleitung" title="Anleitung" aria-label="Anleitung"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></a><button id="logout" class="lo" title="Abmelden" aria-label="Abmelden"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5H6a1.5 1.5 0 0 0-1.5 1.5v14A1.5 1.5 0 0 0 6 20.5h3.5M15 7.5l4.5 4.5-4.5 4.5M19.5 12H9.5"/></svg></button>`:"";
  $("logout")?.addEventListener("click",logout);
  $("onl-b")?.addEventListener("click",e=>{e.stopPropagation();const p=$("onl-p");p.classList.toggle("hide");$("onl-b").setAttribute("aria-expanded",!p.classList.contains("hide"))});
  drawOnline();
@@ -1152,14 +1155,15 @@ $("kbp-del").addEventListener("click",()=>{if(KP.profile.length<2)return;if(!del
 const normOv=o=>{const st=STD(),r={};for(const [a] of ACTS){if(!o||!o[a])continue;const v={k:cleanSlot(o[a].k),m:cleanSlot(o[a].m)};if(JSON.stringify(v)!==JSON.stringify(st[a]))r[a]=v}return r};
 const ovKey=o=>JSON.stringify(normOv(o));
 let kbo=[],kboOpen=null,kboAsk=null;
-async function loadOthers(){const w=$("kbo-wrap");if(!w)return;if(!sb||!user||!member){w.classList.add("hide");return}
- const {data,error}=await sb.rpc("tasten_andere");if(error||!Array.isArray(data)){w.classList.add("hide");return}
+const kboAvail=on=>{document.querySelector('#set-tabs [data-st="andere"]').classList.toggle("hide",!on);if(!on&&setTab==="andere")location.replace("#einstellungen/tasten")};
+async function loadOthers(){const w=$("kbo-wrap");if(!w)return;if(!sb||!user||!member){kboAvail(false);return}
+ const {data,error}=await sb.rpc("tasten_andere");if(error||!Array.isArray(data)){kboAvail(false);return}
  const g=new Map();
  for(const r of data){if(!r||r.user_id===user.id||!okKP(r.daten))continue;const seen=new Set();
   for(const p of r.daten.profile.slice(0,12)){const ovn=normOv(p.ov),key=JSON.stringify(ovn);if(key==="{}"||seen.has(key))continue;seen.add(key);
    const n=String(p.name||"Profil").slice(0,40),who=String(r.name||"Mitglied").slice(0,60);
    if(!g.has(key))g.set(key,{key,ov:ovn,namen:[],autoren:[]});const e=g.get(key);if(!e.namen.includes(n))e.namen.push(n);if(!e.autoren.includes(who))e.autoren.push(who)}}
- kbo=[...g.values()];w.classList.remove("hide");renderOthers()}
+ kbo=[...g.values()];kboAvail(true);renderOthers()}
 function renderOthers(){const l=$("kbo-list");if(!l)return;const q=$("kbo-q").value.trim().toLowerCase();const nm=Object.fromEntries(ACTS.map(x=>[x[0],x[1]]));
  const L=kbo.filter(e=>!q||(e.namen.join(" ")+" "+e.autoren.join(" ")).toLowerCase().includes(q));
  if(!kbo.length){l.innerHTML='<p class="small">Noch keine gespeicherten Belegungen anderer Mitglieder (nur Profile mit Änderungen gegenüber der Standardbelegung werden gezeigt).</p>';return}
@@ -1169,7 +1173,8 @@ function renderOthers(){const l=$("kbo-list");if(!l)return;const q=$("kbo-q").va
   <div class="oth-b"><button type="button" data-kbov="${k}">${kboOpen===e.key?"Vorschau schließen":"Vorschau"}</button>${own?`<button type="button" data-kbouse="${esc(own.id)}"${own.id===curP().id?" disabled":""}>${own.id===curP().id?"Aktiv":"Verwenden"}</button>`:`<button type="button" class="pri" data-kbot="${k}">Übernehmen</button>`}</div></div>
   ${kboAsk&&kboAsk.key===e.key?`<div class="oth-ask">Du hast schon ein Profil „${esc(kboAsk.name)}“ mit anderer Belegung. <button type="button" data-kboa="rep">Ersetzen</button><button type="button" data-kboa="new">Als neues Profil</button><button type="button" data-kboa="x">Abbrechen</button></div>`:""}
   ${kboOpen===e.key?`<div class="oth-p">${Object.entries(e.ov).map(([a,v])=>`<span>${esc(nm[a]||a)}</span><span>${v.k?inputIcon(v.k.in,false):"—"}</span><span>${v.m?inputIcon(v.m.in,false):"—"}</span>`).join("")}</div>`:""}</div>`}).join("")}
-function kboTake(e,mode){const msg=$("kb-msg");const base=`${e.namen[0]} (von ${e.autoren[0]})`.slice(0,40);
+const kboSay=t=>{$("kbo-mt").textContent=t;$("kbo-msg").classList.remove("hide")};
+function kboTake(e,mode){const msg={set textContent(t){kboSay(t)}};const base=`${e.namen[0]} (von ${e.autoren[0]})`.slice(0,40);
  const same=KP.profile.find(p=>(p.name||"")===base);
  if(same&&mode==="rep"){same.ov=JSON.parse(JSON.stringify(e.ov));kboAsk=null;if(same.id===curP().id){ov=same.ov;effKb();save();renderKb()}else useP(same.id);renderOthers();msg.textContent=`Profil „${base}“ ersetzt und aktiviert.`;return}
  if(same&&!mode){kboAsk={key:e.key,name:base};renderOthers();return}
@@ -1179,7 +1184,7 @@ function kboTake(e,mode){const msg=$("kb-msg");const base=`${e.namen[0]} (von ${
 $("kbo-q").addEventListener("input",renderOthers);
 $("kbo-list").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const find=k=>kbo.find(e=>e.key===k);
  if(b.dataset.kbov!=null){kboOpen=kboOpen===b.dataset.kbov?null:b.dataset.kbov;renderOthers()}
- else if(b.dataset.kbouse){useP(b.dataset.kbouse);renderOthers();$("kb-msg").textContent="Diese Belegung hast du schon, Profil gewechselt."}
+ else if(b.dataset.kbouse){useP(b.dataset.kbouse);renderOthers();kboSay("Diese Belegung hast du schon, Profil gewechselt.")}
  else if(b.dataset.kbot!=null){const e=find(b.dataset.kbot);if(e)kboTake(e)}
  else if(b.dataset.kboa){const e=kboAsk&&find(kboAsk.key);if(b.dataset.kboa==="x"||!e){kboAsk=null;renderOthers();return}kboTake(e,b.dataset.kboa)}});
 $("kb-copy").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(kb))));try{await navigator.clipboard.writeText(code);$("kb-msg").textContent="Code kopiert."}catch(e){$("kb-msg").textContent="Kopieren nicht möglich. Code: "+code}});
@@ -1507,7 +1512,7 @@ function route(){
  if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");renderHelp();return}
  if(!ok){["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
  const h=location.hash.slice(1)||"builds";
- const v=h.startsWith("build-")?"detail":h==="tasten"?"einstellungen":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen"].includes(h)?h:"builds";
+ const v=h.startsWith("build-")?"detail":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen"].includes(h)?h:"builds";
  ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
  $("set-b")?.classList.toggle("on",v==="einstellungen");
@@ -1516,15 +1521,16 @@ function route(){
  if(v==="builds")renderList();
  if(v==="detail")renderDetail(h.slice(6));
  if(v==="neu")renderForm();
- if(v==="einstellungen"){renderKbp();renderKb();loadOthers();if(h==="tasten")requestAnimationFrame(()=>setGo("set-tasten",false))}
+ if(v==="einstellungen"){showSetTab(h==="einstellungen/andere"?"andere":"tasten");renderKbp();renderKb();loadOthers()}
  if(v==="rotationen")drawPRots();
  if(v==="trainer"){fillSel();kbNote()}
  if(v==="lexikon"){lexFilters();renderLex()}
  if(v==="feedback"){$("fb-msg").textContent="";loadFeedback()}else fbCount()
 }
-// Einstellungen: Abschnitt anspringen (unter der Kopfleiste); erster Abschnitt = Seitenanfang
-function setGo(id,smooth){const el=$(id);if(!el)return;const first=el===document.querySelector("#v-einstellungen .set-sec");const y=first?0:el.getBoundingClientRect().top+scrollY-document.querySelector("header").offsetHeight-12;scrollTo({top:y,behavior:smooth?"smooth":"auto"})}
-document.querySelector(".set-toc").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();setGo("set-"+a.getAttribute("href").slice(1),true)});
+// Einstellungen: Untertabs (#einstellungen/<tab>; #einstellungen und #tasten = eigene Belegung). Neuer Tab = Button in #set-tabs + Panel #set-<tab>
+let setTab="tasten";
+function showSetTab(t){if(!$("set-"+t))t="tasten";setTab=t;document.querySelectorAll("#set-tabs [data-st]").forEach(b=>{const on=b.dataset.st===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});document.querySelectorAll("#v-einstellungen > .set-sec").forEach(p=>p.classList.toggle("hide",p.id!=="set-"+t));if(t!=="andere")$("kbo-msg").classList.add("hide")}
+$("set-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b)location.hash="#einstellungen/"+b.dataset.st});
 $("fb-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("fb-t").value.trim();if(t.length<3){alertMsg("Bitte etwas mehr schreiben.");return}
  $("fb-s").disabled=true;const {error}=await sb.from("feedback").insert({kategorie:$("fb-k").value,text:t});$("fb-s").disabled=false;
  if(error){alertMsg("Senden fehlgeschlagen: "+error.message);return}$("fb-t").value="";alertMsg("Danke, ist angekommen.");loadFeedback()});
