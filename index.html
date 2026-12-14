@@ -211,6 +211,11 @@ details.card summary{cursor:pointer}
 .pghead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:.5em}.pghead h1{margin:0}
 .ico{display:inline-block;width:22px;height:22px;vertical-align:-5px;margin-right:8px;background:linear-gradient(180deg,var(--icon1),var(--icon2));-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;mask-mode:luminance;-webkit-mask-source-type:luminance}.ico.lg{width:30px;height:30px;vertical-align:-8px;margin-right:10px}
 .slotrow .num .ico{margin:0;width:26px;height:26px}.setinfo .ico{width:18px;height:18px;vertical-align:-4px}
+.tag.aut{background:color-mix(in srgb,var(--aut,var(--acc)) 14%,transparent);border-color:color-mix(in srgb,var(--aut,var(--acc)) 40%,transparent);color:var(--autt,var(--acc));font-size:12px;padding:2px 8px}
+:root[data-style=ink][data-theme=dark]{--aut:#5fae8e;--autt:#8fd0b5}
+:root[data-style=ink][data-theme=light]{--aut:#2f6f5e;--autt:#245a4b}
+:root[data-style=neon][data-theme=light]{--autt:#0b7a67}
+:root[data-style=klar][data-theme=light]{--autt:#255a4b}
 .tag.imp{background:color-mix(in srgb,var(--acc2) 14%,transparent);border-color:color-mix(in srgb,var(--acc2) 40%,transparent);color:var(--acc2t);font-size:12px;padding:2px 8px}
 #n-a[readonly]{opacity:.7;cursor:default}
 .setcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.setcols .setrow{grid-template-columns:minmax(0,1fr) auto auto}.setcol-h{margin:0 0 8px;font-weight:600;color:var(--ink)}.set-add{margin-top:12px}.attn{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,rgba(127,127,127,.25))}.attn-h{margin:6px 0 0;min-height:0}.attn-h:empty{display:none}.attn-h.warn{color:var(--warnt)}
@@ -800,7 +805,7 @@ function renderList(){
  const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value,s=$("fs").value;
  const r=all().filter(b=>(!p||b.path===p)&&(!s||(s==="import")===(b.quelle==="import"))&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
  {const n=all().length;$("b-cnt").textContent=n?(r.length<n?r.length+" von ":"")+n+" Build"+(n===1?"":"s"):""}
- $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta wns">${b.waffen.filter(Boolean).map(w=>wNm(w)).join('<span class="wplus">+</span>')}</div><div class="meta">${b.quelle==="import"?'<span class="tag imp">Import</span>':"von "+esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
+ $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta wns">${b.waffen.filter(Boolean).map(w=>wNm(w)).join('<span class="wplus">+</span>')}</div><div class="meta">${b.quelle==="import"?'<span class="tag imp">Import</span>':`<span class="tag aut">von ${esc(b.autor)}</span>`} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
 }
 ["q","fp","ft","fs"].forEach(i=>$(i).addEventListener("input",renderList));
 
@@ -856,7 +861,7 @@ function renderDetail(id){
  const link=/^https:\/\//.test(b.link)?b.link:"";
  $("v-detail").innerHTML=`<p><a href="#builds">← Alle Builds</a></p>
  <div class="path">${esc(b.path)}</div><h1>${esc(b.titel)}</h1>
- <div class="row"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> Quelle: ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:"extern"}`:"von "+esc(b.autor)} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+ <div class="row"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> Quelle: ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:"extern"}`:`<span class="tag aut">von ${esc(b.autor)}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
  <p class="row" style="margin-top:14px">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Im Build-Planer öffnen ↗</a>`:""}${mine?'<button id="d-edit">Bearbeiten</button><button id="d-del">Löschen</button>':""}</p>
  <p class="small" id="d-msg"></p>
  <div class="two">
