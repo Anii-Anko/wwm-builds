@@ -935,9 +935,10 @@ const wTyp=w=>(WEAP[w]||[])[0]||"";
 const wIco=w=>wSvg(wTyp(w)).replace("<svg ",`<svg role="img" aria-label="${esc(wTyp(w))}" `).replace(' aria-hidden="true"',"");
 // Kontext je Schritt: {t:Text, i:Icon-HTML}
 function stepCtx(sq=seq,bb=trB){const trB=bb;const ws=trB?(trB.waffen||[]).filter(Boolean):[];let w=0;return sq.map(x=>{const {a}=step(x);
- if(a==="swap"&&ws.length>1){w=1-w;return {t:"→ "+ws[w],i:wIco(ws[w])}}
- if(WACT.has(a)&&ws.length)return {t:ws[w],i:wIco(ws[w])};
- if(a==="dual"&&ws.length>1)return {t:ws.join(" + "),i:ws.map(wIco).join("")};
+ const wt=x=>wTyp(x)||x;
+ if(a==="swap"&&ws.length>1){w=1-w;return {t:"→ "+wt(ws[w]),i:wIco(ws[w])}}
+ if(WACT.has(a)&&ws.length)return {t:wt(ws[w]),i:wIco(ws[w])};
+ if(a==="dual"&&ws.length>1)return {t:ws.map(wt).join(" + "),i:ws.map(wIco).join("")};
  if(a==="bow"||a==="bow_shoot"||a==="bow_aim")return {t:"Bow",i:wSvg("Bow")};
  const m=/^mystic_(\d)$/.exec(a);if(m&&trB){const ms=(trB.ms||[]).filter(z=>z&&z.name)[+m[1]-1];return ms?{t:ms.name,i:ico("ms:"+ms.name)}:""}
  return ""})}
@@ -947,7 +948,7 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b>${trB.priv?esc(trB.titel)+' <span class="meta">(privat)</span>':`<a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a>`}</b><span class="tag">${esc(trB.path||"")}</span></div>
  <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${i+1}. ${esc(w)}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
- <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welcher Waffe er ausgeführt wird (Start mit Weapon 1, „Switch Weapon“ wechselt).</p>`}
+ <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welchem Waffentyp er ausgeführt wird (Start mit Weapon 1, „Switch Weapon“ wechselt).</p>`}
 function drawSteps(bad=-1){const cx=stepCtx();$("tr-steps").innerHTML=seq.map((a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i])).join('<span class="arrow">→</span>');const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h?" (halten)":"")};
