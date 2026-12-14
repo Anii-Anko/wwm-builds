@@ -521,7 +521,7 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 <div class="stat"><b id="s-fail">0</b><span>Neustarts</span></div>
 </div>
 </div>
-<p class="small">Tipp: Klicke und scrolle innerhalb der Trainer-Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu.</p>
+<p class="small">Tipp: Klicke und scrolle innerhalb der Trainer-Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu. Mit „Beenden“ oder Esc hörst du auf.</p>
 </section>
 <section id="v-lexikon" class="hide">
 <h1>Lexikon</h1>
@@ -1291,7 +1291,7 @@ function fillSel(){
 }
 function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);trRaw=r?r.s.slice():[];const w=(r&&r.w||[]).filter(Boolean);trB=w.length?{priv:true,titel:r.name,path:W2P[w[0]]||"",waffen:w,ms:[]}:null}else{const b=all().find(x=>x.id===id);trRaw=b&&b.rot[+i]?b.rot[+i].s:[];trB=b||null}trFull=onlySteps(trRaw);trSec=[];{let o=0;secs(trRaw).forEach((k,ki)=>{if(k.s.length)trSec.push({n:k.n||"Abschnitt "+(ki+1),loop:k.loop,solo:!!k.solo,from:o,to:o+k.s.length});o+=k.s.length})}
  const ms=multi(secs(trRaw));$("tr-abs").innerHTML=opt("","Ganze Rotation"+(trSec.some(k=>k.solo)&&trSec.some(k=>!k.solo)?" (ohne Sondersituationen)":""),true)+(ms?trSec.map((k,j)=>opt(String(j),k.n+(k.loop?" ↻":"")+(k.solo?" (einzeln)":""),false)).join(""):"");$("tr-absw").classList.toggle("hide",!ms);$("tr-f").style.gridTemplateColumns=ms?"minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)":"minmax(0,2fr) minmax(0,1fr)";setAbs();drawInfo()}
-function setAbs(){const v=$("tr-abs").value,k=v===""?null:trSec[+v];let ks=k?[k]:trSec.filter(x=>!x.solo);if(!ks.length)ks=trSec;trIdx=ks.length?ks.flatMap(x=>Array.from({length:x.to-x.from},(_,j)=>x.from+j)):trFull.map((_,j)=>j);trWhole=!k;seq=trIdx.map(j=>trFull[j]);on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
+function setAbs(){const v=$("tr-abs").value,k=v===""?null:trSec[+v];let ks=k?[k]:trSec.filter(x=>!x.solo);if(!ks.length)ks=trSec;trIdx=ks.length?ks.flatMap(x=>Array.from({length:x.to-x.from},(_,j)=>x.from+j)):trFull.map((_,j)=>j);trWhole=!k;seq=trIdx.map(j=>trFull[j]);on=false;goBtn();pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu. Mit Beenden oder Esc hörst du auf."}
 let trB=null,trRaw=[],trFull=[],trSec=[],trIdx=[],trWhole=true;
 $("tr-abs").addEventListener("change",setAbs);
 const secAt=i=>trSec.find(k=>k.from===trIdx[i]&&(trSec.length>1||k.n));
@@ -1337,7 +1337,10 @@ function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:tr
  const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h?" (halten)":"")};
-function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML="Erst Tasten belegen für: "+miss.map(a=>esc(AN[a]||a)).join(", ")+'. <a href="#tasten">Zur Tastaturbelegung</a>';return}on=true;pos=0;t0=0;held=null;drawSteps();$("tr").focus();$("tr-msg").textContent="Los geht's: "+hint()}
+function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML="Erst Tasten belegen für: "+miss.map(a=>esc(AN[a]||a)).join(", ")+'. <a href="#tasten">Zur Tastaturbelegung</a>';return}on=true;pos=0;t0=0;held=null;goBtn();drawSteps();$("tr").focus();$("tr-msg").textContent="Los geht's: "+hint()}
+// Start/Beenden-Knopf spiegelt den Zustand; Beenden setzt nur den laufenden Durchgang zurück (Statistik bleibt)
+function goBtn(){const b=$("tr-go");b.textContent=on?"Beenden":"Start";b.classList.toggle("pri",!on)}
+function stop(){if(!on)return;on=false;pos=0;t0=0;held=null;cancelAnimationFrame(raf);goBtn();drawSteps();$("tr-msg").textContent="Übung beendet. Mit Start geht's erneut los."}
 function fail(txt){const bad=pos;fails++;streak=0;held=null;$("s-streak").textContent=0;$("s-fail").textContent=fails;$("tr-msg").textContent=txt+" Neustart!";pos=0;t0=0;drawSteps(bad);const tr=$("tr");tr.classList.remove("shake");void tr.offsetWidth;tr.classList.add("shake");setTimeout(()=>{if(on&&pos===0&&!held)drawSteps()},450)}
 function advance(){pos++;held=null;
  if(pos===seq.length){const t=(performance.now()-t0)/1000;streak++;if(!best||t<best)best=t;stats(t);$("tr-msg").textContent="Geschafft in "+t.toFixed(2)+" s! Nochmal von vorne.";pos=0;t0=0}
@@ -1355,6 +1358,7 @@ function press(name,id){
 function release(id){if(!on||!held||held.id!==id)return;const d=performance.now()-held.t;if(d>=HOLD)advance();else fail("Zu kurz gehalten ("+Math.round(d)+" ms).")}
 const tr=$("tr");
 tr.addEventListener("keydown",e=>{if(!on||cap)return;e.preventDefault();if(e.repeat)return;
+ if(e.key==="Escape"&&!slots(step(seq[pos]).a).some(z=>z.in==="ESC")){stop();return}
  if(MODS[e.key]){const {a}=step(seq[pos]);if(slots(a).some(z=>z.in===MODS[e.key]))press(MODS[e.key],"k:"+e.code);return}
  press(combo(e),"k:"+e.code)});
 tr.addEventListener("keyup",e=>{if(!on)return;e.preventDefault();release("k:"+e.code)});
@@ -1365,7 +1369,7 @@ tr.addEventListener("contextmenu",e=>{if(on)e.preventDefault()});
 tr.addEventListener("auxclick",e=>e.preventDefault());
 tr.addEventListener("blur",()=>{if(on&&held)fail("Fokus verloren.")});
 $("tr-sel").addEventListener("change",loadSeq);
-$("tr-go").addEventListener("click",start);
+$("tr-go").addEventListener("click",()=>on?stop():start());
 
 // Zugang nur für Gildenmitglieder
 const DC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>';
@@ -1669,7 +1673,7 @@ function route(){
  ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
  $("set-b")?.classList.toggle("on",v==="einstellungen");
- cap=null;on=false;held=null;$("capov").classList.add("hide");
+ cap=null;on=false;held=null;goBtn();$("capov").classList.add("hide");
  if(v!=="neu"&&v!=="detail")editId=null;
  if(v==="builds")renderList();
  if(v==="detail")renderDetail(h.slice(6));
