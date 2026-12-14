@@ -86,7 +86,7 @@ input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:9px 12
 input::placeholder,textarea::placeholder{color:var(--mute2)}
 select option{background:var(--pop)}
 label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
 @media(max-width:640px){.filters{grid-template-columns:minmax(0,1fr)}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
@@ -304,6 +304,7 @@ details.card summary{cursor:pointer}
 <div><label for="q">Suche</label><input id="q" placeholder="Titel, Autor, Waffe …"></div>
 <div><label for="fp">Martial Path</label><select id="fp"></select></div>
 <div><label for="ft">Tag</label><select id="ft"></select></div>
+<div><label for="fs">Quelle</label><select id="fs"><option value="">Alle</option><option value="import">Import</option><option value="spieler">Spieler</option></select></div>
 </div>
 <div class="grid" id="list"></div>
 </section>
@@ -646,12 +647,12 @@ const fromRow=r=>{const d=r.daten||{};return {id:r.id,quelle:r.quelle||"user",qu
 $("fp").innerHTML='<option value="">Alle</option>'+PATHS.map(p=>`<option>${p}</option>`).join("");
 $("ft").innerHTML='<option value="">Alle</option>'+TAGS.map(t=>`<option>${t}</option>`).join("");
 function renderList(){
- const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value;
- const r=all().filter(b=>(!p||b.path===p)&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
+ const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value,s=$("fs").value;
+ const r=all().filter(b=>(!p||b.path===p)&&(!s||(s==="import")===(b.quelle==="import"))&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
  {const n=all().length;$("b-cnt").textContent=n?(r.length<n?r.length+" von ":"")+n+" Build"+(n===1?"":"s"):""}
  $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta">${esc(b.waffen.filter(Boolean).join(" + "))}</div><div class="meta">${b.quelle==="import"?'<span class="tag imp">Import</span>':"von "+esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
 }
-["q","fp","ft"].forEach(i=>$(i).addEventListener("input",renderList));
+["q","fp","ft","fs"].forEach(i=>$(i).addEventListener("input",renderList));
 
 // Detail
 let pick=null;
