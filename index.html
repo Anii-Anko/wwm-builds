@@ -381,7 +381,6 @@ details.card summary{cursor:pointer}
 
 <div class="card fs"><h3>Erklärung</h3>
 <label for="n-d">Tipps und Erklärungen zum Build</label><textarea id="n-d" rows="5" placeholder="Worauf kommt es an? Wann welche Alternative?"></textarea>
-<label for="n-l" style="margin-top:14px">Link zum Build-Planer (optional)</label><input id="n-l" type="url" placeholder="https://www.wherewindsmeetgame.org/tools/build-planner…">
 </div>
 
 <div class="row"><button class="pri" type="submit" id="n-s">Build speichern</button><button type="button" id="n-x" class="hide">Abbrechen</button><span class="small" id="n-msg"></span></div>
@@ -682,7 +681,7 @@ function renderList(){
 // Detail
 let pick=null;
 const badge=p=>p==="must"?'<span class="badge must">Pflicht</span>':'<span class="badge opt">Optional</span>';
-let ICONS={},formAutor=null;
+let ICONS={},formAutor=null,formLink="";
 // Mystic Skills: [Kategorie, Beschreibung (englisch, gekürzt)] – Quellen: game8.co, Ingame-Kategorien
 const MYS={
 "Tai Chi":["Puzzle","Pulls and whirls enemies; especially effective against shield-bearing enemies."],
@@ -845,7 +844,7 @@ function drawStats(){
  });
 }
 function fillForm(b){
- $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";formAutor=b?b.autor:null;$("n-d").value=b?.tipp||"";$("n-l").value=b?.link||"";
+ $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";formAutor=b?b.autor:null;$("n-d").value=b?.tipp||"";formLink=b?.link||"";
  $("n-rw").innerHTML=listOpts(ROLLW,"Keine Angabe",b?.roll?.waffe||"");$("n-ra").innerHTML=listOpts(ROLLA,"Keine Angabe",b?.roll?.ruestung||"");
  $("n-v").innerHTML=PATCHES.map(p=>opt(p,p,p===(b?.patch||PATCHES[0]))).join("");
  $("n-tags").innerHTML=TAGS.map(t=>`<label class="chk"><input type="checkbox" value="${t}" ${b?.tags.includes(t)?"checked":""}><span>${t}</span></label>`).join("");
@@ -874,7 +873,7 @@ $("nf").addEventListener("submit",async e=>{
  if(!w1||!w2){$("n-msg").textContent="Bitte beide Waffen wählen.";return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:r.s})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||"Mitglied",martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
-  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:Object.fromEntries(STATCATS.map(([k])=>[k,(fStats[k]||[]).filter(Boolean)]).filter(x=>x[1].length)),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:/^https:\/\//.test($("n-l").value.trim())?$("n-l").value.trim():""}};
+  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:Object.fromEntries(STATCATS.map(([k])=>[k,(fStats[k]||[]).filter(Boolean)]).filter(x=>x[1].length)),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:formLink}};
  $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
  const {data,error}=await q;
