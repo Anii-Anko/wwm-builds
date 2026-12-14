@@ -226,7 +226,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .lx h3{display:flex;align-items:center;gap:14px;min-width:0;line-height:1.25}.lxh{align-items:center}.lxi{flex:none;width:60px;height:60px;display:inline-grid;place-items:center;border-radius:14px;border:1px solid var(--line2);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 16%,var(--card2)),var(--card2) 72%);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 6%,transparent)}.lxi .ico.lg{width:48px;height:48px;margin:0;vertical-align:0}.lxi .wi.lxw{width:40px;height:40px;margin:0;stroke-width:1.3}[data-theme=light] .lxi{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card2) 75%)}[data-theme=light] .lxi .ico{background:linear-gradient(180deg,color-mix(in srgb,var(--icon1) 85%,#000),var(--icon1))}@media(max-width:560px){.lxi{width:52px;height:52px;border-radius:12px}.lxi .ico.lg{width:42px;height:42px}.lxi .wi.lxw{width:34px;height:34px}.lx h3{gap:12px}}
 .lxd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.lxd dt{color:var(--mute)}.lxd dd{margin:0}
 .tag.miss{background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:color-mix(in srgb,var(--warn) 35%,transparent);color:var(--warnt)}
-.tag.r-0{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}.tag.r-1{color:var(--epict);border-color:color-mix(in srgb,var(--epic) 40%,transparent)}.tag.r-2{color:var(--raret,var(--acc2t));border-color:color-mix(in srgb,var(--acc2) 40%,transparent)}
+.tag.r-0{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}.tag.r-1{color:var(--epict);border-color:color-mix(in srgb,var(--epic) 40%,transparent)}.tag.r-2{color:var(--raret,var(--acc2t));border-color:color-mix(in srgb,var(--raret,var(--acc2)) 40%,transparent)}
 details.card summary{cursor:pointer}
 .lxt{margin-top:10px;font-size:13.5px}.lxt summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px;width:max-content;max-width:100%}.lxt summary:hover{text-decoration:underline}.lxt ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}.lxt li{display:grid;grid-template-columns:28px 1fr;gap:8px;line-height:1.45}.lxt li b{color:var(--acc2t);font-size:12px;padding-top:2px}.lxt li.dim{opacity:.55}.lxt li.on b{color:var(--acc)}.lx:has(.lxt){cursor:pointer}.lx:has(.lxt) .lxt li{cursor:auto}.sl .lxt{margin-top:4px}
 .pghead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:.5em}.pghead h1{margin:0}
@@ -389,6 +389,15 @@ button.dng{color:var(--hott);border-color:color-mix(in srgb,var(--hot) 35%,var(-
 .trainer .key.done .kc,.trainer .key.bad .kc{text-shadow:none}
 .trainer .key.bad{color:#fff}.trainer .key.bad small,.trainer .key.bad .ctx{color:#fff}
 :root[data-style=ink] .trainer .key.bad{background:linear-gradient(180deg,#a3261b,#6e1610);border-color:#e0705f}
+
+/* Inner Ways: Kacheln nach Seltenheit getönt (deckend) */
+.rr.r-0{--rc:var(--warn)}.rr.r-1{--rc:var(--epic)}.rr.r-2{--rc:var(--raret)}
+.card.lx.rr{--rt:16%;border-color:color-mix(in srgb,var(--rc) 45%,var(--line2));background:linear-gradient(165deg,color-mix(in srgb,var(--rc) var(--rt),var(--card)) 0,var(--card) 60%);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--rc) 70%,transparent)}
+[data-style=ink] .card.lx.rr{background:linear-gradient(var(--rc),var(--rc)) left 6px top 6px/12px 1px no-repeat,linear-gradient(var(--rc),var(--rc)) left 6px top 6px/1px 12px no-repeat,linear-gradient(var(--rc),var(--rc)) right 6px top 6px/12px 1px no-repeat,linear-gradient(var(--rc),var(--rc)) right 6px top 6px/1px 12px no-repeat,linear-gradient(var(--rc),var(--rc)) left 6px bottom 6px/12px 1px no-repeat,linear-gradient(var(--rc),var(--rc)) left 6px bottom 6px/1px 12px no-repeat,linear-gradient(var(--rc),var(--rc)) right 6px bottom 6px/12px 1px no-repeat,linear-gradient(var(--rc),var(--rc)) right 6px bottom 6px/1px 12px no-repeat,linear-gradient(165deg,color-mix(in srgb,var(--rc) var(--rt),var(--card)) 0,var(--card) 60%)}
+[data-theme=light] .card.lx.rr{--rt:20%}
+.card.lx.rr .lxi{border-color:color-mix(in srgb,var(--rc) 50%,var(--line2))}
+.sl.rr{padding-left:12px;padding-right:8px;border-left:3px solid var(--rc);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 11%,var(--card)),var(--card) 70%);border-radius:0 6px 6px 0;margin:4px 0}
+[data-theme=light] .sl.rr{background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 13%,var(--card)),var(--card) 70%)}
 </style>
 </head>
 <body>
@@ -965,7 +974,7 @@ const PCOL={Bellstrike:"#3f5f8f",Stonesplit:"#83463f",Silkbind:"#55705a",Bambooc
 const PROLE={"Bellstrike - Umbra":"DPS Melee Combat","Bellstrike - Splendor":"DPS Melee Combat","Bellstrike - Bolt":"DPS Melee Combat","Stonesplit - Might":"Tank Melee Combat","Stonesplit - Strength":"DPS Melee Combat","Silkbind - Jade":"DPS Ranged Combat","Silkbind - Deluge":"Heal Ranged Combat","Silkbind - Wings":"Buff Ranged Combat","Bamboocut - Wind":"DPS Melee Combat","Bamboocut - Dust":"DPS Ranged Combat","Bamboocut - Kite":"DPS Melee Combat","Bamboocut - Draught":"DMG Melee Combat"};
 const pathB=(p,role)=>{const f=String(p||"").split(" - ")[0];if(!PCOL[f])return esc(p||"");const ic=ico("path:"+f,"pf")+ico("path:"+p);return `${ic?`<span class="pb" style="--pc:${PCOL[f]}" title="${esc(PROLE[p]||"")}">${ic}</span>`:""}${esc(p)}${role&&PROLE[p]?` <span class="prole">· ${PROLE[p]}</span>`:""}`};
 const ico=(k,cls="")=>ICONS[k]?`<span class="ico ${cls}" style="--m:url(${ICONS[k]})" aria-hidden="true"></span>`:"";
-const slotCards=(arr,kind)=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico(kind+":"+x.name)}${esc(x.name)}${kind==="ms"?"":rarB(x.name)}${tierB(x.tier)}</b>${badge(x.prio)}</div>${kind!=="ms"?tierList(x.name,x.tier):""}${x.prio!=="must"&&x.alt?`<div class="meta">Alternative: ${esc(x.alt)}${kind==="ms"?"":rarB(x.alt)}${tierB(x.altTier)}</div>${kind!=="ms"&&IWT[x.alt]?tierList(x.alt,x.altTier):""}`:""}</div>`).join("")||'<p class="meta">Nichts eingetragen.</p>';
+const slotCards=(arr,kind)=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl${kind!=="ms"&&rarOf(x.name)?" rr r-"+rarOf(x.name)[0]:""}"><div class="row" style="justify-content:space-between"><b>${ico(kind+":"+x.name)}${esc(x.name)}${kind==="ms"?"":rarB(x.name)}${tierB(x.tier)}</b>${badge(x.prio)}</div>${kind!=="ms"?tierList(x.name,x.tier):""}${x.prio!=="must"&&x.alt?`<div class="meta">Alternative: ${esc(x.alt)}${kind==="ms"?"":rarB(x.alt)}${tierB(x.altTier)}</div>${kind!=="ms"&&IWT[x.alt]?tierList(x.alt,x.altTier):""}`:""}</div>`).join("")||'<p class="meta">Nichts eingetragen.</p>';
 function renderDetail(id){
  const b=all().find(x=>x.id===id);
  if(!b){$("v-detail").innerHTML='<p>Build nicht gefunden. <a href="#builds">Zur Liste</a></p>';return}
@@ -980,7 +989,7 @@ function renderDetail(id){
  <div class="two">
   <div class="card"><h3>Waffen</h3>${b.waffen.filter(Boolean).map((w,i)=>`<div class="sl"><span class="meta">${i?"Zweitwaffe":"Hauptwaffe"}</span><b>${wNm(w)}</b></div>`).join("")}</div>
   <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${setInfo(x.name,x.teile)}</div></div>`).join(""):(b.roll.waffe||b.roll.ruestung?"":'<p class="meta">Nichts eingetragen.</p>')}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Attunement (letzter Wert)</span>${b.roll.waffe?`<div class="rollv">${GICO.wa}<b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div class="rollv">${GICO.ruestung}<b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}</div>
-  <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
+  <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw,"iw")}</div>
   <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>
   <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${b.stats.liste.length?`<div class="sl"><span class="meta">Priorität (wichtigster zuerst)</span><ol class="stats-l">${b.stats.liste.map(v=>`<li>${esc(v)}${zielTxt(b.stats.ziel[v])}</li>`).join("")}</ol></div>`:""}${b.stats.nicht.length?`<div class="sl"><span class="meta">Nicht erwünscht</span><ul class="stats-l nope">${b.stats.nicht.map(v=>`<li>${esc(v)}</li>`).join("")}</ul></div>`:""}${!b.stats.liste.length&&!b.stats.nicht.length?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
  </div>
@@ -1639,7 +1648,7 @@ function renderLex(){
   names.sort((a,b)=>(order[IWD[a]?.[0]]??3)-(order[IWD[b]?.[0]]??3)||a.localeCompare(b));
   for(const name of names){const d=IWD[name],p=IW2P[name]||"Universal";
    if(fv&&fv!==p)continue;if(rv&&rv!==(d?.[0]||""))continue;if(!hit(name,p,d?d.join(" "):"",(IWT[name]||[]).join(" ")))continue;n++;
-   html+=`<article class="card lx"><div class="lxh"><h3>${lxI(ico("iw:"+name,"lg"))}${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${pathB(p,1)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${tierList(name)}${oldBtn("Inner Way",name)}</article>`}
+   html+=`<article class="card lx${d&&order[d[0]]!=null?" rr r-"+order[d[0]]:""}"><div class="lxh"><h3>${lxI(ico("iw:"+name,"lg"))}${esc(name)}</h3>${d?`<span class="tag r-${order[d[0]]}">${esc(d[0])}</span>`:""}</div><p class="meta" style="margin:0 0 8px">${pathB(p,1)}</p>${d?`<p class="lxb">${esc(d[1])}</p>`:miss}${tierList(name)}${oldBtn("Inner Way",name)}</article>`}
   html=`<div class="grid">${html}</div>`;
  }
  $("lx-out").innerHTML=n?html:'<p class="meta">Keine Treffer.</p>';
