@@ -236,7 +236,13 @@ details.card summary{cursor:pointer}
 .sec{margin:12px 0 0}.sec.named{padding:10px 12px;border:1px solid var(--line);border-radius:12px}.sec.named.act{border-color:color-mix(in srgb,var(--acc) 40%,transparent)}.sec.loop{border-left:3px solid var(--acc2)}
 .sech{gap:6px;flex-wrap:wrap}.sech .k-name{flex:1;min-width:140px;width:auto;min-height:38px;padding:6px 12px;font-size:14px;font-weight:600}.sec.named .dropz{margin:8px 0 0}.k-loop[aria-pressed=true]{color:var(--acc2t);border-color:color-mix(in srgb,var(--acc2) 55%,transparent)}.secadd{margin-top:10px;gap:10px;flex-wrap:wrap}
 .secv{margin-top:12px;padding-left:12px;border-left:2px solid var(--line2)}.secv.loop{border-left-color:var(--acc2)}.sech-v{display:flex;gap:8px;align-items:center;margin-bottom:8px}.badge.loopb{background:color-mix(in srgb,var(--acc2) 16%,transparent);color:var(--acc2t)}
-.secbr{flex-basis:100%;height:4px}.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);line-height:1.35;overflow-wrap:anywhere}
+/* Schritte: Kacheln einer Zeile gleich hoch, Inhalt oben bündig, Pfeile mittig */
+.steps:has(>.key){align-items:stretch}.steps>.arrow{align-self:center}.key{justify-content:flex-start}.trainer .kg{min-height:42px}
+/* Trainer mit Abschnitten: feste Titelspalte, Titel auf Höhe der Tasten der ersten Kachelzeile */
+#tr-steps.srows{display:grid;grid-template-columns:fit-content(190px) minmax(0,1fr);column-gap:20px;row-gap:16px;align-items:start}
+#tr-steps.srows>.sect{padding-top:22px}
+@media(max-width:640px){#tr-steps.srows{grid-template-columns:minmax(0,1fr);row-gap:6px}#tr-steps.srows>.sect{padding-top:8px}#tr-steps.srows>.sect:first-child{padding-top:0}}
 .dropz.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .chip.st{cursor:grab;padding:4px 4px 4px 8px}.chip.st.dragging{opacity:.4}.chip.st .stn{font-size:13px}
 .hbtn{min-height:26px!important;padding:2px 8px!important;font-size:12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--mute);display:inline-flex;gap:4px;align-items:center}
@@ -1210,7 +1216,10 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
  <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${wNm(w,(i+1)+". ")}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
  <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welchem Waffentyp er ausgeführt wird (Start mit Weapon 1, „Switch Weapon“ und „Quick Switch Weapon“ wechseln).</p>`}
-function drawSteps(bad=-1){const cx=stepCtx(trFull).slice(trOff);const ml=multi(secs(trRaw));$("tr-steps").innerHTML=seq.map((a,i)=>{const k=ml&&secAt(i);return (k?`${i?'<span class="secbr"></span>':""}<span class="sect">${esc(k.n)}${k.loop?" ↻":""}</span>`:i?'<span class="arrow">→</span>':"")+keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i])}).join("");const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
+function drawSteps(bad=-1){const cx=stepCtx(trFull).slice(trOff);const ml=multi(secs(trRaw));const kc=(a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i]);const el=$("tr-steps");el.classList.toggle("srows",!!ml);
+ if(!ml)el.innerHTML=seq.map((a,i)=>(i?'<span class="arrow">→</span>':"")+kc(a,i)).join("");
+ else{let h="",cur=null,row="";const fl=()=>{if(cur)h+=`<span class="sect">${esc(cur.n)}${cur.loop?" ↻":""}</span><div class="steps">${row}</div>`};seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;row=""}else if(i)row+='<span class="arrow">→</span>';if(!cur)cur={n:"",loop:false};row+=kc(a,i)});fl();el.innerHTML=h}
+ const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h?" (halten)":"")};
 function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML="Erst Tasten belegen für: "+miss.map(a=>esc(AN[a]||a)).join(", ")+'. <a href="#tasten">Zur Tastaturbelegung</a>';return}on=true;pos=0;t0=0;held=null;drawSteps();$("tr").focus();$("tr-msg").textContent="Los geht's: "+hint()}
