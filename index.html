@@ -115,6 +115,7 @@ ul.list li:last-child{border:0}
 .wi{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--acc);--wi-acc:var(--acc2)}.wi .f{fill:currentColor}.wi .a{stroke:var(--wi-acc)}.wi .a.f{fill:var(--wi-acc)}.trainer .key.now .wi,.trainer .key.now .ctx .ico{color:var(--onacc);--wi-acc:var(--onacc);background:var(--onacc)}.trainer .key.now .wi{background:none}
 .chip.st .cxi{display:inline-flex;align-items:center;gap:2px}.chip.st .cxi .ico{width:16px;height:16px;margin:0;vertical-align:0}.chip.st .cxi .wi{width:16px;height:16px}.trainer .key.now .ctx{color:var(--onacc)}
 .trinfo{margin:0 0 14px;padding:14px 16px}.trinfo .trw{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trinfo .trw .meta{min-width:100px}.trinfo .tag .ico{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
+.wn{display:inline-flex;align-items:center;gap:6px}.wn .wi{width:18px;height:18px}.tag .wn{gap:4px}.tag .wn .wi{width:16px;height:16px}.sl b .wn .wi{width:22px;height:22px;margin-right:2px}.wns{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.wplus{color:var(--mute2)}
 .arrow{color:var(--mute2)}
 .trainer{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 8%,transparent),color-mix(in srgb,var(--acc2) 6%,transparent)),var(--bg2);border:1px solid var(--line2);border-radius:22px;padding:clamp(18px,3vw,34px);user-select:none;outline:none}
 .trainer:focus-visible{outline:2px solid var(--acc)}
@@ -787,7 +788,7 @@ function renderList(){
  const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value,s=$("fs").value;
  const r=all().filter(b=>(!p||b.path===p)&&(!s||(s==="import")===(b.quelle==="import"))&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
  {const n=all().length;$("b-cnt").textContent=n?(r.length<n?r.length+" von ":"")+n+" Build"+(n===1?"":"s"):""}
- $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta">${esc(b.waffen.filter(Boolean).join(" + "))}</div><div class="meta">${b.quelle==="import"?'<span class="tag imp">Import</span>':"von "+esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
+ $("list").innerHTML=r.length?r.map(b=>`<a class="card" href="#build-${esc(b.id)}"><div class="path">${esc(b.path)}</div><h3 style="margin:.3em 0">${esc(b.titel)}</h3><div class="meta wns">${b.waffen.filter(Boolean).map(w=>wNm(w)).join('<span class="wplus">+</span>')}</div><div class="meta">${b.quelle==="import"?'<span class="tag imp">Import</span>':"von "+esc(b.autor)} · Patch ${esc(b.patch)} · ${b.rot.length} Rotation${b.rot.length===1?"":"en"}</div><div class="tags">${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></a>`).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
 }
 ["q","fp","ft","fs"].forEach(i=>$(i).addEventListener("input",renderList));
 
@@ -847,7 +848,7 @@ function renderDetail(id){
  <p class="row" style="margin-top:14px">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Im Build-Planer öffnen ↗</a>`:""}${mine?'<button id="d-edit">Bearbeiten</button><button id="d-del">Löschen</button>':""}</p>
  <p class="small" id="d-msg"></p>
  <div class="two">
-  <div class="card"><h3>Waffen</h3>${b.waffen.filter(Boolean).map((w,i)=>`<div class="sl"><span class="meta">${i?"Zweitwaffe":"Hauptwaffe"}</span><b>${esc(w)}</b></div>`).join("")}</div>
+  <div class="card"><h3>Waffen</h3>${b.waffen.filter(Boolean).map((w,i)=>`<div class="sl"><span class="meta">${i?"Zweitwaffe":"Hauptwaffe"}</span><b>${wNm(w)}</b></div>`).join("")}</div>
   <div class="card"><h3>Gear-Sets</h3>${b.sets.length?b.sets.map(x=>`<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(x.name)}</b><span class="badge set">${x.teile}er</span></div><div class="meta">${setInfo(x.name,x.teile)}</div></div>`).join(""):(b.roll.waffe||b.roll.ruestung?"":'<p class="meta">Nichts eingetragen.</p>')}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Attunement (letzter Wert)</span>${b.roll.waffe?`<div class="rollv">${GICO.wa}<b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div class="rollv">${GICO.ruestung}<b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}</div>
   <div class="card"><h3>Inner Ways</h3>${slotCards(b.iw)}</div>
   <div class="card"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>
@@ -1133,6 +1134,8 @@ const WICON={
 const wSvg=(t,cls="wi")=>WICON[t]?`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${WICON[t]}</svg>`:"";
 const wTyp=w=>(WEAP[w]||[])[0]||"";
 const wIco=w=>wSvg(wTyp(w)).replace("<svg ",`<svg role="img" aria-label="${esc(wTyp(w))}" `).replace(' aria-hidden="true"',"");
+// Waffenname mit Typ-Icon davor (ohne bekannten Typ nur der Name)
+const wNm=(w,pre="")=>`<span class="wn">${wIco(w)}${pre}${esc(w)}</span>`;
 // Kontext je Schritt: {t:Text, i:Icon-HTML}
 function stepCtx(sq=seq,bb=trB){const trB=bb;const ws=trB?(trB.waffen||[]).filter(Boolean):[];let w=0;return sq.map(x=>{const {a}=step(x);
  const wt=x=>wTyp(x)||x;
@@ -1146,7 +1149,7 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
  if(!trB){el.innerHTML=seq.length?'<span class="meta">Private Rotation ohne Waffen. Unter „Meine Rotationen“ kannst du Weapon 1 und 2 festlegen.</span>':"";el.classList.toggle("hide",!seq.length);return}
  el.classList.remove("hide");const ws=trB.waffen.filter(Boolean),ms=(trB.ms||[]).filter(z=>z&&z.name);
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b>${trB.priv?esc(trB.titel)+' <span class="meta">(privat)</span>':`<a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a>`}</b><span class="tag">${esc(trB.path||"")}</span></div>
- <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${i+1}. ${esc(w)}</span>`).join(" ")||"–"}</div>
+ <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${wNm(w,(i+1)+". ")}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
  <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welchem Waffentyp er ausgeführt wird (Start mit Weapon 1, „Switch Weapon“ und „Quick Switch Weapon“ wechseln).</p>`}
 function drawSteps(bad=-1){const cx=stepCtx(trFull).slice(trOff);const ml=multi(secs(trRaw));$("tr-steps").innerHTML=seq.map((a,i)=>{const k=ml&&secAt(i);return (k?`${i?'<span class="secbr"></span>':""}<span class="sect">${esc(k.n)}${k.loop?" ↻":""}</span>`:i?'<span class="arrow">→</span>':"")+keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i])}).join("");const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
@@ -1318,7 +1321,7 @@ function renderLex(){
   for(const [p,ws,iws] of G.paths){if(fv&&fv!==p)continue;
    for(const w of ws){const d=WEAP[w],partner=ws.find(x=>x!==w);if(!hit(w,p,d?d.join(" "):"",partner))continue;n++;
     html+=`<article class="card lx"><div class="lxh"><h3>${d?wSvg(d[0],"wi lxw"):""}${esc(w)}</h3>${d?`<span class="tag">${esc(d[0])}</span>`:""}</div>
-    <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${esc(partner)}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
+    <dl class="lxd"><dt>Martial Path</dt><dd>${esc(p)}</dd><dt>Rolle</dt><dd>${d?esc(d[1]):miss}</dd><dt>Partner</dt><dd>${partner?wNm(partner):"–"}</dd>${d&&d[3]?`<dt>Seit Patch</dt><dd>${esc(d[3])}</dd>`:""}<dt>Freischalten</dt><dd>${d?esc(d[2]):miss}</dd></dl>${oldBtn("Weapon",w)}</article>`}}
   html+="</div>";
  }else if(lexTab==="ms"){
   const names=[...new Set([...G.mystic,...Object.keys(MYS)])].sort((a,b)=>mso(a)-mso(b)||a.localeCompare(b));
