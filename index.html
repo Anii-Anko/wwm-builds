@@ -220,6 +220,10 @@ details.card summary{cursor:pointer}
 .tool small{font-size:11px;line-height:1.2;color:var(--mute);text-align:center}.tool:hover{border-color:var(--acc)}.tool.unb{opacity:.6;border-style:dashed}
 .rotbox.act{border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
 .dropz{min-height:58px;margin:12px 0 4px;padding:10px;border:1px dashed var(--line2);border-radius:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sec{margin:12px 0 0}.sec.named{padding:10px 12px;border:1px solid var(--line);border-radius:12px}.sec.named.act{border-color:color-mix(in srgb,var(--acc) 40%,transparent)}.sec.loop{border-left:3px solid var(--acc2)}
+.sech{gap:6px;flex-wrap:wrap}.sech .k-name{flex:1;min-width:140px;width:auto;min-height:38px;padding:6px 12px;font-size:14px;font-weight:600}.sec.named .dropz{margin:8px 0 0}.k-loop[aria-pressed=true]{color:var(--acc2t);border-color:color-mix(in srgb,var(--acc2) 55%,transparent)}.secadd{margin-top:10px;gap:10px;flex-wrap:wrap}
+.secv{margin-top:12px;padding-left:12px;border-left:2px solid var(--line2)}.secv.loop{border-left-color:var(--acc2)}.sech-v{display:flex;gap:8px;align-items:center;margin-bottom:8px}.badge.loopb{background:color-mix(in srgb,var(--acc2) 16%,transparent);color:var(--acc2t)}
+.secbr{flex-basis:100%;height:4px}.sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-right:2px}
 .dropz.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .chip.st{cursor:grab;padding:4px 4px 4px 8px}.chip.st.dragging{opacity:.4}.chip.st .stn{font-size:13px}
 .hbtn{min-height:26px!important;padding:2px 8px!important;font-size:12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--mute);display:inline-flex;gap:4px;align-items:center}
@@ -412,8 +416,9 @@ details.card summary{cursor:pointer}
 <section id="v-trainer" class="hide">
 <h1>Rotations-Trainer</h1>
 <p class="small"><span class="kbnote"></span> <a href="#tasten">Tastaturbelegung</a></p>
-<div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+<div class="filters" id="tr-f" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
 <div><label for="tr-sel">Rotation</label><select id="tr-sel"></select></div>
+<div id="tr-absw" class="hide"><label for="tr-abs">Abschnitt</label><select id="tr-abs"></select></div>
 <div style="align-self:end"><button class="pri" id="tr-go" style="width:100%;justify-content:center">Start</button></div>
 </div>
 <div class="card trinfo" id="tr-info"></div>
@@ -506,6 +511,18 @@ let authReady=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const step=x=>{const [a,h]=String(x).split(":");return {a,h:h==="h"}};
+// Rotations-Abschnitte (Opener, Zwischenschritte, Loop): Marker "#Name" (einmalig) bzw. "#@Name" (wird wiederholt) in der flachen Schrittliste. Ohne Marker = ein unbenannter Abschnitt (ältere Rotationen).
+const isMk=x=>String(x).charAt(0)==="#";
+function secs(s){const S=[];let c=null;for(const x of s||[]){const v=String(x);if(isMk(v)){const l=v.charAt(1)==="@";c={n:v.slice(l?2:1),loop:l,s:[]};S.push(c)}else{if(!c){c={n:"",loop:false,s:[]};S.push(c)}c.s.push(v)}}if(!S.length)S.push({n:"",loop:false,s:[]});return S}
+const multi=S=>S.length>1||!!S[0].n||S[0].loop;
+const ser=S=>multi(S)?S.flatMap(k=>["#"+(k.loop?"@":"")+String(k.n||"").replace(/^@+/,"").slice(0,40),...k.s]):S[0].s.slice();
+const onlySteps=s=>(s||[]).map(String).filter(x=>!isMk(x));
+const cleanRot=s=>{const S=secs(s).filter(k=>k.s.length);return S.length?ser(S):[]};
+const NEWROT=()=>({name:"",s:["#Opener","#@Loop"]});
+function rotView(s,b){const S=secs(s),cx=stepCtx(onlySteps(s),b);let o=0;
+ const ch=k=>{const h=k.s.map((a,j)=>keyChip(a,"",cx[o+j])).join('<span class="arrow">→</span>');o+=k.s.length;return h};
+ if(!multi(S))return `<div class="steps">${ch(S[0])}</div>`;
+ return S.map((k,i)=>k.s.length?`<div class="secv ${k.loop?"loop":""}"><div class="sech-v"><b>${esc(k.n||"Abschnitt "+(i+1))}</b>${k.loop?'<span class="badge loopb">↻ danach wiederholen</span>':""}</div><div class="steps">${ch(k)}</div></div>`:"").join("")}
 const status=t=>{$("status").textContent=t};
 
 // Eingaben benennen
@@ -736,7 +753,7 @@ function renderDetail(id){
   <div class="card" style="grid-column:1/-1"><h3>Stats</h3><div class="statgrid">${b.stats.liste.length?`<div class="sl"><span class="meta">Priorität (wichtigster zuerst)</span><ol class="stats-l">${b.stats.liste.map(v=>`<li>${esc(v)}</li>`).join("")}</ol></div>`:""}${b.stats.nicht.length?`<div class="sl"><span class="meta">Nicht erwünscht</span><ul class="stats-l nope">${b.stats.nicht.map(v=>`<li>${esc(v)}</li>`).join("")}</ul></div>`:""}${b.roll.waffe||b.roll.ruestung?`<div class="sl"><span class="meta">Letzter Wert (Attunement)</span>${b.roll.waffe?`<div class="rollv">${GICO.wa}<b>${esc(b.roll.waffe)}</b></div>`:""}${b.roll.ruestung?`<div class="rollv">${GICO.ruestung}<b>${esc(b.roll.ruestung)}</b></div>`:""}</div>`:""}${!b.stats.liste.length&&!b.stats.nicht.length&&!b.roll.waffe&&!b.roll.ruestung?'<p class="meta">Nichts eingetragen.</p>':""}</div></div>
  </div>
  <h2 style="margin-top:32px">Rotationen</h2>
- ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div class="steps" style="margin-top:14px">${(cx=>r.s.map((a,j)=>keyChip(a,"",cx[j])).join('<span class="arrow">→</span>'))(stepCtx(r.s,b))}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
+ ${b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">Üben</a></div><div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join(""):'<p class="meta">Keine Rotation eingetragen.</p>'}
  ${b.tipp?`<h2 style="margin-top:32px">Erklärung</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(b.tipp)}</p></div>`:""}
  <p class="small">Tasten nach deiner Belegung. <a href="#tasten">Belegung ändern</a></p>`;
  document.querySelectorAll("[data-tr]").forEach(a=>a.addEventListener("click",()=>{pick=a.dataset.tr}));
@@ -762,36 +779,50 @@ let rotActive=0,dragSrc=null;
 const ATK=new Set(["light","heavy","martial","special","dual","mystic_1","mystic_2","mystic_3","mystic_4","bow_shoot"]);
 const NOTOOL=new Set(["still_water","lock","bow_shoot","bow_aim"]);
 const toolActs=()=>ACTS.filter(a=>!a[0].startsWith("team_")&&!NOTOOL.has(a[0]));
-const RA={};
+const RA={},RK={};
 function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotActive=RA[el]||0;
  rotActive=RA[el]=Math.min(rotActive,Math.max(0,R.length-1));
  const tb=toolActs().map(([a,n])=>{const sl=slots(a)[0];return `<button type="button" class="tool ${sl?"":"unb"}" draggable="true" data-act="${a}" title="${esc(n)}${sl?"":" – noch nicht belegt"}">${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}<small>${esc(n)}</small></button>`}).join("");
  const unb=toolActs().some(([a])=>!slots(a).length);
- box.innerHTML=`<div class="toolbar-w"><p class="small" style="margin:0 0 8px">Aktion in eine Rotation ziehen oder anklicken (fügt sie der markierten Rotation hinzu). Tasten nach deiner Belegung.${unb?' Mit ? = noch nicht belegt, <a href="#tasten">Tastaturbelegung</a>.':""}</p><div class="toolbar">${tb}</div></div>`+
- R.map((r,ri)=>`<div class="rotbox ${ri===rotActive?"act":""}" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="Name, z. B. Opener Boss" aria-label="Name der Rotation" style="flex:1">${X?X.html(r,ri):""}<button type="button" class="x r-del" aria-label="Rotation entfernen">×</button></div>
- <div class="steps dropz" data-r="${ri}">${r.s.length?(cx=>r.s.map((x,si)=>{const {a,h}=step(x);const sl=slots(a)[0];return `<span class="chip st ${h?"held":""}" draggable="true" data-s="${si}">${cx[si]&&cx[si].i?`<span class="cxi" title="${esc(cx[si].t)}">${cx[si].i}</span>`:""}${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}<span class="stn">${esc(AN[a]||a)}</span>${ATK.has(a)||h?`<button type="button" class="hbtn" data-s="${si}" aria-pressed="${h}" title="Taste halten an/aus">${holdSvg}${h?"halten":"tippen"}</button>`:""}<button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`}).join(""))(stepCtx(r.s,X?{waffen:r.w||[],ms:[]}:{waffen:[$("n-w1").value,$("n-w2").value],ms:readSlots("ms")})):'<span class="meta drophint">Aktionen hierher ziehen oder oben anklicken.</span>'}</div></div>`).join("");
- const at=(r,i,v)=>{R[r].s.splice(i,0,v)};
+ const ctxB=r=>X?{waffen:r.w||[],ms:[]}:{waffen:[$("n-w1").value,$("n-w2").value],ms:readSlots("ms")};
+ const chip=(x,si,c)=>{const {a,h}=step(x);const sl=slots(a)[0];return `<span class="chip st ${h?"held":""}" draggable="true" data-s="${si}">${c&&c.i?`<span class="cxi" title="${esc(c.t)}">${c.i}</span>`:""}${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}<span class="stn">${esc(AN[a]||a)}</span>${ATK.has(a)||h?`<button type="button" class="hbtn" data-s="${si}" aria-pressed="${h}" title="Taste halten an/aus">${holdSvg}${h?"halten":"tippen"}</button>`:""}<button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`};
+ box.innerHTML=`<div class="toolbar-w"><p class="small" style="margin:0 0 8px">Aktion in einen Abschnitt ziehen oder anklicken (fügt sie dem markierten Abschnitt hinzu). Tasten nach deiner Belegung.${unb?' Mit ? = noch nicht belegt, <a href="#tasten">Tastaturbelegung</a>.':""}</p><div class="toolbar">${tb}</div></div>`+
+ R.map((r,ri)=>{const S=secs(r.s),M=multi(S),cx=stepCtx(onlySteps(r.s),ctxB(r));let o=0;const ak=Math.min(RK[el]||0,S.length-1);
+  return `<div class="rotbox ${ri===rotActive?"act":""}" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="Name, z. B. Boss Single Target" aria-label="Name der Rotation" style="flex:1">${X?X.html(r,ri):""}<button type="button" class="x r-del" aria-label="Rotation entfernen">×</button></div>
+  ${S.map((k,ki)=>{const off=o;o+=k.s.length;return `<div class="sec ${M?"named":""} ${M&&ri===rotActive&&ki===ak?"act":""} ${k.loop?"loop":""}" data-k="${ki}">${M?`<div class="row sech"><input class="k-name" value="${esc(k.n)}" placeholder="Abschnitt, z. B. Übergang" aria-label="Name des Abschnitts"><button type="button" class="btn sm k-loop" aria-pressed="${k.loop}" title="Einmalig (z. B. Opener) oder danach wiederholen (Loop)">${k.loop?"↻ wird wiederholt":"→ einmalig"}</button><button type="button" class="btn sm x k-up" ${ki?"":"disabled"} aria-label="Abschnitt nach oben">↑</button><button type="button" class="btn sm x k-dn" ${ki<S.length-1?"":"disabled"} aria-label="Abschnitt nach unten">↓</button><button type="button" class="x k-del" ${S.length>1?"":"disabled"} aria-label="Abschnitt entfernen">×</button></div>`:""}<div class="steps dropz" data-r="${ri}" data-k="${ki}">${k.s.length?k.s.map((x,si)=>chip(x,si,cx[off+si])).join(""):'<span class="meta drophint">Aktionen hierher ziehen oder oben anklicken.</span>'}</div></div>`}).join("")}
+  <div class="row secadd"><button type="button" class="btn sm k-add">${M?"+ Abschnitt":"+ Opener / Abschnitte"}</button><span class="small">${M?"Opener läuft einmal zu Beginn, Abschnitte mit ↻ werden danach wiederholt. Dazwischen beliebig viele Zwischenschritte.":"Teilt die Rotation in Opener (einmal zu Beginn) und Loop (wird wiederholt)."}</span></div></div>`}).join("");
+ const upd=(ri,f)=>{const S=secs(R[ri].s);f(S);R[ri].s=ser(S)};
+ const mark=(ri,ki)=>{rotActive=RA[el]=ri;RK[el]=ki;box.querySelectorAll(".rotbox").forEach(x=>x.classList.toggle("act",+x.dataset.r===ri));box.querySelectorAll(".sec.named").forEach(y=>y.classList.toggle("act",+y.closest(".rotbox").dataset.r===ri&&+y.dataset.k===ki))};
  box.querySelectorAll(".tool").forEach(t=>{
-  t.onclick=()=>{if(!R.length)R.push({name:"",s:[]});R[RA[el]||0].s.push(t.dataset.act);redraw()};
+  t.onclick=()=>{if(!R.length){R.push(NEWROT());RK[el]=0}const ri=Math.min(RA[el]||0,R.length-1);upd(ri,S=>S[Math.min(RK[el]||0,S.length-1)].s.push(t.dataset.act));redraw()};
   t.ondragstart=e=>{dragSrc={act:t.dataset.act};e.dataTransfer.setData("text/plain",t.dataset.act);e.dataTransfer.effectAllowed="copy"};
  });
  box.querySelectorAll(".rotbox").forEach(bx=>{const ri=+bx.dataset.r,r=R[ri];
-  bx.addEventListener("focusin",()=>{if(rotActive!==ri){rotActive=RA[el]=ri;box.querySelectorAll(".rotbox").forEach(x=>x.classList.toggle("act",x===bx))}});
-  bx.addEventListener("pointerdown",()=>{rotActive=RA[el]=ri;box.querySelectorAll(".rotbox").forEach(x=>x.classList.toggle("act",x===bx))});
   bx.querySelector(".r-name").oninput=e=>r.name=e.target.value;
+  bx.querySelector(".r-name").onfocus=()=>{if(RA[el]!==ri)mark(ri,0)};
   bx.querySelector(".r-del").onclick=()=>{const g=R.splice(ri,1)[0];if(X&&X.del)X.del(g);redraw()};
   if(X)X.bind(bx,r,ri);
-  bx.querySelectorAll(".c-del").forEach(c=>c.onclick=()=>{r.s.splice(+c.dataset.s,1);redraw()});
-  bx.querySelectorAll(".hbtn").forEach(c=>c.onclick=()=>{const i=+c.dataset.s,{a,h}=step(r.s[i]);r.s[i]=a+(h?"":":h");redraw()});
-  bx.querySelectorAll(".chip.st").forEach(c=>{c.ondragstart=e=>{dragSrc={r:ri,s:+c.dataset.s};e.dataTransfer.setData("text/plain","move");e.dataTransfer.effectAllowed="move";c.classList.add("dragging")};c.ondragend=()=>c.classList.remove("dragging")});
-  const z=bx.querySelector(".dropz");
-  const idx=e=>{const cs=[...z.querySelectorAll(".chip.st")];for(const c of cs){const b=c.getBoundingClientRect();if(e.clientY<b.top)return +c.dataset.s;if(e.clientY<=b.bottom&&e.clientX<b.left+b.width/2)return +c.dataset.s}return cs.length};
-  z.ondragover=e=>{if(!dragSrc)return;e.preventDefault();z.classList.add("over")};
-  z.ondragleave=()=>z.classList.remove("over");
-  z.ondrop=e=>{e.preventDefault();z.classList.remove("over");if(!dragSrc)return;let i=idx(e);
-   if(dragSrc.act)at(ri,i,dragSrc.act);
-   else{const v=R[dragSrc.r].s.splice(dragSrc.s,1)[0];if(dragSrc.r===ri&&dragSrc.s<i)i--;at(ri,i,v)}
-   rotActive=RA[el]=ri;dragSrc=null;redraw()};
+  bx.querySelector(".k-add").onclick=()=>{let f=0;upd(ri,S=>{if(!multi(S)){S[0].n="Loop";S[0].loop=true;S.unshift({n:"Opener",loop:false,s:[]});f=0}else{f=S[S.length-1].loop?S.length-1:S.length;S.splice(f,0,{n:"",loop:false,s:[]})}});RA[el]=ri;RK[el]=f;redraw();const n=box.querySelector(`.rotbox[data-r="${ri}"] .sec[data-k="${f}"] .k-name`);if(n&&!n.value)n.focus()};
+  bx.querySelectorAll(".sec").forEach(sx=>{const ki=+sx.dataset.k;
+   sx.addEventListener("pointerdown",()=>mark(ri,ki));sx.addEventListener("focusin",()=>mark(ri,ki));
+   const q=c=>sx.querySelector(c);
+   if(q(".k-name"))q(".k-name").oninput=e=>upd(ri,S=>{S[ki].n=e.target.value});
+   if(q(".k-loop"))q(".k-loop").onclick=()=>{upd(ri,S=>{S[ki].loop=!S[ki].loop});redraw()};
+   if(q(".k-up"))q(".k-up").onclick=()=>{upd(ri,S=>{[S[ki-1],S[ki]]=[S[ki],S[ki-1]]});RK[el]=ki-1;redraw()};
+   if(q(".k-dn"))q(".k-dn").onclick=()=>{upd(ri,S=>{[S[ki+1],S[ki]]=[S[ki],S[ki+1]]});RK[el]=ki+1;redraw()};
+   if(q(".k-del"))q(".k-del").onclick=()=>{upd(ri,S=>{S.splice(ki,1)});RK[el]=Math.max(0,ki-1);redraw()};
+   sx.querySelectorAll(".c-del").forEach(c=>c.onclick=()=>{upd(ri,S=>{S[ki].s.splice(+c.dataset.s,1)});redraw()});
+   sx.querySelectorAll(".hbtn").forEach(c=>c.onclick=()=>{const i=+c.dataset.s;upd(ri,S=>{const {a,h}=step(S[ki].s[i]);S[ki].s[i]=a+(h?"":":h")});redraw()});
+   sx.querySelectorAll(".chip.st").forEach(c=>{c.ondragstart=e=>{dragSrc={r:ri,k:ki,s:+c.dataset.s};e.dataTransfer.setData("text/plain","move");e.dataTransfer.effectAllowed="move";c.classList.add("dragging")};c.ondragend=()=>c.classList.remove("dragging")});
+   const z=sx.querySelector(".dropz");
+   const idx=e=>{const cs=[...z.querySelectorAll(".chip.st")];for(const c of cs){const b=c.getBoundingClientRect();if(e.clientY<b.top)return +c.dataset.s;if(e.clientY<=b.bottom&&e.clientX<b.left+b.width/2)return +c.dataset.s}return cs.length};
+   z.ondragover=e=>{if(!dragSrc)return;e.preventDefault();z.classList.add("over")};
+   z.ondragleave=()=>z.classList.remove("over");
+   z.ondrop=e=>{e.preventDefault();z.classList.remove("over");if(!dragSrc)return;let i=idx(e);const d=dragSrc;
+    if(d.act)upd(ri,S=>{S[ki].s.splice(i,0,d.act)});
+    else if(R[d.r]){let v;upd(d.r,S=>{v=S[d.k].s.splice(d.s,1)[0]});if(d.r===ri&&d.k===ki&&d.s<i)i--;if(v!==undefined)upd(ri,S=>{S[ki].s.splice(i,0,v)})}
+    RA[el]=ri;RK[el]=ki;dragSrc=null;redraw()};
+  });
  });
 }
 const drawRots=()=>rotEditor("n-rot",rots);
@@ -800,28 +831,28 @@ let pRots=[],pDel=[],pDirty=false;
 async function loadPRots(){if(!sb||!user)return;const {data,error}=await sb.from("rotationen").select("id,name,schritte,waffen").order("id");if(error)return;pRots=data.map(x=>({id:x.id,name:x.name,s:Array.isArray(x.schritte)?x.schritte.map(String):[],w:Array.isArray(x.waffen)?x.waffen.map(String).slice(0,2):[]}));pDel=[];pDirty=false}
 const myBuilds=()=>builds.filter(b=>user&&b.owner===user.id);
 const PX={
- html:(r)=>`<span class="pw">${[0,1].map(k=>`<select class="p-w sm" data-k="${k}" aria-label="Weapon ${k+1}"><option value="">Weapon ${k+1} …</option>${G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,(r.w||[])[k]===w)).join("")}</optgroup>`).join("")}</select>`).join("")}</span>${r.id&&r.s.length?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">Trainieren</a>`:""}${r.id&&myBuilds().length?`<select class="p-tob sm" aria-label="In Build übernehmen"><option value="">In Build übernehmen …</option>${myBuilds().map(b=>`<option value="${esc(b.id)}">${esc(b.titel)}</option>`).join("")}</select>`:""}`,
+ html:(r)=>`<span class="pw">${[0,1].map(k=>`<select class="p-w sm" data-k="${k}" aria-label="Weapon ${k+1}"><option value="">Weapon ${k+1} …</option>${G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,(r.w||[])[k]===w)).join("")}</optgroup>`).join("")}</select>`).join("")}</span>${r.id&&onlySteps(r.s).length?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">Trainieren</a>`:""}${r.id&&myBuilds().length?`<select class="p-tob sm" aria-label="In Build übernehmen"><option value="">In Build übernehmen …</option>${myBuilds().map(b=>`<option value="${esc(b.id)}">${esc(b.titel)}</option>`).join("")}</select>`:""}`,
  bind:(bx,r)=>{bx.querySelectorAll(".p-w").forEach(sel=>sel.addEventListener("change",()=>{r.w=r.w||["",""];r.w[+sel.dataset.k]=sel.value;pDirty=true;drawPRots();$("pr-msg").textContent="Nicht gespeichert."}));bx.querySelector("[data-ptr]")?.addEventListener("click",e=>{pick=e.currentTarget.dataset.ptr});
-  bx.addEventListener("input",()=>{pDirty=true;$("pr-msg").textContent="Nicht gespeichert."});bx.addEventListener("click",e=>{if(e.target.closest(".tool,.hbtn,.c-del"))pDirty=true});
+  bx.addEventListener("input",()=>{pDirty=true;$("pr-msg").textContent="Nicht gespeichert."});bx.addEventListener("click",e=>{if(e.target.closest(".tool,.hbtn,.c-del,.k-loop,.k-up,.k-dn,.k-del,.k-add"))pDirty=true});
   bx.querySelector(".p-tob")?.addEventListener("change",async e=>{const id=e.target.value;if(!id)return;e.target.disabled=true;
    const {data,error}=await sb.from("builds").select("daten").eq("id",id).single();
-   if(!error){const d=data.daten||{};d.rot=[...(d.rot||[]),{name:r.name.trim()||"Rotation",s:r.s.slice()}];const u=await sb.from("builds").update({daten:d}).eq("id",id);if(u.error)$("pr-msg").textContent="Übernehmen fehlgeschlagen: "+u.error.message;else{$("pr-msg").textContent=`„${r.name||"Rotation"}“ in den Build übernommen.`;await loadBuilds()}}
+   if(!error){const d=data.daten||{};d.rot=[...(d.rot||[]),{name:r.name.trim()||"Rotation",s:cleanRot(r.s)}];const u=await sb.from("builds").update({daten:d}).eq("id",id);if(u.error)$("pr-msg").textContent="Übernehmen fehlgeschlagen: "+u.error.message;else{$("pr-msg").textContent=`„${r.name||"Rotation"}“ in den Build übernommen.`;await loadBuilds()}}
    else $("pr-msg").textContent="Übernehmen fehlgeschlagen: "+error.message;
    e.target.value="";e.target.disabled=false})},
  del:g=>{if(g&&g.id)pDel.push(g.id);pDirty=true;$("pr-msg").textContent="Nicht gespeichert."}};
-function drawPRots(){if(!pRots.length)pRots.push({name:"",s:[]});rotEditor("pr-rot",pRots,PX)}
-$("pr-add").addEventListener("click",()=>{pRots.push({name:"",s:[]});RA["pr-rot"]=pRots.length-1;pDirty=true;drawPRots()});
+function drawPRots(){if(!pRots.length)pRots.push(NEWROT());rotEditor("pr-rot",pRots,PX)}
+$("pr-add").addEventListener("click",()=>{pRots.push(NEWROT());RK["pr-rot"]=0;RA["pr-rot"]=pRots.length-1;pDirty=true;drawPRots()});
 $("pr-save").addEventListener("click",async()=>{const m=$("pr-msg");$("pr-save").disabled=true;m.textContent="Speichere …";let err="";
  for(const id of pDel){const {error}=await sb.from("rotationen").delete().eq("id",id);if(error)err=error.message}
  pDel=[];
- for(const [i,r] of pRots.entries()){if(!r.s.length)continue;const row={name:(r.name.trim()||"Rotation "+(i+1)).slice(0,80),schritte:r.s.slice(0,80),waffen:(r.w||[]).slice(0,2).map(x=>x||""),geaendert_am:new Date().toISOString()};
+ for(const [i,r] of pRots.entries()){if(!onlySteps(r.s).length)continue;const row={name:(r.name.trim()||"Rotation "+(i+1)).slice(0,80),schritte:cleanRot(r.s).slice(0,80),waffen:(r.w||[]).slice(0,2).map(x=>x||""),geaendert_am:new Date().toISOString()};
   if(r.id){const {error}=await sb.from("rotationen").update(row).eq("id",r.id);if(error)err=error.message}
   else{const {data,error}=await sb.from("rotationen").insert(row).select("id").single();if(error)err=error.message;else r.id=data.id}}
  $("pr-save").disabled=false;
  if(err){m.textContent="Speichern fehlgeschlagen: "+err;return}
- pRots=pRots.filter(r=>r.s.length||!r.id);pDirty=false;drawPRots();m.textContent="Gespeichert. Nur du siehst diese Rotationen."});
+ pRots=pRots.filter(r=>onlySteps(r.s).length||!r.id);pDirty=false;drawPRots();m.textContent="Gespeichert. Nur du siehst diese Rotationen."});
 document.addEventListener("dragend",()=>{dragSrc=null});
-$("n-rot-add").addEventListener("click",()=>{rots.push({name:"",s:[]});RA["n-rot"]=rots.length-1;drawRots()});
+$("n-rot-add").addEventListener("click",()=>{rots.push(NEWROT());RK["n-rot"]=0;RA["n-rot"]=rots.length-1;drawRots()});
 ["n-w1","n-w2"].forEach(i=>$(i).addEventListener("change",()=>{updPath();drawRots()}));
 let fSets=[],fStats={};
 const SIDE=n=>SETCAT[n]==="Armor"?"a":"w";
@@ -865,7 +896,7 @@ function fillForm(b){
  $("n-ms").innerHTML=[0,1,2,3].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();
  fSets=b?JSON.parse(JSON.stringify(b.sets)):[{name:"",teile:4,side:"w"},{name:"",teile:4,side:"a"}];drawSets();
  fStats=b?normStats(b.stats):{liste:[],nicht:[]};drawStats();
- rots=b?JSON.parse(JSON.stringify(b.rot)):[{name:"",s:[]}];drawRots();
+ rots=b?JSON.parse(JSON.stringify(b.rot)):[NEWROT()];drawRots();
 }
 function renderForm(){
  const ok=user&&member;
@@ -883,7 +914,7 @@ $("nf").addEventListener("submit",async e=>{
  e.preventDefault();
  const w1=$("n-w1").value,w2=$("n-w2").value;
  if(!w1||!w2){$("n-msg").textContent="Bitte beide Waffen wählen.";return}
- const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:r.s})).filter(r=>r.s.length);
+ const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:cleanRot(r.s)})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||"Mitglied",martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
   daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:formLink}};
  $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
@@ -952,15 +983,19 @@ $("imp-ok").addEventListener("click",()=>{try{const o=JSON.parse(decodeURICompon
 // Trainer
 let seq=[],pos=0,t0=0,on=false,streak=0,best=null,fails=0,held=null,wheelT=0,raf=0;
 function fillSel(){
- const opts=[],mine=pRots.filter(r=>r.id&&r.s.length).map(r=>["p|"+r.id,r.name]);all().forEach(b=>b.rot.forEach((r,i)=>opts.push([b.id+"|"+i,b.titel+": "+r.name])));
+ const opts=[],mine=pRots.filter(r=>r.id&&onlySteps(r.s).length).map(r=>["p|"+r.id,r.name]);all().forEach(b=>b.rot.forEach((r,i)=>opts.push([b.id+"|"+i,b.titel+": "+r.name])));
  const o2=o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`;
  $("tr-sel").innerHTML=(mine.length?`<optgroup label="Meine Rotationen (privat)">${mine.map(o2).join("")}</optgroup>`:"")+`<optgroup label="Builds">${opts.map(o2).join("")}</optgroup>`;
  opts.push(...mine);
  if(pick&&opts.some(o=>o[0]===pick))$("tr-sel").value=pick;
  loadSeq();
 }
-function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);seq=r?r.s.slice():[];const w=(r&&r.w||[]).filter(Boolean);trB=w.length?{priv:true,titel:r.name,path:W2P[w[0]]||"",waffen:w,ms:[]}:null}else{const b=all().find(x=>x.id===id);seq=b?b.rot[+i].s:[];trB=b||null}drawInfo();on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
-let trB=null;
+function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);trRaw=r?r.s.slice():[];const w=(r&&r.w||[]).filter(Boolean);trB=w.length?{priv:true,titel:r.name,path:W2P[w[0]]||"",waffen:w,ms:[]}:null}else{const b=all().find(x=>x.id===id);trRaw=b&&b.rot[+i]?b.rot[+i].s:[];trB=b||null}trFull=onlySteps(trRaw);trSec=[];{let o=0;secs(trRaw).forEach((k,ki)=>{if(k.s.length)trSec.push({n:k.n||"Abschnitt "+(ki+1),loop:k.loop,from:o,to:o+k.s.length});o+=k.s.length})}
+ const ms=multi(secs(trRaw));$("tr-abs").innerHTML=opt("","Ganze Rotation",true)+(ms?trSec.map((k,j)=>opt(String(j),k.n+(k.loop?" ↻":""),false)).join(""):"");$("tr-absw").classList.toggle("hide",!ms);$("tr-f").style.gridTemplateColumns=ms?"minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)":"minmax(0,2fr) minmax(0,1fr)";setAbs();drawInfo()}
+function setAbs(){const v=$("tr-abs").value,k=v===""?null:trSec[+v];trOff=k?k.from:0;seq=k?trFull.slice(k.from,k.to):trFull.slice();on=false;pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu."}
+let trB=null,trRaw=[],trFull=[],trSec=[],trOff=0;
+$("tr-abs").addEventListener("change",setAbs);
+const secAt=i=>trSec.find(k=>k.from===i+trOff&&(trSec.length>1||k.n));
 const WACT=new Set(["light","heavy","special","martial","deflect","execute"]);
 // Waffen-Icons (Inline-SVG, viewBox 24, Farbe über currentColor, Akzent über --wi-acc)
 const WICON={
@@ -995,14 +1030,14 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
  <div class="trw"><span class="meta">Weapons</span> ${ws.map((w,i)=>`<span class="tag">${i+1}. ${esc(w)}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(m.name)}</span>`).join(" ")}</div>`:""}
  <p class="meta" style="margin:6px 0 0">Unter jedem Schritt steht, mit welchem Waffentyp er ausgeführt wird (Start mit Weapon 1, „Switch Weapon“ wechselt).</p>`}
-function drawSteps(bad=-1){const cx=stepCtx();$("tr-steps").innerHTML=seq.map((a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i])).join('<span class="arrow">→</span>');const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
+function drawSteps(bad=-1){const cx=stepCtx(trFull).slice(trOff);const ml=multi(secs(trRaw));$("tr-steps").innerHTML=seq.map((a,i)=>{const k=ml&&secAt(i);return (k?`${i?'<span class="secbr"></span>':""}<span class="sect">${esc(k.n)}${k.loop?" ↻":""}</span>`:i?'<span class="arrow">→</span>':"")+keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i])}).join("");const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h?" (halten)":"")};
 function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML="Erst Tasten belegen für: "+miss.map(a=>esc(AN[a]||a)).join(", ")+'. <a href="#tasten">Zur Tastaturbelegung</a>';return}on=true;pos=0;t0=0;held=null;drawSteps();$("tr").focus();$("tr-msg").textContent="Los geht's: "+hint()}
 function fail(txt){const bad=pos;fails++;streak=0;held=null;$("s-streak").textContent=0;$("s-fail").textContent=fails;$("tr-msg").textContent=txt+" Neustart!";pos=0;t0=0;drawSteps(bad);const tr=$("tr");tr.classList.remove("shake");void tr.offsetWidth;tr.classList.add("shake");setTimeout(()=>{if(on&&pos===0&&!held)drawSteps()},450)}
 function advance(){pos++;held=null;
  if(pos===seq.length){const t=(performance.now()-t0)/1000;streak++;if(!best||t<best)best=t;stats(t);$("tr-msg").textContent="Geschafft in "+t.toFixed(2)+" s! Nochmal von vorne.";pos=0;t0=0}
- else $("tr-msg").textContent="Weiter: "+hint();
+ else{const k=multi(secs(trRaw))&&secAt(pos);$("tr-msg").textContent=(k?`${k.n}${k.loop?" (Loop)":""}: `:"Weiter: ")+hint()}
  drawSteps()}
 function tick(){if(!held)return;const p=Math.min(1,(performance.now()-held.t)/HOLD);const hb=$("hb");if(hb)hb.style.width=p*100+"%";if(p<1)raf=requestAnimationFrame(tick)}
 function press(name,id){
