@@ -36,7 +36,7 @@ Menü **Builds**. Filter:
 - **Tag** (Einsatz, z. B. PvE/PvP)
 - **Quelle**: *Import* (Standard-Builds aus externen Quellen) oder *Spieler* (von Mitgliedern eingetragen)
 
-Ein Klick auf eine Karte öffnet den Build: Weapons, Inner Ways, Mystic Skills, Gear-Sets, Stats, Rotationen und Erklärung. Bei jeder Rotation gibt es **Üben** (öffnet den Trainer). Eigene Builds kannst du dort **bearbeiten** oder **löschen**.
+Ein Klick auf eine Karte öffnet den Build: Weapons, Inner Ways, Mystic Skills, Gear-Sets, Stats, Rotationen und Erklärung. Bei jeder Rotation gibt es **Üben** (öffnet den Trainer). Eigene Builds kannst du dort **bearbeiten** oder **löschen**. Fremde Builds (und Import-Builds) kann nur der Ersteller bzw. ein Admin ändern, bei dir fehlen dort die Knöpfe.
 
 ## Build eintragen
 Auf der Builds-Seite **+ Build eintragen**. Fast alles sind Auswahlfelder.

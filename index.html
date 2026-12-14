@@ -590,6 +590,8 @@ const isStd=()=>!ACTS.some(([a])=>ov[a]);
 const touch=a=>{if(!ov[a])ov[a]=JSON.parse(JSON.stringify(kb[a]));kb[a]=ov[a]};
 let builds=[];      // aus der Datenbank
 let user=null,member=false,dname="";
+// Bearbeiten/Löschen: nur eigene Builds (Import-Builds nur Admins), Admins alle – wird zusätzlich per RLS erzwungen
+const canEdit=b=>!!(b&&user&&member&&(isAdmin||(b.owner===user.id&&b.quelle!=="import")));
 const all=()=>builds;
 let authReady=false;
 const $=id=>document.getElementById(id);
@@ -729,7 +731,7 @@ async function checkMember(session){
   const {data:m}=await sb.from("mitglieder").select("discord_name").eq("user_id",user.id).maybeSingle();
   member=!!m;if(m?.discord_name)dname=m.discord_name;
  }
- authReady=true;builds=[];if(member){await loadBuilds();await loadIcons();startOnline();loadKbRemote();loadPRots()}else{status("");stopOnline()}
+ isAdmin=false;authReady=true;builds=[];if(member){const {data:adm}=await sb.rpc("ist_admin");isAdmin=!!adm;await loadBuilds();await loadIcons();startOnline();loadKbRemote();loadPRots()}else{status("");stopOnline()}
  renderAuth();route();
 }
 if(sb)sb.auth.onAuthStateChange((ev,session)=>{if(["INITIAL_SESSION","SIGNED_IN","SIGNED_OUT"].includes(ev))setTimeout(()=>checkMember(session),0)});
@@ -877,7 +879,7 @@ const slotCards=(arr,kind)=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl"><di
 function renderDetail(id){
  const b=all().find(x=>x.id===id);
  if(!b){$("v-detail").innerHTML='<p>Build nicht gefunden. <a href="#builds">Zur Liste</a></p>';return}
- const mine=user&&member&&b.owner===user.id;
+ const mine=canEdit(b);
  const link=/^https:\/\//.test(b.link)?b.link:"";
  $("v-detail").innerHTML=`<p><a href="#builds">← Alle Builds</a></p>
  <div class="path">${esc(b.path)}</div><h1>${esc(b.titel)}</h1>
@@ -899,8 +901,9 @@ function renderDetail(id){
  let armed=false;
  $("d-del")?.addEventListener("click",async()=>{
   if(!armed){armed=true;$("d-del").textContent="Wirklich löschen?";$("d-msg").textContent="Nochmal klicken zum endgültigen Löschen.";return}
-  const {error}=await sb.from("builds").delete().eq("id",b.id);
+  const {data:del,error}=await sb.from("builds").delete().eq("id",b.id).select("id");
   if(error){$("d-msg").textContent="Löschen fehlgeschlagen: "+error.message;return}
+  if(!del?.length){$("d-msg").textContent="Löschen nicht erlaubt: Das ist nicht dein Build.";return}
   await loadBuilds();location.hash="builds";
  });
 }
@@ -984,14 +987,14 @@ const drawRots=()=>rotEditor("n-rot",rots);
 // Private Rotationen (Tabelle rotationen, nur Besitzer)
 let pRots=[],pDel=[],pDirty=false;
 async function loadPRots(){if(!sb||!user)return;const {data,error}=await sb.from("rotationen").select("id,name,schritte,waffen").order("id");if(error)return;pRots=data.map(x=>({id:x.id,name:x.name,s:Array.isArray(x.schritte)?x.schritte.map(String):[],w:Array.isArray(x.waffen)?x.waffen.map(String).slice(0,2):[]}));pDel=[];pDirty=false}
-const myBuilds=()=>builds.filter(b=>user&&b.owner===user.id);
+const myBuilds=()=>builds.filter(b=>user&&b.owner===user.id&&b.quelle!=="import");
 const PX={
  html:(r)=>`<span class="pw">${[0,1].map(k=>`<select class="p-w sm" data-k="${k}" aria-label="Weapon ${k+1}"><option value="">Weapon ${k+1} …</option>${G.paths.map(([p,ws])=>`<optgroup label="${esc(p)}">${ws.map(w=>opt(w,w,(r.w||[])[k]===w)).join("")}</optgroup>`).join("")}</select>`).join("")}</span>${r.id&&onlySteps(r.s).length?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">Trainieren</a>`:""}${r.id&&myBuilds().length?`<select class="p-tob sm" aria-label="In Build übernehmen"><option value="">In Build übernehmen …</option>${myBuilds().map(b=>`<option value="${esc(b.id)}">${esc(b.titel)}</option>`).join("")}</select>`:""}`,
  bind:(bx,r)=>{bx.querySelectorAll(".p-w").forEach(sel=>sel.addEventListener("change",()=>{r.w=r.w||["",""];r.w[+sel.dataset.k]=sel.value;pDirty=true;drawPRots();$("pr-msg").textContent="Nicht gespeichert."}));bx.querySelector("[data-ptr]")?.addEventListener("click",e=>{pick=e.currentTarget.dataset.ptr});
   bx.addEventListener("input",()=>{pDirty=true;$("pr-msg").textContent="Nicht gespeichert."});bx.addEventListener("click",e=>{if(e.target.closest(".tool,.hbtn,.c-del,.k-loop,.k-up,.k-dn,.k-del,.k-add"))pDirty=true});
-  bx.querySelector(".p-tob")?.addEventListener("change",async e=>{const id=e.target.value;if(!id)return;e.target.disabled=true;
+  bx.querySelector(".p-tob")?.addEventListener("change",async e=>{const id=e.target.value;if(!id)return;if(!myBuilds().some(b=>b.id===id)){$("pr-msg").textContent="Das ist nicht dein Build.";e.target.value="";return}e.target.disabled=true;
    const {data,error}=await sb.from("builds").select("daten").eq("id",id).single();
-   if(!error){const d=data.daten||{};d.rot=[...(d.rot||[]),{name:r.name.trim()||"Rotation",s:cleanRot(r.s)}];const u=await sb.from("builds").update({daten:d}).eq("id",id);if(u.error)$("pr-msg").textContent="Übernehmen fehlgeschlagen: "+u.error.message;else{$("pr-msg").textContent=`„${r.name||"Rotation"}“ in den Build übernommen.`;await loadBuilds()}}
+   if(!error){const d=data.daten||{};d.rot=[...(d.rot||[]),{name:r.name.trim()||"Rotation",s:cleanRot(r.s)}];const u=await sb.from("builds").update({daten:d}).eq("id",id).select("id");if(u.error)$("pr-msg").textContent="Übernehmen fehlgeschlagen: "+u.error.message;else if(!u.data?.length)$("pr-msg").textContent="Übernehmen nicht erlaubt: Das ist nicht dein Build.";else{$("pr-msg").textContent=`„${r.name||"Rotation"}“ in den Build übernommen.`;await loadBuilds()}}
    else $("pr-msg").textContent="Übernehmen fehlgeschlagen: "+error.message;
    e.target.value="";e.target.disabled=false})},
  del:g=>{if(g&&g.id)pDel.push(g.id);pDirty=true;$("pr-msg").textContent="Nicht gespeichert."}};
@@ -1065,6 +1068,7 @@ function renderForm(){
  $("n-gate").classList.toggle("hide",ok);
  if(!ok)return;
  const b=editId&&builds.find(x=>x.id===editId)||null;
+ if(editId&&!canEdit(b)){$("nf").classList.add("hide");$("n-gate").classList.remove("hide");$("n-gate").innerHTML=`<h3>Das ist nicht dein Build</h3><p class="meta">Bearbeiten können nur der Ersteller und Admins.</p><p><a class="btn" href="#build-${esc(editId)}">Zurück zum Build</a></p>`;editId=null;formFor=undefined;return}
  $("n-h").textContent=b?"Build bearbeiten":"Build eintragen";
  $("n-x").classList.toggle("hide",!b);
  $("n-msg").textContent="";
@@ -1078,6 +1082,7 @@ $("nf").addEventListener("submit",async e=>{
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:cleanRot(r.s)})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||"Mitglied",martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
   daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),link:formLink}};
+ if(editId&&!canEdit(builds.find(x=>x.id===editId))){$("n-msg").textContent="Das ist nicht dein Build.";return}
  $("n-s").disabled=true;$("n-msg").textContent="Speichere …";
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
  const {data,error}=await q;
