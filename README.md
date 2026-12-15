@@ -70,7 +70,9 @@ Klicks und Scrollen zählen nur innerhalb der Trainer-Fläche. Angezeigt werden 
 
 ## Meine Rotationen
 **Privat**, nur du siehst sie.
-- Weapon 1 und 2 festlegen, Rotation bauen, **Speichern**.
+- **Name** oben eintragen (Pflicht), Weapon 1 und 2 festlegen, Rotation bauen, **Speichern** (auch Enter im Namensfeld).
+- Gibt es den Namen schon, wird automatisch „(2)“ angehängt.
+- In der Liste: **✎** benennt um, **Duplizieren** legt eine Kopie unter neuem Namen an („Speichern unter“).
 - **Trainieren** öffnet sie im Trainer.
 - **In Build übernehmen …** kopiert sie in einen deiner eigenen Builds.
 
