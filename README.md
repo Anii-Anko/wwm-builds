@@ -44,7 +44,7 @@ Auf der Builds-Seite **+ Build eintragen**. Fast alles sind Auswahlfelder.
 | Grunddaten | Titel, Einsatz-Tags, Patch. Autor ist automatisch dein Discord-Name. |
 | Waffen | Hauptwaffe und Zweitwaffe, der **Martial Path** ergibt sich daraus. |
 | Inner Ways | 4 Slots, je *Pflicht* oder *Optional*, bei Optional mit Alternative. |
-| Mystic Skills | Bis zu **8 Slots**, freie bleiben leer. Pflicht/Optional wie bei Inner Ways. |
+| Mystic Skills | Bis zu **8 Slots**, freie bleiben leer. Pflicht/Optional wie bei Inner Ways. Hat der Skill ein **Enlightenment** (ab Tier 6), wählst du darunter die Variante (Keine / Damage bzw. Energy / Mechanism). |
 | Gear-Sets | Getrennt nach *Weapon / Accessory* und *Rüstung*, jeweils 2er- oder 4er-Bonus. Der Bonus wird direkt angezeigt. Darunter das **Attunement** (letzter Wert) für Weapon/Accessory und Armor; die Auswahl zeigt nur Werte, die zu den gewählten Waffen passen. |
 | Stats | **Prioritätsliste** der Substats, wichtigster zuerst (↑ ↓ oder an der Nummer ziehen). Dazu „Meiden“. |
 | Empfohlene Tastaturbelegung | Optional eins deiner eigenen Profile. Andere sehen es im Build über den Rotationen und können es mit **Übernehmen** als eigenes Profil „Name (von Autor)“ speichern. Die Rotationen zeigen trotzdem immer die Tasten des Betrachters. |
