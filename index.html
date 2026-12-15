@@ -71,7 +71,7 @@ a.card.bc{display:flex;flex-direction:column;padding:18px 20px 16px}
 .bc-w{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ink)}.bc-w .wn{white-space:nowrap}.bc-w .wi{width:17px;height:17px}
 .bc-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:auto;padding-top:11px;border-top:1px solid var(--line)}
 .bc-w+.bc-ft{margin-top:14px}
-.bc-m{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}.bc-m i{font-style:normal;color:var(--mute2)}
+.bc-m{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:12.5px;color:var(--mute);font-variant-numeric:lining-nums tabular-nums}.bc-m i{font-style:normal;color:var(--mute2)}
 .bc-by{font-weight:600;color:var(--autt,var(--acc))}.bc-imp{font-weight:600;color:var(--acc2t)}
 .bc-t{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}.bc-t span{font-size:11.5px;line-height:18px;padding:0 7px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);background:var(--card)}
 :root[data-style=ink] .bc-t span{border-radius:3px}
@@ -157,10 +157,10 @@ ul.list li:last-child{border:0}
 .trainer .key.bad small{color:#3b0b14}
 .trainer.shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:22px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.stat b{display:block;font-family:var(--fh);font-size:30px;font-weight:600}
-.stat span{font-size:13px;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.stat{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
+.stat b{font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.stat span{font-size:12.5px;color:var(--mute)}
 .msg{min-height:28px;margin:16px 0 0;font-size:17px}.trtop{display:flex;justify-content:flex-end;margin:0 0 16px}.trtop #tr-go{min-width:120px;justify-content:center}
 table{border-collapse:collapse;width:100%}
 td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -335,7 +335,7 @@ details.card summary{cursor:pointer}
 :root[data-style=ink] .path{background:none;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;color:var(--acc)}
 :root[data-style=ink] .trainer{border-radius:4px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 6%,transparent),transparent 60%),var(--bg2)}
 :root[data-style=ink] .key,:root[data-style=ink] .tool,:root[data-style=ink] .chip{border-radius:4px}
-:root[data-style=ink] .stat b{font-family:var(--fh);font-size:36px}
+
 :root[data-style=ink] .login{border-radius:4px}
 /* Kopfzeile rechts: einheitliche Leiste */
 .hdr-r{margin-left:auto;display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
