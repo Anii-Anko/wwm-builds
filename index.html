@@ -166,7 +166,7 @@ table{border-collapse:collapse;width:100%}
 td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 tr:last-child td{border-bottom:0}
 th{font-weight:500;font-size:13px;color:var(--mute)}
-.cap{min-width:120px;justify-content:center}.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slot label{display:inline-flex;gap:4px;align-items:center;margin:0;font-size:13px}.slot input{width:18px;min-height:18px;accent-color:var(--acc)}.x{min-width:44px;padding:0;justify-content:center}.trainer .key.now .h{color:#7a0f22}.bar{height:4px;background:color-mix(in srgb,var(--shade) 25%,transparent);border-radius:2px;margin-top:4px;width:100%;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--onacc)}
+.cap{min-width:120px;justify-content:center}.slot{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.slot label{display:inline-flex;gap:4px;align-items:center;margin:0;font-size:13px}.slot input{width:18px;min-height:18px;accent-color:var(--acc)}.x{min-width:44px;padding:0;justify-content:center}.trainer .key.now .h{color:#7a0f22}.bar{height:4px;background:color-mix(in srgb,var(--shade) 25%,transparent);border-radius:2px;margin-top:4px;width:100%;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--onacc)}.bar i.cd{width:100%;opacity:.6;animation:cdb linear forwards}@keyframes cdb{to{width:0}}
 .cap.wait{background:var(--grad);color:var(--onacc);border-color:transparent}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hide{display:none!important}
@@ -588,7 +588,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <div class="stat"><b id="s-fail">0</b><span>Neustarts</span></div>
 </div>
 </div>
-<p class="small">Tipp: Klicke und scrolle innerhalb der Trainer-Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu. Mit „Beenden“ oder Esc hörst du auf.</p>
+<p class="small">Tipp: Klicke und scrolle innerhalb der Trainer-Fläche. Bei „halten“ musst du die Taste mindestens 0,4 Sekunden gedrückt halten, sonst startet die Rotation neu. Nach jedem Schritt braucht der Skill kurz Zeit (Balken auf der nächsten Kachel), Tasten in dieser Zeit zählen nicht. Mit „Beenden“ oder Esc hörst du auf.</p>
 <div id="tr-tipp" class="hide"></div>
 </section>
 <section id="v-lexikon" class="hide">
@@ -655,6 +655,9 @@ const KBG=[["Kampf",["light","heavy","defense","dodge","deflect"]],["Skills",["m
 const NOKB=new Set(["still_water","bow_shoot","bow_aim"]);
 {const k=new Set(KBG.flatMap(g=>g[1]));const r=ACTS.map(a=>a[0]).filter(a=>!k.has(a)&&!NOKB.has(a));if(r.length)KBG.push(["Sonstiges",r])}
 const HOLD=400;
+// Trainer: Ausführungszeit je Aktion (ms). So lange nach einem richtigen Schritt werden weitere Eingaben ignoriert, wie ingame die Animation.
+const CDT={light:250,bow_shoot:250,heavy:400,defense:200,dodge:300,deflect:300,martial:450,special:450,dual:450,execute:350,swap:350,quick_swap:200,bow:250,still_water:400,lock:0,bow_aim:0};
+const cdOf=a=>a in CDT?CDT[a]:/^mystic_/.test(a)?500:/^team_/.test(a)?0:250;
 const def=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:null,m:null}]));
 const STD=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:a[2]?{in:a[2],hold:false}:null,m:a[3]?{in:a[3],hold:false}:null}]));
 const PL="https://www.wherewindsmeetgame.org/tools/build-planner";
@@ -1428,7 +1431,7 @@ const cleanSlot=s=>s&&typeof s.in==="string"?{in:s.in.slice(0,24),hold:!!s.hold}
 $("imp-ok").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("imp-t").value.trim()))));const st=STD();for(const [a] of ACTS)if(o[a]){const v={k:cleanSlot(o[a].k),m:cleanSlot(o[a].m)};if(JSON.stringify(v)===JSON.stringify(st[a]))delete ov[a];else ov[a]=v}effKb();save();renderKb();$("dlg").classList.add("hide");$("kb-msg").textContent="Belegung importiert."}catch(e){$("imp-msg").textContent="Der Code ist ungültig."}});
 
 // Trainer
-let seq=[],pos=0,t0=0,on=false,streak=0,best=null,fails=0,held=null,wheelT=0,raf=0;
+let cdU=0,seq=[],pos=0,t0=0,on=false,streak=0,best=null,fails=0,held=null,wheelT=0,raf=0;
 function fillSel(){
  const opts=[],mine=pRots.filter(r=>r.id&&onlySteps(r.s).length).map(r=>["p|"+r.id,r.name]);all().forEach(b=>b.rot.forEach((r,i)=>opts.push([b.id+"|"+i,b.titel+": "+r.name])));
  const o2=o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`;
@@ -1507,18 +1510,19 @@ function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:tr
  const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>z.in).join(" oder ")||"?")+(h?" (halten)":"")};
-function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML="Erst Tasten belegen für: "+miss.map(a=>esc(AN[a]||a)).join(", ")+'. <a href="#tasten">Zur Tastaturbelegung</a>';return}on=true;pos=0;t0=0;held=null;goBtn();drawSteps();$("tr").focus();$("tr-msg").textContent="Los geht's: "+hint()}
+function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML="Erst Tasten belegen für: "+miss.map(a=>esc(AN[a]||a)).join(", ")+'. <a href="#tasten">Zur Tastaturbelegung</a>';return}on=true;cdU=0;pos=0;t0=0;held=null;goBtn();drawSteps();$("tr").focus();$("tr-msg").textContent="Los geht's: "+hint()}
 // Start/Beenden-Knopf spiegelt den Zustand; Beenden setzt nur den laufenden Durchgang zurück (Statistik bleibt)
 function goBtn(){const b=$("tr-go");b.textContent=on?"Beenden":"Start";b.classList.toggle("pri",!on)}
 function stop(){if(!on)return;on=false;pos=0;t0=0;held=null;cancelAnimationFrame(raf);goBtn();drawSteps();$("tr-msg").textContent="Übung beendet. Mit Start geht's erneut los."}
-function fail(txt){const bad=pos;fails++;streak=0;held=null;$("s-streak").textContent=0;$("s-fail").textContent=fails;const rs=rsPos(pos);$("tr-msg").textContent=txt+(rs?" Zurück zum Loop-Anfang!":" Neustart!");pos=rs;t0=0;drawSteps(bad);const tr=$("tr");tr.classList.remove("shake");void tr.offsetWidth;tr.classList.add("shake");setTimeout(()=>{if(on&&pos===rs&&!held)drawSteps()},450)}
-function advance(){pos++;held=null;
+function fail(txt){const bad=pos;cdU=0;fails++;streak=0;held=null;$("s-streak").textContent=0;$("s-fail").textContent=fails;const rs=rsPos(pos);$("tr-msg").textContent=txt+(rs?" Zurück zum Loop-Anfang!":" Neustart!");pos=rs;t0=0;drawSteps(bad);const tr=$("tr");tr.classList.remove("shake");void tr.offsetWidth;tr.classList.add("shake");setTimeout(()=>{if(on&&pos===rs&&!held)drawSteps()},450)}
+function advance(){const cd=cdOf(step(seq[pos]).a);cdU=cd?performance.now()+cd:0;pos++;held=null;
  if(pos===seq.length){const t=(performance.now()-t0)/1000;streak++;if(!best||t<best)best=t;stats(t);const rs=rsPos(pos-1);$("tr-msg").textContent=(trLoop>0?"Loop geschafft in ":"Geschafft in ")+t.toFixed(2)+" s! "+(rs?"Weiter im Loop.":"Nochmal von vorne.");pos=rs;t0=0}
  else{if(pos===trLoop&&trLoop>0)t0=0;const k=multi(secs(trRaw))&&secAt(pos);$("tr-msg").textContent=(k?`${k.n}${k.loop?" (Loop)":""}: `:"Weiter: ")+hint()}
- drawSteps()}
+ drawSteps();if(cd){const now=document.querySelector("#tr-steps .now");if(now)now.insertAdjacentHTML("beforeend",`<span class="bar"><i class="cd" style="animation-duration:${cd}ms"></i></span>`)}}
 function tick(){if(!held)return;const p=Math.min(1,(performance.now()-held.t)/HOLD);const hb=$("hb");if(hb)hb.style.width=p*100+"%";if(p<1)raf=requestAnimationFrame(tick)}
 function press(name,id){
  if(!on||held)return;
+ if(performance.now()<cdU)return; // Skill läuft noch: Eingabe zählt nicht
  if(!t0)t0=performance.now();
  const {a,h}=step(seq[pos]);const s=slots(a).find(z=>z.in===name);
  if(!s){fail("Falsch: "+name+" statt "+hint()+".");return}
