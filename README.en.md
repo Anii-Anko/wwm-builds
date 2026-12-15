@@ -44,7 +44,7 @@ On the Builds page **+ Add build**. Almost everything is a selection field.
 | Basics | Title, use-case tags, patch. The author is automatically your Discord name. |
 | Weapons | Main weapon and second weapon, the **Martial Path** follows from them. |
 | Inner Ways | 4 slots, each *Required* or *Optional*, with an alternative when optional. |
-| Mystic Skills | Up to **8 slots**, unused ones stay empty. Required/Optional like the Inner Ways. |
+| Mystic Skills | Up to **8 slots**, unused ones stay empty. Required/Optional like the Inner Ways. If the skill has an **Enlightenment** (from Tier 6), pick the variant below it (None / Damage or Energy / Mechanism). |
 | Gear sets | Split into *Weapon / Accessory* and *Armor*, each with the 2-piece or 4-piece bonus. The bonus is shown right away. Below that the **Attunement** (last value) for Weapon/Accessory and Armor; the list only shows values that fit the chosen weapons. |
 | Stats | **Priority list** of substats, most important first (↑ ↓ or drag the number). Plus “Avoid”. |
 | Recommended key bindings | Optionally one of your own profiles. Others see it in the build above the rotations and can save it with **Adopt** as their own profile “Name (by author)”. Rotations still always show the viewer's own keys. |
