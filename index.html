@@ -67,6 +67,16 @@ a.card.bc{display:flex;flex-direction:column;padding:18px 20px 16px}
 .bc-hd .path{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bc .pb{padding:1px 7px 1px 5px;margin-right:7px}.bc .pb .ico{width:14px;height:14px}
 .bc .gs{position:static;flex:none;padding:1px 8px 1px 6px;font-size:11px;line-height:16px}.bc .gs i{width:7px;height:7px}
+.bc-r{display:flex;align-items:center;gap:6px;flex:none;margin:-4px -8px -4px 0}
+.fav{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;cursor:pointer;color:var(--mute2);transition:color .15s,background .15s}
+.fav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.fav:hover{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.fav.on{color:var(--acc)}.fav.on svg{fill:currentColor}
+.fav:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.fav.lg{width:42px;height:42px}.fav.lg svg{width:27px;height:27px}
+.d-ttl .fav{vertical-align:middle;margin:-.1em 0 0 10px}
+.bfav button svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px;fill:currentColor}
+.bfav #fav-n{opacity:.75;margin-left:4px;font-weight:400}
 .bc h3{margin:10px 0 8px;font-size:20px;line-height:1.2;color:var(--fg)}
 .bc-w{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ink)}.bc-w .wn{white-space:nowrap}.bc-w .wi{width:17px;height:17px}
 .bc-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:auto;padding-top:11px;border-top:1px solid var(--line)}
@@ -468,6 +478,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <div><label for="ft">Tag</label><select id="ft"></select></div>
 <div><label for="fs">Quelle</label><select id="fs"><option value="">Alle</option><option value="import">Import</option><option value="spieler">Spieler</option></select></div>
 </div>
+<div class="seg lxtabs bfav hide" id="b-tabs" role="tablist" aria-label="Builds"><button type="button" role="tab" data-fv="0" class="on" aria-selected="true">Alle Builds</button><button type="button" role="tab" data-fv="1" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Meine Favoriten<span id="fav-n"></span></button></div>
 <div class="grid" id="list"></div>
 </section>
 <section id="v-feedback" class="hide">
@@ -740,8 +751,35 @@ async function loadBuilds(){
  if(error){status("Builds konnten nicht geladen werden: "+error.message);return}
  builds=data.map(fromRow);
  status("");
- await loadSeen();
+ await Promise.all([loadSeen(),loadFavs()]);
 }
+// Favoriten-Sterne pro Person (Tabelle build_sterne aus update-21; fehlt sie, bleibt alles ausgeblendet)
+let favs=null,favTab=sessionStorage.getItem("wwm-fav-tab")==="1";
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
+async function loadFavs(){
+ if(!sb||!user||!member){favs=null;favUi();return}
+ const {data,error}=await sb.from("build_sterne").select("build_id");
+ favs=error?null:new Set(data.map(r=>r.build_id));
+ favUi();if(!$("v-builds").classList.contains("hide"))renderList();
+}
+const favT=on=>on?"Aus Favoriten entfernen":"Als Favorit markieren";
+const favBtn=(b,cls="")=>{if(!favs)return "";const on=favs.has(b.id);return `<span class="fav${on?" on":""}${cls?" "+cls:""}" role="button" tabindex="0" data-fav="${esc(b.id)}" aria-pressed="${on}" aria-label="${favT(on)}" title="${favT(on)}">${STAR}</span>`};
+function favUi(){
+ $("b-tabs").classList.toggle("hide",!favs);if(!favs)favTab=false;
+ const n=favs?builds.filter(b=>favs.has(b.id)).length:0;$("fav-n").textContent=n?String(n):"";
+ document.querySelectorAll("#b-tabs button").forEach(x=>{const on=(x.dataset.fv==="1")===favTab;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
+ document.querySelectorAll("[data-fav]").forEach(el=>{const on=!!favs?.has(el.dataset.fav);el.classList.toggle("on",on);el.setAttribute("aria-pressed",on);el.title=favT(on);el.setAttribute("aria-label",favT(on))});
+}
+async function toggleFav(id){
+ if(!favs||!user)return;const on=!favs.has(id);
+ on?favs.add(id):favs.delete(id);favUi();
+ const {error}=on?await sb.from("build_sterne").insert({build_id:id}):await sb.from("build_sterne").delete().eq("build_id",id).eq("user_id",user.id);
+ if(error&&error.code!=="23505"){on?favs.delete(id):favs.add(id);favUi();status("Favorit konnte nicht gespeichert werden: "+error.message);return}
+ if(favTab&&!$("v-builds").classList.contains("hide"))renderList();
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-fav]");if(!el)return;e.preventDefault();e.stopPropagation();toggleFav(el.dataset.fav)},true);
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=e.target.closest?.("[data-fav]");if(!el)return;e.preventDefault();e.stopPropagation();toggleFav(el.dataset.fav)},true);
+document.querySelectorAll("#b-tabs button").forEach(x=>x.onclick=()=>{favTab=x.dataset.fv==="1";sessionStorage.setItem("wwm-fav-tab",favTab?"1":"0");favUi();renderList()});
 // Gesehen-Markierung pro Person (Tabellen aus update-11; fehlen sie, bleibt alles ausgeblendet)
 // gsAb = Stichtag (davor gilt alles als gelesen), gsMap = build_id -> letztes Ansehen. Eigene Builds zählen nie.
 let gsAb=null,gsMap={};
@@ -863,7 +901,7 @@ async function checkMember(session){
   const {data:m}=await sb.from("mitglieder").select("discord_name").eq("user_id",user.id).maybeSingle();
   member=!!m;if(m?.discord_name)dname=m.discord_name;
  }
- isAdmin=false;authReady=true;builds=[];if(member){const {data:adm}=await sb.rpc("ist_admin");isAdmin=!!adm;await loadBuilds();await loadIcons();startOnline();loadKbRemote();loadPRots()}else{status("");stopOnline()}
+ isAdmin=false;authReady=true;builds=[];favs=null;if(member){const {data:adm}=await sb.rpc("ist_admin");isAdmin=!!adm;await loadBuilds();await loadIcons();startOnline();loadKbRemote();loadPRots()}else{status("");stopOnline()}
  renderAuth();route();
 }
 // Supabase meldet SIGNED_IN auch beim Zurückkehren in den Tab: gleicher Nutzer = nichts neu laden (sonst gehen ungespeicherte Eingaben verloren)
@@ -1003,9 +1041,10 @@ $("fp").innerHTML='<option value="">Alle</option>'+PATHS.map(p=>`<option>${p}</o
 $("ft").innerHTML='<option value="">Alle</option>'+TAGS.map(t=>`<option>${t}</option>`).join("");
 function renderList(){
  const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value,s=$("fs").value;
- const r=all().filter(b=>(!p||b.path===p)&&(!s||(s==="import")===(b.quelle==="import"))&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
+ const fv=favTab&&favs;
+ const r=all().filter(b=>(!fv||favs.has(b.id))&&(!p||b.path===p)&&(!s||(s==="import")===(b.quelle==="import"))&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+b.path+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
  {const n=all().length;$("b-cnt").textContent=n?(r.length<n?r.length+" von ":"")+n+" Build"+(n===1?"":"s"):""}
- $("list").innerHTML=r.length?r.map(b=>{const m=seenMark(b);const pf=String(b.path||"").split(" - ")[0];const nr=b.rot.length;return `<a class="card bc${PCOL[pf]?" pt":""}"${PCOL[pf]?` style="--pc:${PCOL[pf]}"`:""} href="#build-${esc(b.id)}"><div class="bc-hd"><div class="path" title="${esc(b.path)}">${pathB(b.path)}</div>${m}</div><h3>${esc(b.titel)}</h3><div class="bc-w">${b.waffen.filter(Boolean).map(w=>wNm(w)).join("")}</div><div class="bc-ft"><span class="bc-m">${b.quelle==="import"?'<b class="bc-imp" title="Importierter Build">Import</b>':`<b class="bc-by" title="Autor">${esc(b.autor)}</b>`}<i>·</i><span title="Patch">Patch ${esc(b.patch)}</span><i>·</i><span title="Rotationen">${nr} Rot.</span></span>${b.tags.length?`<span class="bc-t">${b.tags.map(x=>`<span>${esc(x)}</span>`).join("")}</span>`:""}</div></a>`}).join(""):'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
+ $("list").innerHTML=r.length?r.map(b=>{const m=seenMark(b);const pf=String(b.path||"").split(" - ")[0];const nr=b.rot.length;return `<a class="card bc${PCOL[pf]?" pt":""}"${PCOL[pf]?` style="--pc:${PCOL[pf]}"`:""} href="#build-${esc(b.id)}"><div class="bc-hd"><div class="path" title="${esc(b.path)}">${pathB(b.path)}</div><span class="bc-r">${m}${favBtn(b)}</span></div><h3>${esc(b.titel)}</h3><div class="bc-w">${b.waffen.filter(Boolean).map(w=>wNm(w)).join("")}</div><div class="bc-ft"><span class="bc-m">${b.quelle==="import"?'<b class="bc-imp" title="Importierter Build">Import</b>':`<b class="bc-by" title="Autor">${esc(b.autor)}</b>`}<i>·</i><span title="Patch">Patch ${esc(b.patch)}</span><i>·</i><span title="Rotationen">${nr} Rot.</span></span>${b.tags.length?`<span class="bc-t">${b.tags.map(x=>`<span>${esc(x)}</span>`).join("")}</span>`:""}</div></a>`}).join(""):fv&&!all().some(b=>favs.has(b.id))?`<div class="card empty"><h3>Noch keine Favoriten</h3><p class="meta">Markiere Builds mit dem Stern ${STAR.replace("<svg",'<svg style="width:15px;height:15px;vertical-align:-2px;fill:currentColor"')}, dann findest du sie hier.</p></div>`:fv?'<div class="card empty"><h3>Keine Treffer</h3><p class="meta">Keiner deiner Favoriten passt zu den Filtern.</p></div>':'<div class="card empty"><h3>Noch keine Builds</h3><p class="meta">Trag den ersten Build der Gilde ein.</p><a class="btn pri" href="#neu">Build eintragen</a></div>';
 }
 ["q","fp","ft","fs"].forEach(i=>$(i).addEventListener("input",renderList));
 
@@ -1062,7 +1101,7 @@ function renderDetail(id){
  markSeen(b);
  const link=/^https:\/\//.test(b.link)?b.link:"";
  $("v-detail").innerHTML=`<p><a href="#builds">← Alle Builds</a></p>
- <div class="path">${pathB(b.path,1)}</div><h1>${esc(b.titel)}</h1>
+ <div class="path">${pathB(b.path,1)}</div><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1>
  <div class="row"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> Quelle: ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:"extern"}`:`<span class="tag aut">von ${esc(b.autor)}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
  <p class="row" style="margin-top:14px">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Im Build-Planer öffnen ↗</a>`:""}${mine?'<button id="d-edit">Bearbeiten</button><button id="d-del">Löschen</button>':""}</p>
  <p class="small" id="d-msg"></p>
