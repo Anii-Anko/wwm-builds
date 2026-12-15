@@ -1439,8 +1439,10 @@ function fillSel(){
 }
 function loadSeq(){const [id,i]=$("tr-sel").value.split("|");if(id==="p"){const r=pRots.find(x=>String(x.id)===i);trRaw=r?r.s.slice():[];const w=(r&&r.w||[]).filter(Boolean);trB=w.length?{priv:true,titel:r.name,path:W2P[w[0]]||"",waffen:(r.w||[]).slice(0,2),ms:[]}:null}else{const b=all().find(x=>x.id===id);trRaw=b&&b.rot[+i]?b.rot[+i].s:[];trB=b||null}trFull=onlySteps(trRaw);trSec=[];{let o=0;secs(trRaw).forEach((k,ki)=>{if(k.s.length)trSec.push({n:k.n||"Abschnitt "+(ki+1),t:secT(k),loop:k.loop,solo:!!k.solo,from:o,to:o+k.s.length});o+=k.s.length})}
  const ms=multi(secs(trRaw));$("tr-abs").innerHTML=opt("","Ganze Rotation"+(trSec.some(k=>k.solo)&&trSec.some(k=>!k.solo)?" (ohne Sondersituationen)":""),true)+(ms?trSec.map((k,j)=>opt(String(j),k.n+(k.loop?" ↻":"")+(k.solo?" (einzeln)":""),false)).join(""):"");$("tr-absw").classList.toggle("hide",!ms);$("tr-f").style.gridTemplateColumns=ms?"minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)":"minmax(0,2fr) minmax(0,1fr)";setAbs();drawInfo()}
-function setAbs(){const v=$("tr-abs").value,k=v===""?null:trSec[+v];let ks=k?[k]:trSec.filter(x=>!x.solo);if(!ks.length)ks=trSec;trIdx=ks.length?ks.flatMap(x=>Array.from({length:x.to-x.from},(_,j)=>x.from+j)):trFull.map((_,j)=>j);trWhole=!k;seq=trIdx.map(j=>trFull[j]);on=false;goBtn();pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. Ein Fehler startet die Rotation neu. Mit Beenden oder Esc hörst du auf."}
-let trB=null,trRaw=[],trFull=[],trSec=[],trIdx=[],trWhole=true;
+function setAbs(){const v=$("tr-abs").value,k=v===""?null:trSec[+v];let ks=k?[k]:trSec.filter(x=>!x.solo);if(!ks.length)ks=trSec;trIdx=ks.length?ks.flatMap(x=>Array.from({length:x.to-x.from},(_,j)=>x.from+j)):trFull.map((_,j)=>j);trWhole=!k;seq=trIdx.map(j=>trFull[j]);trLoop=trIdx.findIndex(j=>trSec.some(x=>x.loop&&j>=x.from&&j<x.to));on=false;goBtn();pos=0;streak=0;fails=0;best=null;held=null;stats();drawSteps();$("tr-msg").textContent="Klicke auf Start, dann drücke die Tasten der Reihe nach. "+(trLoop>0?"Der Opener läuft einmal, danach bleibst du im Loop. Ein Fehler im Loop startet den Loop neu.":"Ein Fehler startet die Rotation neu.")+" Mit Beenden oder Esc hörst du auf."}
+let trB=null,trRaw=[],trFull=[],trSec=[],trIdx=[],trWhole=true,trLoop=-1;
+// Neustartpunkt: im Loop (ab erstem Loop-Schritt) zurück zum Loop-Anfang, sonst an den Anfang. Nur Start/Beenden beginnt wieder mit dem Opener.
+const rsPos=p=>trLoop>=0&&p>=trLoop?trLoop:0;
 $("tr-abs").addEventListener("change",setAbs);
 const secAt=i=>trSec.find(k=>k.from===trIdx[i]&&(trSec.length>1||k.n));
 const WACT=new Set(["light","heavy","special","martial","defense","deflect","execute"]);
@@ -1509,10 +1511,10 @@ function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x)
 // Start/Beenden-Knopf spiegelt den Zustand; Beenden setzt nur den laufenden Durchgang zurück (Statistik bleibt)
 function goBtn(){const b=$("tr-go");b.textContent=on?"Beenden":"Start";b.classList.toggle("pri",!on)}
 function stop(){if(!on)return;on=false;pos=0;t0=0;held=null;cancelAnimationFrame(raf);goBtn();drawSteps();$("tr-msg").textContent="Übung beendet. Mit Start geht's erneut los."}
-function fail(txt){const bad=pos;fails++;streak=0;held=null;$("s-streak").textContent=0;$("s-fail").textContent=fails;$("tr-msg").textContent=txt+" Neustart!";pos=0;t0=0;drawSteps(bad);const tr=$("tr");tr.classList.remove("shake");void tr.offsetWidth;tr.classList.add("shake");setTimeout(()=>{if(on&&pos===0&&!held)drawSteps()},450)}
+function fail(txt){const bad=pos;fails++;streak=0;held=null;$("s-streak").textContent=0;$("s-fail").textContent=fails;const rs=rsPos(pos);$("tr-msg").textContent=txt+(rs?" Zurück zum Loop-Anfang!":" Neustart!");pos=rs;t0=0;drawSteps(bad);const tr=$("tr");tr.classList.remove("shake");void tr.offsetWidth;tr.classList.add("shake");setTimeout(()=>{if(on&&pos===rs&&!held)drawSteps()},450)}
 function advance(){pos++;held=null;
- if(pos===seq.length){const t=(performance.now()-t0)/1000;streak++;if(!best||t<best)best=t;stats(t);$("tr-msg").textContent="Geschafft in "+t.toFixed(2)+" s! Nochmal von vorne.";pos=0;t0=0}
- else{const k=multi(secs(trRaw))&&secAt(pos);$("tr-msg").textContent=(k?`${k.n}${k.loop?" (Loop)":""}: `:"Weiter: ")+hint()}
+ if(pos===seq.length){const t=(performance.now()-t0)/1000;streak++;if(!best||t<best)best=t;stats(t);const rs=rsPos(pos-1);$("tr-msg").textContent=(trLoop>0?"Loop geschafft in ":"Geschafft in ")+t.toFixed(2)+" s! "+(rs?"Weiter im Loop.":"Nochmal von vorne.");pos=rs;t0=0}
+ else{if(pos===trLoop&&trLoop>0)t0=0;const k=multi(secs(trRaw))&&secAt(pos);$("tr-msg").textContent=(k?`${k.n}${k.loop?" (Loop)":""}: `:"Weiter: ")+hint()}
  drawSteps()}
 function tick(){if(!held)return;const p=Math.min(1,(performance.now()-held.t)/HOLD);const hb=$("hb");if(hb)hb.style.width=p*100+"%";if(p<1)raf=requestAnimationFrame(tick)}
 function press(name,id){
