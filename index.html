@@ -244,7 +244,7 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--acc);animation:sp 1s linear infinite;margin:6px auto 0}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.lxtabs{margin:0 0 18px}.lxtabs button.on{background:var(--grad);color:var(--onacc);font-weight:600}
+.lxtabs{margin:0 0 18px}.lxbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:22px}.lxbar .lxtabs{margin:0;flex:0 0 auto;max-width:100%;flex-wrap:wrap}.lxbar .filters{display:flex;flex:1 1 360px;gap:12px;margin:0}.lxbar .filters>div{flex:0 1 210px;min-width:150px}.lxbar .filters>div.lxq{flex:1 1 220px}.lxbar .filters>div.hide{display:none}.lxbar input,.lxbar select{height:44px}.vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}@media(max-width:640px){.lxbar .filters{flex-wrap:wrap}.lxbar .filters>div,.lxbar .filters>div.lxq{flex:1 1 100%}.lxbar .lxtabs{width:100%;flex-wrap:nowrap}.lxbar .lxtabs button{flex:1 1 auto;padding:6px 6px;font-size:13px;white-space:nowrap}}.lxtabs button.on{background:var(--grad);color:var(--onacc);font-weight:600}
 .lxnote{margin-bottom:16px}.lx h3{margin:0;font-size:17px}.lxh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
 .lx{display:flex;flex-direction:column}.lxf{margin-top:auto;padding-top:12px;display:flex;justify-content:flex-end}.lxold{min-height:30px;padding:4px 10px;font-size:12px;border-radius:8px;background:transparent;color:var(--mute);border-color:var(--line)}.lxst{margin:-6px 0 16px}
 .lxb{margin:6px 0 0;font-size:14px;line-height:1.5}.lxb b{display:inline-block;min-width:34px;margin-right:6px;color:var(--acc2t);font-size:12px}
@@ -618,11 +618,13 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <section id="v-lexikon" class="hide">
 <h1>Lexikon</h1>
 <p class="meta lxst" id="lx-st"></p>
+<div class="lxbar">
 <div class="seg lxtabs" id="lx-tabs" role="tablist"><button type="button" data-t="sets" class="on">Gear-Sets</button><button type="button" data-t="waffen">Martial Art</button><button type="button" data-t="iw">Inner Ways</button><button type="button" data-t="ms">Mystic Skills</button></div>
 <div class="filters">
-<div><label for="lx-q">Suche</label><input id="lx-q" placeholder="Name, Effekt, Wert …"></div>
-<div><label for="lx-f" id="lx-fl">Kategorie</label><select id="lx-f"></select></div>
-<div class="hide"><label for="lx-r">Seltenheit</label><select id="lx-r"><option value="">Alle</option><option>Legendary</option><option>Epic</option><option>Rare</option></select></div>
+<div class="lxq"><label for="lx-q" class="vh">Suche</label><input id="lx-q" type="search" placeholder="Suche: Name, Effekt …"></div>
+<div><label for="lx-f" id="lx-fl" class="vh">Kategorie</label><select id="lx-f"></select></div>
+<div class="hide"><label for="lx-r" class="vh">Seltenheit</label><select id="lx-r"><option value="">Alle Seltenheiten</option><option>Legendary</option><option>Epic</option><option>Rare</option></select></div>
+</div>
 </div>
 <div id="lx-out"></div>
 </section>
@@ -1783,8 +1785,9 @@ const tierList=(name,act=0)=>{const t=IWT[name];if(!t)return `<div class="lxt me
 const oldBtn=(typ,name)=>`<div class="lxf"><button type="button" class="lxold" data-typ="${esc(typ)}" data-n="${esc(name)}" title="Meldet im Feedback, dass dieser Eintrag nicht mehr stimmt">Wert veraltet?</button></div>`;
 function lexFilters(){
  const f=$("lx-f");const opts={sets:["Weapon/Accessory","Armor","Bow/Ring"],waffen:G.paths.map(p=>p[0]),iw:["Universal",...G.paths.map(p=>p[0])],ms:[...MSCAT,"Ohne Kategorie"]}[lexTab];
- f.innerHTML=`<option value="">Alle</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join("");
- $("lx-fl").textContent=lexTab==="sets"||lexTab==="ms"?"Kategorie":"Martial Path";
+ const fl=lexTab==="sets"||lexTab==="ms"?"Kategorie":"Martial Path";
+ f.innerHTML=`<option value="">${lexTab==="sets"||lexTab==="ms"?"Alle Kategorien":"Alle Martial Paths"}</option>`+opts.map(o=>`<option>${esc(o)}</option>`).join("");
+ $("lx-fl").textContent=fl;
  $("lx-r").parentElement.classList.toggle("hide",lexTab!=="iw");
 }
 const lxI=h=>h?`<span class="lxi">${h}</span>`:"";
