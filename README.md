@@ -84,6 +84,7 @@ Tabs **Gear-Sets**, **Weapons**, **Inner Ways**, **Mystic Skills**, jeweils mit 
 
 ## Feedback
 Menü **Feedback**: Wünsche, Bugs oder falsche Daten melden.
+- Du kannst bis zu 4 **Bilder** anhängen (PNG/JPG/WebP, je 5 MB) oder einen Screenshot mit Strg+V ins Textfeld einfügen. Besonders hilfreich: neue Icons nach Spiel-Updates. Die Bilder sieht nur die Betreiberin.
 - Alle Einträge sind für alle Mitglieder sichtbar. Filter nach Kategorie, Status und „Nur meine“.
 - Mit dem **Herz** (Like) zeigst du, dass dir ein Wunsch wichtig ist. Danach lässt sich auch sortieren.
 - Den **Status** (neu, in Arbeit, erledigt) setzt die Betreiberin.
