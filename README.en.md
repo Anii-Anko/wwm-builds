@@ -84,6 +84,7 @@ Tabs **Gear-Sets**, **Martial Art**, **Inner Ways**, **Mystic Skills**, each wit
 
 ## Feedback
 Menu **Feedback**: report requests, bugs or wrong data.
+- You can attach up to 4 **images** (PNG/JPG/WebP, 5 MB each) or paste a screenshot into the text field with Ctrl+V. Especially helpful: new icons after game updates. Only the admin sees the images.
 - All entries are visible to all members. Filter by category, status and “Only mine”.
 - With the **heart** (like) you show that a request matters to you. You can also sort by likes.
 - The **status** (new, in progress, done) is set by the site admin.
