@@ -70,7 +70,9 @@ Clicks and scrolling only count inside the trainer area. It shows your flawless 
 
 ## My Rotations
 **Private**, only you can see them.
-- Set Weapon 1 and 2, build the rotation, **Save**.
+- Enter a **Name** at the top (required), set Weapon 1 and 2, build the rotation, **Save** (Enter in the name field works too).
+- If the name already exists, “(2)” is added automatically.
+- In the list: **✎** renames, **Duplicate** creates a copy under a new name (“save as”).
 - **Train** opens it in the trainer.
 - **Copy into build …** copies it into one of your own builds.
 
