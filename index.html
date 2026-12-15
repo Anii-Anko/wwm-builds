@@ -81,7 +81,7 @@ a.card.bc{display:flex;flex-direction:column;padding:18px 20px 16px}
 .bc-w{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ink)}.bc-w .wn{white-space:nowrap}.bc-w .wi{width:17px;height:17px}
 .bc-ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:auto;padding-top:11px;border-top:1px solid var(--line)}
 .bc-w+.bc-ft{margin-top:14px}
-.bc-m{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}.bc-m i{font-style:normal;color:var(--mute2)}
+.bc-m{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:12.5px;color:var(--mute);font-variant-numeric:lining-nums tabular-nums}.bc-m i{font-style:normal;color:var(--mute2)}
 .bc-by{font-weight:600;color:var(--autt,var(--acc))}.bc-imp{font-weight:600;color:var(--acc2t)}
 .bc-t{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}.bc-t span{font-size:11.5px;line-height:18px;padding:0 7px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);background:var(--card)}
 :root[data-style=ink] .bc-t span{border-radius:3px}
@@ -167,10 +167,10 @@ ul.list li:last-child{border:0}
 .trainer .key.bad small{color:#3b0b14}
 .trainer.shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:22px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.stat b{display:block;font-family:var(--fh);font-size:30px;font-weight:600}
-.stat span{font-size:13px;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.stat{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
+.stat b{font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.stat span{font-size:12.5px;color:var(--mute)}
 .msg{min-height:28px;margin:16px 0 0;font-size:17px}.trtop{display:flex;justify-content:flex-end;margin:0 0 16px}.trtop #tr-go{min-width:120px;justify-content:center}
 table{border-collapse:collapse;width:100%}
 td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -293,6 +293,16 @@ details.card summary{cursor:pointer}
 @media(max-width:640px){#tr-steps.srows{grid-template-columns:minmax(0,1fr);row-gap:6px}#tr-steps.srows>.sect{padding-top:8px}#tr-steps.srows>.sect:first-child{padding-top:0}}
 .dropz.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .chip.st{cursor:grab;padding:4px 4px 4px 8px}.chip.st.dragging{opacity:.4}.chip.st .stn{font-size:13px}
+.chip.st{flex-direction:column;justify-content:flex-start;align-items:center;position:relative;width:112px;padding:10px 6px 6px;gap:4px;text-align:center}
+.chip.st .sti{display:flex;align-items:center;justify-content:center;gap:4px;min-height:30px}
+.chip.st .stn{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}
+.chip.st .stm{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:auto}
+.chip.st .stm:empty{display:none}
+.chip.st .hbtn{min-height:20px!important;padding:1px 6px!important;font-size:10.5px;gap:3px}
+.chip.st .hbtn svg{width:10px;height:10px}
+.chip.st .c-del{position:absolute;top:1px;right:1px;min-height:22px;min-width:22px;font-size:13px}
+.rotbox .chip.st{min-height:0}
+.steps:has(>.chip.st){align-items:stretch}
 .hbtn{min-height:26px!important;padding:2px 8px!important;font-size:12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--mute);display:inline-flex;gap:4px;align-items:center}
 .hbtn svg{width:12px;height:12px;flex:none}.hbtn{white-space:nowrap}.chip.st.held{border-color:color-mix(in srgb,var(--warn) 50%,transparent)}.chip.st.cdf,.chip.st.held{border-color:color-mix(in srgb,var(--hot) 55%,transparent)}.chip.st.cdf .cbtn,.chip.st.held .hbtn:not(.cbtn){color:var(--hot)!important;border-color:color-mix(in srgb,var(--hot) 60%,transparent)!important;background:color-mix(in srgb,var(--hot) 12%,transparent)!important;font-weight:600}.cdm{display:inline-flex;vertical-align:-2px;margin-right:3px;color:var(--hot)}.cdm .hd{width:13px;height:13px}.trainer .key.now .cdm{color:var(--onacc)}.chip.st.emp .ebtn{color:var(--hot)!important;border-color:color-mix(in srgb,var(--hot) 60%,transparent)!important;background:color-mix(in srgb,var(--hot) 12%,transparent)!important;font-weight:600}.key.emp .kc:not(.none),.chip.st.emp .kc:not(.none){color:var(--hot);border-color:color-mix(in srgb,var(--hot) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 14%,var(--kc1)),color-mix(in srgb,var(--hot) 20%,var(--kc2)));box-shadow:0 2px 0 color-mix(in srgb,var(--hot) 45%,var(--kshadow)),inset 0 1px 0 color-mix(in srgb,var(--fg) 12%,transparent)}.key.emp .ms .bd,.chip.st.emp .ms .bd{stroke:var(--hot)}.trainer .key.now.emp .kc{color:var(--hot);border-color:#fff;background:#fff}.emb{display:inline-flex;align-items:center;gap:2px;margin-top:2px;padding:0 5px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,transparent);border:1px solid color-mix(in srgb,var(--hot) 45%,transparent);line-height:1.5}.emb .hd{width:11px;height:11px}.trainer .key.now .emb{color:var(--onacc);border-color:currentColor;background:transparent}.chip.st.held .hbtn{color:var(--warnt);border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
 :root{--info:#6fa8e6}:root[data-theme=light]{--info:#2f5f9e}
@@ -335,7 +345,7 @@ details.card summary{cursor:pointer}
 :root[data-style=ink] .path{background:none;letter-spacing:.12em;text-transform:uppercase;font-size:11.5px;color:var(--acc)}
 :root[data-style=ink] .trainer{border-radius:4px;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 6%,transparent),transparent 60%),var(--bg2)}
 :root[data-style=ink] .key,:root[data-style=ink] .tool,:root[data-style=ink] .chip{border-radius:4px}
-:root[data-style=ink] .stat b{font-family:var(--fh);font-size:36px}
+
 :root[data-style=ink] .login{border-radius:4px}
 /* Kopfzeile rechts: einheitliche Leiste */
 .hdr-r{margin-left:auto;display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -1169,7 +1179,7 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
  const tb=tg.filter(([,xs])=>xs.length).map(([g,xs])=>`<div class="tgrp"><span class="tgl">${esc(g)}</span><div class="tgi">${xs.map(tb1).join("")}</div></div>`).join("");
  const unb=toolActs(R,X).some(([a])=>!slots(a).length);
  const ctxB=r=>X?{waffen:r.w||[],ms:[]}:{waffen:[$("n-w1").value,$("n-w2").value],ms:readSlots("ms")};
- const chip=(x,si,c)=>{const {a,h,c:cd,e:em}=step(x);const sl=slots(a)[0];return `<span class="chip st ${h?"held":""} ${cd?"cdf":""} ${em?"emp":""}" draggable="true" data-s="${si}">${c&&c.sk||""}${c&&c.i?`<span class="cxi" title="${esc(c.t)}">${c.i}</span>`:""}${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}<span class="stn">${esc(stepNm(x))}</span>${a==="deflect"?`<button type="button" class="hbtn cbtn" data-s="${si}" aria-pressed="${cd}" title="Zwischen Deflection und Cancel Deflect umschalten">${cdSvg}${cd?"Cancel":"Deflect"}</button>`:""}${EMPA.has(a)?`<button type="button" class="hbtn ebtn" data-s="${si}" aria-pressed="${em}" title="Empowered: Skill ist durch vorherigen Buff verändert (an/aus)">${empSvg}Empowered</button>`:""}${ATK.has(a)||h?`<button type="button" class="hbtn" data-s="${si}" aria-pressed="${h}" title="Taste halten an/aus">${holdSvg}${h?"halten":"tippen"}</button>`:""}<button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`};
+ const chip=(x,si,c)=>{const {a,h,c:cd,e:em}=step(x);const sl=slots(a)[0];return `<span class="chip st ${h?"held":""} ${cd?"cdf":""} ${em?"emp":""}" draggable="true" data-s="${si}"><span class="sti">${c&&c.sk||""}${c&&c.i?`<span class="cxi" title="${esc(c.t)}">${c.i}</span>`:""}${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}</span><span class="stn">${esc(stepNm(x))}</span><span class="stm">${a==="deflect"?`<button type="button" class="hbtn cbtn" data-s="${si}" aria-pressed="${cd}" title="Zwischen Deflection und Cancel Deflect umschalten">${cdSvg}${cd?"Cancel":"Deflect"}</button>`:""}${EMPA.has(a)?`<button type="button" class="hbtn ebtn" data-s="${si}" aria-pressed="${em}" title="Empowered: Skill ist durch vorherigen Buff verändert (an/aus)">${empSvg}Empowered</button>`:""}${ATK.has(a)||h?`<button type="button" class="hbtn" data-s="${si}" aria-pressed="${h}" title="Taste halten an/aus">${holdSvg}${h?"halten":"tippen"}</button>`:""}</span><button type="button" class="c-del" data-s="${si}" aria-label="Schritt entfernen">×</button></span>`};
  box.innerHTML=`<div class="toolbar-w"><div class="tb-hd"><p class="small">Anklicken fügt in den <b>markierten Abschnitt</b> ein, oder ziehen.${unb?' ? = nicht belegt, <a href="#tasten">Tastaturbelegung</a>.':""}</p><p class="kbhint">${kbHint()}</p></div><div class="toolbar">${tb}</div></div>`+
  R.map((r,ri)=>{const S=secs(r.s),M=multi(S),ak=Math.min(RK[el]||0,S.length-1);
   return `<div class="rotbox ${ri===rotActive?"act":""}" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="Name, z. B. Boss Single Target" aria-label="Name der Rotation" style="flex:1">${X?X.html(r,ri):""}<button type="button" class="x r-del" aria-label="Rotation entfernen">×</button></div>
