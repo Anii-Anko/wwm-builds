@@ -87,13 +87,14 @@ Menü **Feedback**: Wünsche, Bugs oder falsche Daten melden.
 - Den **Status** (neu, in Arbeit, erledigt) setzt die Betreiberin.
 
 ## Einstellungen und Tastaturbelegung
-Zahnrad oben rechts → **Einstellungen**. Oben wählst du den Tab **Meine Tastaturbelegung** oder **Belegungen anderer**.
+Zahnrad oben rechts → **Einstellungen**. Oben wählst du den Tab **Meine Tastaturbelegung**, **Belegungen anderer** oder **Sprache**.
 - **Standardbelegung**: Solange du nichts änderst, gilt die PC-Standardbelegung des Spiels. Geänderte Aktionen sind markiert und lassen sich mit ↺ einzeln zurücksetzen, oder alles mit *Alles auf Standard zurücksetzen*.
 - **Profile**: Mehrere Belegungen anlegen (*+ Neu*, *Duplizieren*, *Löschen*), z. B. für verschiedene Builds. Sie werden in deinem Konto gespeichert und sind auf jedem Gerät da, auf dem du angemeldet bist.
 - **Belegungen anderer Mitglieder**: Im Tab *Belegungen anderer* siehst du die gespeicherten Profile der anderen (Profilname + Mitglied, Vorschau, Suche). *Übernehmen* legt eine Kopie als eigenes Profil an, das Original bleibt unverändert. Hast du dieselbe Belegung schon, wird nur auf dein Profil gewechselt. Mit *Zu meinen Profilen* geht es zurück zum eigenen Tab. **Hinweis**: Deine eigenen gespeicherten Profile sind ebenso für alle Mitglieder sichtbar.
 - **Teilen**: *Belegung als Code kopieren* und bei jemand anderem über *Code importieren* einfügen.
 - **Hinweis**: Mystic Skill 5–8 sind mit **Alt+1 bis Alt+4** vorbelegt. Das ist **unsicher**, bitte im Spiel prüfen und ggf. anpassen.
 - Ob eine Taste gehalten wird, gehört zur Rotation, nicht zur Belegung.
+- **Sprache**: Englisch (Standard) oder Deutsch. Auf Deutsch stehen Spielbegriffe mit den Original-Namen aus dem deutschen Spiel, soweit bekannt.
 
 ## Sonstiges
 - **Hell/Dunkel**: Umschalter oben rechts.
