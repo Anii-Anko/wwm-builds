@@ -76,6 +76,7 @@ a.card.bc{display:flex;flex-direction:column;padding:18px 20px 16px}
 .fav.lg{width:42px;height:42px}.fav.lg svg{width:27px;height:27px}
 .d-ttl .fav{vertical-align:middle;margin:-.1em 0 0 10px}
 .bfav button svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px;fill:currentColor}
+.fbtabs .navn{display:inline-block;margin-left:7px;vertical-align:1px}.fbtabs .navn.hide{display:none}#fb-msg2:empty{display:none}
 .bfav #fav-n{opacity:.75;margin-left:4px;font-weight:400}
 .bc h3{margin:10px 0 8px;font-size:20px;line-height:1.2;color:var(--fg)}
 .bc-w{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--ink)}.bc-w .wn{white-space:nowrap}.bc-w .wi{width:17px;height:17px}
@@ -538,6 +539,8 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <section id="v-feedback" class="hide">
 <h1>Requests &amp; suggestions</h1>
 <p class="meta">What is missing, what bugs you, which data is wrong? All entries are visible to all members, the site admin sets the status.</p>
+<div class="seg lxtabs fbtabs" id="fb-tabs" role="tablist" aria-label="Feedback"><button type="button" role="tab" data-ft="neu" class="on" aria-selected="true">New feedback</button><button type="button" role="tab" data-ft="liste" aria-selected="false">Submitted<span id="fb-tn" class="navn hide" title="Open tickets (new or in progress)"></span></button></div>
+<div id="fb-p-neu">
 <p class="hint" style="max-width:760px;margin-bottom:16px">💛 After a game update you help Anii a lot by sending in new icons as images (screenshots are fine). That way they can be added as soon as possible.</p>
 <form class="card" id="fb-form" style="max-width:760px;display:grid;gap:12px">
 <div><label for="fb-k">Category</label><select id="fb-k"><option value="Wunsch">Request</option><option value="Bug">Bug</option><option value="Daten fehlen/falsch">Data missing/wrong</option><option value="Sonstiges">Other</option></select></div>
@@ -545,11 +548,13 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <div><label>Images (optional)</label><div class="fb-add"><label class="btn" for="fb-img" style="margin:0;cursor:pointer">+ Add images</label><input type="file" id="fb-img" accept="image/png,image/jpeg,image/webp" multiple><span class="small">PNG, JPG or WebP, max. 4 images, 20 MB each (larger ones are compressed automatically). You can also paste a screenshot into the text field (Ctrl+V). You and the admin see the images.</span></div><div class="fb-pics" id="fb-pv"></div></div>
 <div class="row"><button class="btn pri" id="fb-s">Submit</button><span class="small" id="fb-msg"></span></div>
 </form>
-<h2 style="margin-top:32px" id="fb-h">All entries</h2>
-<p class="meta" id="fb-cnt" style="margin:-6px 0 10px"></p>
+</div>
+<div id="fb-p-liste" class="hide">
+<p class="meta" id="fb-cnt" style="margin:0 0 10px"></p><p class="small" id="fb-msg2" aria-live="polite" style="margin:0 0 10px"></p>
 <div class="filters" id="fb-f"><div><label for="fb-q">Search</label><input id="fb-q" placeholder="Text or author …"></div><div><label for="fb-fk">Category</label><select id="fb-fk"><option value="">All</option><option value="Wunsch">Request</option><option value="Bug">Bug</option><option value="Daten fehlen/falsch">Data missing/wrong</option><option value="Sonstiges">Other</option></select></div><div><label for="fb-fa">From</label><select id="fb-fa"><option value="">Everyone</option><option value="me">Only mine</option></select></div><div><label for="fb-fs">Status</label><select id="fb-fs"><option value="">All</option><option value="neu">New</option><option value="in Arbeit">In progress</option><option value="erledigt">Done</option></select></div><div id="fb-so-w"><label for="fb-so">Sort by</label><select id="fb-so"><option value="neu">Newest</option><option value="likes">Most likes</option></select></div></div>
 <div id="fb-sum" class="fb-sum hide"></div>
 <div id="fb-list" style="display:grid;gap:10px"></div>
+</div>
 </section>
 <section id="v-detail" class="hide"></section>
 
@@ -710,6 +715,8 @@ Object.assign(I18N_DE,{"{0} image received and processed": "{0} Bild erhalten un
 Object.assign(I18N_DE,{"💛 After a game update you help Anii a lot by sending in new icons as images (screenshots are fine). That way they can be added as soon as possible.": "💛 Nach Spiel-Updates helft ihr Anii sehr, wenn ihr neue Icons als Bilder einsendet (Screenshots reichen). So können sie baldmöglichst eingepflegt werden.","Images (optional)": "Bilder (optional)","+ Add images": "+ Bilder hinzufügen","PNG, JPG or WebP, max. 4 images, 20 MB each (larger ones are compressed automatically). You can also paste a screenshot into the text field (Ctrl+V). Only the admin sees the images.": "PNG, JPG oder WebP, max. 4 Bilder, je 20 MB (größere werden automatisch komprimiert). Du kannst auch einen Screenshot ins Textfeld einfügen (Strg+V). Die Bilder sieht nur die Betreiberin.","{0} image attached (only visible to the admin)": "{0} Bild angehängt (nur für die Betreiberin sichtbar)","{0} images attached (only visible to the admin)": "{0} Bilder angehängt (nur für die Betreiberin sichtbar)","Open image": "Bild öffnen","Image no longer available": "Bild nicht mehr vorhanden","Maximum {0} images.": "Maximal {0} Bilder.","Only PNG, JPG or WebP images.": "Nur Bilder als PNG, JPG oder WebP.","“{0}” could not be compressed below 20 MB.": "„{0}“ ließ sich nicht unter 20 MB komprimieren.","Compressing large image …": "Komprimiere großes Bild …","Large image was compressed automatically.": "Großes Bild wurde automatisch komprimiert.","Remove image": "Bild entfernen","Uploading images …": "Lade Bilder hoch …","Image upload failed: ": "Bild-Upload fehlgeschlagen: "});
 // Feedback: Zähler und Bereich „Erledigt“
 Object.assign(I18N_DE,{"{0} entries · {1} open · {2} done":"{0} Einträge · {1} offen · {2} erledigt"});
+// Feedback: Reiter
+Object.assign(I18N_DE,{"New feedback":"Neues Feedback","Submitted":"Eingereicht","Thanks, received. Your entry is now in the list.":"Danke, ist angekommen. Dein Eintrag steht jetzt in der Liste.","PNG, JPG or WebP, max. 4 images, 20 MB each (larger ones are compressed automatically). You can also paste a screenshot into the text field (Ctrl+V). You and the admin see the images.":"PNG, JPG oder WebP, max. 4 Bilder, je 20 MB (größere werden automatisch komprimiert). Du kannst auch einen Screenshot ins Textfeld einfügen (Strg+V). Die Bilder siehst nur du und die Betreiberin."});
 // Feedback: erhaltene Likes
 Object.assign(I18N_DE,{"Likes your entry received from other members": "Likes, die dein Eintrag von anderen Mitgliedern bekommen hat","Likes received: {0}": "Erhaltene Likes: {0}","Your entries received {0} like from other members.": "Deine Einträge haben {0} Like von anderen Mitgliedern bekommen.","Your entries received {0} likes from other members.": "Deine Einträge haben {0} Likes von anderen Mitgliedern bekommen.","Show mine": "Meine zeigen"});
 // Spielbegriffe Englisch -> Original-Deutsch aus dem deutschen Spiel (nur belegte Einträge; fehlt einer, bleibt Englisch)
@@ -922,7 +929,7 @@ const FBST=["neu","in Arbeit","erledigt"];
 const FBSTL={"neu":"New","in Arbeit":"In progress","erledigt":"Done"},FBKL={"Wunsch":"Request","Bug":"Bug","Daten fehlen/falsch":"Data missing/wrong","Sonstiges":"Other"};
 const fbSt=s=>T(FBSTL[s]||s),fbKat=k=>T(FBKL[k]||k);
 // Zähler offener Tickets (alles außer „erledigt“) am Menüpunkt Feedback
-function fbBadge(n){const b=$("fb-n");if(!b)return;b.textContent=n>99?"99+":String(n||0);b.classList.toggle("hide",!n);b.title=T(n===1?"{0} open ticket (new or in progress)":"{0} open tickets (new or in progress)",n)}
+function fbBadge(n){[$("fb-n"),$("fb-tn")].forEach(b=>{if(!b)return;b.textContent=n>99?"99+":String(n||0);b.classList.toggle("hide",!n);b.title=T(n===1?"{0} open ticket (new or in progress)":"{0} open tickets (new or in progress)",n)})}
 let fbCntAt=0;
 async function fbCount(){if(!sb||!user||!member)return;fbCntAt=Date.now();const {count,error}=await sb.from("feedback").select("id",{count:"exact",head:true}).neq("status","erledigt");if(!error)fbBadge(count||0)}
 setInterval(()=>{if(!document.hidden)fbCount()},180000);
@@ -991,7 +998,7 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
  document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value;fbBadge(fbData.filter(f=>f.status!=="erledigt").length);s.className="fb-st st-"+FBST.indexOf(s.value)}});
 }
 ["fb-q","fb-fk","fb-fa","fb-fs","fb-so"].forEach(id=>$(id).addEventListener("input",drawFeedback));
-const alertMsg=m=>{$("fb-msg").textContent=m};
+const alertMsg=m=>{$("fb-msg").textContent=m;$("fb-msg2").textContent=m};
 async function loadIcons(){const {data}=await sb.from("icons").select("key,data");ICONS=Object.fromEntries((data||[]).map(r=>[r.key,r.data]));document.querySelectorAll(".isel").forEach(w=>w._sync&&w._sync())}
 // Hell/Dunkel
 const THM_SVG=d=>`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -2121,7 +2128,7 @@ function route(){
  if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");renderHelp();return}
  if(!ok){["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
  const h=location.hash.slice(1)||"builds";
- const v=h.startsWith("build-")?"detail":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen"].includes(h)?h:"builds";
+ const v=h.startsWith("build-")?"detail":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":h.startsWith("feedback/")?"feedback":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen"].includes(h)?h:"builds";
  ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
  $("set-b")?.classList.toggle("on",v==="einstellungen");
@@ -2134,11 +2141,14 @@ function route(){
  if(v==="rotationen")drawPRots();
  if(v==="trainer"){fillSel();kbNote()}
  if(v==="lexikon"){lexFilters();renderLex()}
- if(v==="feedback"){$("fb-msg").textContent="";loadFeedback()}else fbCount()
+ if(v==="feedback"){showFbTab(h.slice(9));alertMsg("");loadFeedback()}else fbCount()
 }
 // Einstellungen: Untertabs (#einstellungen/<tab>; #einstellungen und #tasten = eigene Belegung). Neuer Tab = Button in #set-tabs + Panel #set-<tab>
 let setTab="tasten";
 function showSetTab(t){if(!$("set-"+t))t="tasten";setTab=t;document.querySelectorAll("#set-tabs [data-st]").forEach(b=>{const on=b.dataset.st===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});document.querySelectorAll("#v-einstellungen > .set-sec").forEach(p=>p.classList.toggle("hide",p.id!=="set-"+t));if(t!=="andere")$("kbo-msg").classList.add("hide")}
+// Feedback: Reiter „Neues Feedback“ (#feedback) und „Eingereicht“ (#feedback/liste)
+function showFbTab(t){t=t==="liste"?"liste":"neu";document.querySelectorAll("#fb-tabs [data-ft]").forEach(b=>{const on=b.dataset.ft===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});$("fb-p-neu").classList.toggle("hide",t!=="neu");$("fb-p-liste").classList.toggle("hide",t!=="liste")}
+$("fb-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-ft]");if(b)location.hash=b.dataset.ft==="liste"?"#feedback/liste":"#feedback"});
 $("set-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b)location.hash="#einstellungen/"+b.dataset.st});
 $("fb-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("fb-t").value.trim();if(t.length<3){alertMsg(T("Please write a bit more."));return}
  $("fb-s").disabled=true;const paths=[];
@@ -2147,7 +2157,7 @@ $("fb-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("f
   if(ue){if(paths.length)await sb.storage.from(FBB).remove(paths);$("fb-s").disabled=false;alertMsg(T("Image upload failed: ")+ue.message);return}paths.push(p)}
  const row={kategorie:$("fb-k").value,text:t};if(paths.length)row.bilder=paths;
  const {error}=await sb.from("feedback").insert(row);$("fb-s").disabled=false;
- if(error){if(paths.length)await sb.storage.from(FBB).remove(paths);alertMsg(T("Sending failed: ")+error.message);return}$("fb-t").value="";fbClearFiles();alertMsg(T("Thanks, received."));loadFeedback()});
+ if(error){if(paths.length)await sb.storage.from(FBB).remove(paths);alertMsg(T("Sending failed: ")+error.message);return}$("fb-t").value="";fbClearFiles();location.hash="#feedback/liste";setTimeout(()=>alertMsg(T("Thanks, received. Your entry is now in the list.")),60)});
 window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
 // Icon-Dropdowns: eigene Auswahlliste über dem nativen <select> (Wert, Events und Validierung bleiben am <select>). Auf Touch-Geräten bleibt die native Auswahl.
 const ISEL="#n-w1,#n-w2,.p-w,.p-ms,.slotrow .s-name,.slotrow .s-alt,.z-name";
