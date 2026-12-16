@@ -173,7 +173,8 @@ const kboTake=(e,mode)=>takeKb(e,mode,{say:kboSay,ask:v=>{kboAsk=v},redraw:rende
 // Empfohlene Belegung in der Build-Ansicht
 let dkbPv="me",dkbAsk=null,dkbMsg="",dkbFor=null;
 // Tasten-Vorschau an den Rotationen: Meine / Empfohlen (Build) / Standard. Ändert das aktive Profil nicht.
-function dkbOpts(b){const me=curP(),r=[{k:"me",l:T("Mine")+(KP.profile.length>1||me.name?": "+(me.name||T("Profile")):""),ov:me.ov}];
+function dkbOpts(b){const me=curP(),pn=p=>p.name||T("Profile"),r=[{k:"me",l:pn(me)+" ("+T("active")+")",ov:me.ov}];
+ KP.profile.forEach(p=>{if(p.id!==me.id)r.push({k:"p:"+p.id,l:pn(p),ov:p.ov,pid:p.id})});
  if(b.kb)r.push({k:"rec",l:T("Recommended")+": "+b.kb.name,ov:normOv(b.kb.ov)});
  r.push({k:"std",l:T("Default"),ov:{}});
  const seen={};return r.filter(x=>{const kk=ovKey(x.ov);if(seen[kk]){if(x.k==="rec")seen[kk].rec=1;return false}seen[kk]=x;return true})}
@@ -184,18 +185,19 @@ function dkbRots(b){const r=$("d-rots");if(!r)return;const o=dkbOpts(b).find(x=>
 function dkbFill(b){const r=$("d-rots");if(!r)return;
  const opts=PAD()?[]:dkbOpts(b);if(!opts.some(x=>x.k===dkbPv))dkbPv="me";
  const o=b.kb?normOv(b.kb.ov):null,key=o?JSON.stringify(o):"",own=o&&KP.profile.find(p=>ovKey(p.ov)===key),act=own&&own.id===curP().id,who=b.quelle==="import"?"Import":b.autor||T("Member");
- const pv=dkbPv!=="me";
- const sw=opts.length>1?`<span class="dkb-l">${T("Keys")}</span><div class="seg dkb-s" role="group" aria-label="${esc(T("Show keys as"))}">${opts.map(x=>`<button type="button" data-pv="${x.k}" class="${x.k===dkbPv?"on":""}" aria-pressed="${x.k===dkbPv}" title="${esc(x.l)}">${esc(x.l)}${x.rec?` <i class="dkb-rec">${T("= recommended")}</i>`:""}</button>`).join("")}</div>`:"";
+ const pv=dkbPv!=="me",cur=opts.find(x=>x.k===dkbPv);
+ const sw=opts.length>1?`<label class="dkb-l">${T("Keys")} <select class="dkb-sel" aria-label="${esc(T("Show keys as"))}">${opts.map(x=>`<option value="${esc(x.k)}"${x.k===dkbPv?" selected":""}>${esc(x.l)}${x.rec?" "+T("= recommended"):""}</option>`).join("")}</select></label>`:"";
  r.querySelectorAll(".dkb-slot").forEach(x=>x.innerHTML=sw);
  const inf=r.querySelector(".dkb-info");
- if(inf)inf.innerHTML=`<p class="kbhint">${pv?`<span>${T("Preview only, your active profile stays unchanged.")}</span>${dkbPv==="rec"&&!act?`<button type="button" class="dkb-a" data-dkb="${own?"use":"take"}">${own?T("Use"):T("Adopt as my profile")}</button>`:""}`:kbHint()}</p>
+ if(inf)inf.innerHTML=`<p class="kbhint">${pv?`<span>${T("Preview only, your active profile stays unchanged.")}</span>${dkbPv==="rec"&&!act?`<button type="button" class="dkb-a" data-dkb="${own?"use":"take"}">${own?T("Use"):T("Adopt as my profile")}</button>`:""}${cur&&cur.pid?`<button type="button" class="dkb-a" data-dkb="usep">${T("Use")}</button>`:""}`:kbHint()}</p>
  ${dkbAsk?`<div class="oth-ask">${T("You already have a profile “{0}” with different bindings.",esc(dkbAsk.name))} <button type="button" data-dkb="rep">${T("Replace")}</button><button type="button" data-dkb="new">${T("As new profile")}</button><button type="button" data-dkb="x">${T("Cancel")}</button></div>`:""}
  ${dkbMsg?`<div class="oth-m" aria-live="polite">${esc(dkbMsg)}</div>`:""}`;
  const e=o&&{key,ov:o,namen:[b.kb.name],autoren:[who]};
  const c={say:t=>{dkbMsg=t;dkbPv="me";renderDetail(b.id)},ask:v=>{dkbAsk=v},redraw:()=>dkbFill(b)};
- r.querySelectorAll("[data-pv]").forEach(x=>x.addEventListener("click",()=>{dkbPv=x.dataset.pv;dkbMsg="";dkbAsk=null;dkbRots(b)}));
+ r.querySelectorAll(".dkb-sel").forEach(x=>x.addEventListener("change",()=>{dkbPv=x.value;dkbMsg="";dkbAsk=null;dkbRots(b)}));
  r.querySelectorAll("[data-dkb]").forEach(x=>x.addEventListener("click",()=>{const k=x.dataset.dkb;dkbMsg="";
   if(k==="use"){useP(own.id);c.say(T("You already have these bindings, profile switched."))}
+  else if(k==="usep"){const pid=cur.pid;useP(pid);c.say(T("Profile “{0}” activated.",(KP.profile.find(p=>p.id===pid)||{}).name||T("Profile")))}
   else if(k==="take")takeKb(e,null,c);
   else if(k==="x"){dkbAsk=null;dkbFill(b)}
   else takeKb(e,k,c)}))}
