@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moonflower Builds · WWM</title>
+<meta name="description" content="Where Winds Meet build cheatsheets of the Moonflower guild.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moonflower Builds">
+<meta property="og:title" content="Moonflower Builds · WWM">
+<meta property="og:description" content="Where Winds Meet build cheatsheet: weapons, gear sets, Inner Ways, Mystic Skills, stats and rotation at a glance.">
+<meta name="theme-color" content="#d4ab5a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=Cormorant+Garamond:wght@600;700&family=Noto+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600&family=Ma+Shan+Zheng&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -510,6 +516,39 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 .dnav button:hover{color:var(--ink);border-color:var(--line2)}
 .dnav button.on{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 .dsec{scroll-margin-top:calc(var(--hdrh,76px) + 64px)}
+/* Cheatsheet (Kurzübersicht) + Teilen */
+.dtop .dmode{margin-left:auto}.seg.dmode a{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 12px;border-radius:9px;color:var(--mute);text-decoration:none;font-size:13.5px;font-weight:600}.seg.dmode a.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.seg.dmode a:hover{color:var(--ink)}
+.cs-dot svg,.cs-bar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.cs-dot{display:inline-flex}
+.cs-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0 14px}.cs-sh,.cs-io{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cs-sh{flex:1 1 420px}.cs-io{margin-left:auto}
+.cs-bar button{min-height:32px;padding:4px 11px;font-size:13.5px;gap:6px}.cs-bar .meta{font-size:13px}.cs-msg{flex:1 1 100%;margin:0}.cs-msg:empty{display:none}
+.cs-shl{display:inline-flex;align-items:center;gap:5px;color:var(--acc);font-size:13.5px}#cs-url{flex:1 1 240px;min-width:0;min-height:32px;padding:4px 10px;font-size:13px}
+.cs{--csb:color-mix(in srgb,var(--pc) 9%,var(--card));max-width:1100px;margin:0 auto;padding:20px 22px 14px;border-radius:12px;border:1px solid var(--line2);border-top:4px solid var(--pc);background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.cs-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.cs-hl{min-width:0;flex:1 1 300px}.cs-path{font-size:13.5px}.cs-ttl{margin:6px 0 2px;font-family:var(--fh);font-size:clamp(24px,3.2vw,34px);line-height:1.1}.cs-meta{font-size:13px;color:var(--mute)}
+.cs-ws{display:flex;flex-wrap:wrap;gap:10px 18px}.cs-w{display:flex;align-items:center;gap:10px}.cs-w .ico,.cs-w .wi{width:42px;height:42px;margin:0}.cs-w b{display:block;font-size:15px;line-height:1.2}.cs-w small{display:block;font-size:12px;color:var(--mute)}
+.cs-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cs-b{padding:11px 14px 12px;border-radius:10px;border:1px solid var(--line);background:var(--csb)}.cs-b h4{margin:0 0 8px;font:700 11.5px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.cs-tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.cs-t{display:flex;align-items:center;gap:9px;min-width:0}.cs-ti{flex:none;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--sunk);border:1px solid var(--line)}.cs-ti .ico{width:30px;height:30px;margin:0;vertical-align:0}.cs-ph{width:30px;height:30px}
+.cs-t.r-0 .cs-ti{border-color:color-mix(in srgb,#d9a441 60%,transparent)}.cs-t.r-1 .cs-ti{border-color:color-mix(in srgb,#a06ad9 55%,transparent)}.cs-t.r-2 .cs-ti{border-color:color-mix(in srgb,#4f8fd9 55%,transparent)}
+.cs-tn{font-size:14px;font-weight:600;line-height:1.25;min-width:0}.cs-tn .tierb{margin-left:5px;font-size:10.5px;padding:0 5px}
+.cs-set{display:flex;align-items:center;gap:8px;padding:3px 0;font-weight:600;font-size:14px}.cs-set>span:nth-of-type(1){flex:1;min-width:0}.cs-set .ico{width:26px;height:26px;margin:0}.cs-set .badge{padding:1px 8px}
+.cs-att{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2);font-size:13px}.cs-att span{display:inline-flex;align-items:center;gap:5px}.cs-att svg{width:16px;height:16px}
+.cs-bps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.cs-bp{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 9px;border-radius:7px;background:var(--card);border:1px solid var(--line);font-size:13px}.cs-bp .sz{font-weight:700;color:var(--ink)}
+.cs-pr{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13.5px}.cs-pr li{counter-increment:p}.cs-pr li::before{content:counter(p);display:inline-grid;place-items:center;width:18px;height:18px;margin-right:5px;border-radius:50%;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink);font-size:11px;font-weight:700}
+.cs-no{margin-top:6px;font-size:13px;color:var(--mute)}
+.cs-rot{margin-top:12px}.cs-r+.cs-r{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}.cs-rn{display:block;font-size:14px;margin-bottom:6px}
+.cs-sec{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center}.cs-sec+.cs-sec{margin-top:6px}.cs-sl{font-size:12px;font-weight:700;color:var(--mute);line-height:1.2}.cs-sec.loop .cs-sl{color:var(--acc)}
+.cs-ss{display:flex;flex-wrap:wrap;align-items:center;gap:4px 3px}.cs-ar{font-style:normal;color:var(--mute2);font-size:14px}
+.cs-s{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:50px;padding:4px 5px 3px;border-radius:8px;background:var(--card);border:1px solid var(--line2)}.cs-s.e{border-color:color-mix(in srgb,var(--hot) 55%,transparent)}
+.cs-si{display:inline-flex;align-items:center;gap:2px;min-height:28px}.cs-si .skd{width:28px;height:28px}.cs-si .skd>.ico{width:26px;height:26px}.cs-si>.ico{width:26px;height:26px;margin:0;vertical-align:0}.cs-si>.wi{width:20px;height:20px}
+.cs-k{display:inline-flex;align-items:center;gap:2px}.cs-k .kc{height:20px;min-width:20px;padding:0 4px;font-size:11px;border-radius:5px;box-shadow:none}.cs-k .ms{width:14px;height:20px}.cs-k .mi em{font-size:10px}.cs-k .plus{font-size:10px}.cs-h{color:var(--hot);display:inline-flex}.cs-h .hd{width:12px;height:12px}
+.cs-s small{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.2;color:var(--mute)}.cs-s.ni{justify-content:center}.cs-s.ni .cs-k{min-height:28px}.cs-s small .cdm .hd{width:10px;height:10px}
+.cs-ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:12px;font-size:12px;color:var(--mute)}.cs-ft .seal{width:20px;height:20px;font-size:13px;margin-right:4px;vertical-align:-4px;transform:none}
+.cs-join{text-align:center;margin-top:14px}.cs-bad{max-width:560px;margin:40px auto}
+.cs-exp{position:fixed;left:-20000px;top:0;width:960px;pointer-events:none}.cs-exp .cs{width:960px;max-width:none;margin:0;box-shadow:none}
+@media(max-width:700px){.cs{padding:14px 12px 10px}.cs-g{grid-template-columns:minmax(0,1fr)}.cs-sec{grid-template-columns:minmax(0,1fr);gap:4px}.cs-io{margin-left:0}.dtop .dmode{margin-left:0}.cs-ws{gap:8px 14px}.cs-w .ico,.cs-w .wi{width:34px;height:34px}}
+@media(max-width:400px){.cs-tl{grid-template-columns:minmax(0,1fr)}}
+@media print{body.csp header,body.csp .cs-bar,body.csp .dtop,body.csp .cs-join,body.csp #totop{display:none!important}body.csp main{padding:0}body.csp .cs{box-shadow:none;max-width:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -566,6 +605,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 </div>
 </section>
 <section id="v-detail" class="hide"></section>
+<section id="v-share" class="hide"></section>
 
 <section id="v-neu" class="hide">
 <h1 id="n-h">Add build</h1>
@@ -869,7 +909,7 @@ async function loadBuilds(){
  if(error){status(T("Builds could not be loaded: ")+error.message);return}
  builds=data.map(fromRow);
  status("");
- await Promise.all([loadSeen(),loadFavs()]);
+ await Promise.all([loadSeen(),loadFavs(),loadShares()]);
 }
 // Favoriten-Sterne pro Person (Tabelle build_sterne aus update-21; fehlt sie, bleibt alles ausgeblendet)
 let favs=null,favTab=sessionStorage.getItem("wwm-fav-tab")==="1";
@@ -1275,12 +1315,16 @@ const ico=(k,cls="")=>ICONS[k]?`<span class="ico ${cls}" style="--m:url(${ICONS[
 const slotCards=(arr,kind)=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl${kind!=="ms"&&rarOf(x.name)?" rr r-"+rarOf(x.name)[0]:""}"><div class="row" style="justify-content:space-between"><b>${ico(kind+":"+x.name)}${esc(GT(x.name))}${kind==="ms"?enlB(x.name,x.en):rarB(x.name)}${tierB(x.tier)}</b>${badge(x.prio)}</div>${kind!=="ms"?tierList(x.name,x.tier):x.en?enlList(x.name,x.en):""}${x.prio!=="must"&&x.alt?`<div class="meta">${T("Alternative")}: ${esc(GT(x.alt))}${kind==="ms"?"":rarB(x.alt)}${tierB(x.altTier)}</div>${kind!=="ms"&&IWT[x.alt]?tierList(x.alt,x.altTier):""}`:""}</div>`).join("")||`<p class="meta">${T("Nothing entered.")}</p>`;
 const PEN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>',BIN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 function renderDetail(id){
+ const [bid,mode]=String(id).split("/");id=bid;
  const b=all().find(x=>x.id===id);
  if(!b){$("v-detail").innerHTML=`<p>${T("Build not found.")} <a href="#builds">${T("To the list")}</a></p>`;return}
  const mine=canEdit(b);
  markSeen(b);
  const link=/^https:\/\//.test(b.link)?b.link:"";
- $("v-detail").innerHTML=`<div class="dtop"><a class="dback" href="#builds">← ${T("All builds")}</a><div class="path">${pathB(b.path,1)}</div></div>
+ const dmode=`<div class="seg dmode" role="tablist">${[["",T("Details")],["/cs",T("Cheatsheet")]].map(([k,l])=>`<a role="tab" href="#build-${esc(b.id)}${k}" class="${(mode==="cs")===!!k?"on":""}" aria-selected="${(mode==="cs")===!!k}">${l}${k&&shares?.has(b.id)?` <span class="cs-dot" title="${esc(T("Shared"))}">${LINK_SVG}</span>`:""}</a>`).join("")}</div>`;
+ document.body.classList.toggle("csp",mode==="cs");
+ if(mode==="cs"){$("v-detail").innerHTML=`<div class="dtop"><a class="dback" href="#builds">← ${T("All builds")}</a>${dmode}</div>`+csBar(b,false)+csHtml(b);bindCs($("v-detail"),b,false);return}
+ $("v-detail").innerHTML=`<div class="dtop"><a class="dback" href="#builds">← ${T("All builds")}</a><div class="path">${pathB(b.path,1)}</div>${dmode}</div>
  <div class="dhead"><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1><div class="dh-r">
  <div class="dh-act">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${T("Open in build planner")} ↗</a>`:""}${mine?`<button type="button" id="d-edit" title="${esc(T("Edit build"))}">${PEN_SVG}<span>${T("Edit")}</span></button><button type="button" id="d-del" class="dng" title="${esc(T("Delete"))}">${BIN_SVG}<span>${T("Delete")}</span></button>`:""}</div>
  <div class="dh-meta"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> ${T("Source:")} ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:T("external")}`:`<span class="tag aut">${T("by {0}",esc(b.autor))}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></div></div>
@@ -1309,6 +1353,77 @@ function renderDetail(id){
   await loadBuilds();location.hash="builds";
  });
 }
+
+// Cheatsheet: Kurzübersicht eines Builds (nur Eckdaten) + Teilen per Link (ohne Login, Tabelle build_freigaben, RPC build_cheatsheet aus update-25) + Bild-Export
+Object.assign(I18N_DE,{"Details":"Details","Cheatsheet":"Cheatsheet","Share link":"Teilen-Link","Create share link":"Teilen-Link erstellen","Copy link":"Link kopieren","Link copied.":"Link kopiert.","New link":"Neuer Link","Stop sharing":"Teilen beenden","Anyone with the link can see this cheatsheet without signing in. Nothing else of the site.":"Wer den Link hat, sieht dieses Cheatsheet ohne Anmeldung. Sonst nichts von der Seite.","Not shared. Only the author can create a share link.":"Nicht geteilt. Einen Teilen-Link kann nur der Autor erstellen.","Sharing stopped. The old link no longer works.":"Teilen beendet. Der alte Link funktioniert nicht mehr.","New link created. The old link no longer works.":"Neuer Link erstellt. Der alte Link funktioniert nicht mehr.","Share link created and copied.":"Teilen-Link erstellt und kopiert.","Sharing failed: ":"Teilen fehlgeschlagen: ","Sharing is not set up yet (database update 25).":"Teilen ist noch nicht eingerichtet (Datenbank-Update 25).","Download image":"Bild herunterladen","Copy image":"Bild kopieren","Image copied. Paste it in Discord with Ctrl+V.":"Bild kopiert. In Discord mit Strg+V einfügen.","Creating image …":"Bild wird erstellt …","Image could not be created: ":"Bild konnte nicht erstellt werden: ","Print":"Drucken","Link not valid":"Link ungültig","This share link does not exist or was revoked by the author.":"Diesen Teilen-Link gibt es nicht oder der Autor hat ihn widerrufen.","Loading …":"Lädt …","Shared build cheatsheet":"Geteiltes Build-Cheatsheet","Keys: default bindings":"Tasten: Standardbelegung","Keys: own bindings":"Tasten: eigene Belegung","Prio":"Prio","Shared":"Geteilt","Sign in for all builds":"Anmelden für alle Builds","Copy the link manually:":"Link manuell kopieren:","Really?":"Wirklich?"});
+let shares=null;
+async function loadShares(){if(!sb||!member){shares=null;return}const {data,error}=await sb.from("build_freigaben").select("build_id,token");shares=error?null:new Map(data.map(r=>[r.build_id,r.token]))}
+const shareUrl=t=>location.origin+location.pathname+"#s/"+t;
+// Kompakter Rotationsschritt: Skill-Icon (Waffe/Mystic) + Taste, Name klein
+function csStep(x,c){const {a,h,c:cd,e}=step(x);const sl=slots(a)[0];const ic=(c&&(c.sk||c.i))||"";
+ return `<span class="cs-s${ic?"":" ni"}${e?" e":""}" title="${esc(stepNm(x)+(c&&c.t?" – "+c.t:"")+(h?" ("+T("hold")+")":""))}">${ic?`<span class="cs-si">${ic}</span>`:""}<span class="cs-k">${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}${h?`<span class="cs-h">${holdSvg}</span>`:""}</span><small>${cd?`<span class="cdm">${cdSvg}</span>`:""}${esc(/^mystic_/.test(a)&&c&&c.t?c.t:stepNm(x))}</small></span>`}
+function csRot(r,b){const F=onlySteps(r.s),cx=stepCtx(F,b),S=secs(r.s),M=multi(S);let o=0;
+ return `<div class="cs-r">${b.rot.length>1||r.name?`<b class="cs-rn">${esc(r.name||T("Rotation name"))}</b>`:""}${S.map((k,ki)=>{const off=o;o+=k.s.length;if(!k.s.length)return "";
+  return `<div class="cs-sec${k.loop?" loop":""}">${M?`<span class="cs-sl">${esc(k.n||T("Section {0}",ki+1))}${k.loop?" ↻":""}</span>`:""}<div class="cs-ss">${rng(off,k.s.length).map(i=>csStep(F[i],cx[i])).join('<i class="cs-ar">›</i>')}</div></div>`}).join("")}</div>`}
+function csHtml(b){
+ const ws=b.waffen.filter(Boolean),pf=String(b.path||"").split(" - ")[0];
+ const tile=(k,x,ex)=>`<div class="cs-t${k==="iw"&&rarOf(x.name)?" r-"+rarOf(x.name)[0]:""}"><span class="cs-ti">${ico(k+":"+x.name)||'<span class="cs-ph"></span>'}</span><span class="cs-tn">${esc(GT(x.name))}${ex||""}</span></div>`;
+ const iw=b.iw.filter(x=>x&&x.name),ms=b.ms.filter(x=>x&&x.name),st=b.stats,rots=b.rot.filter(r=>onlySteps(r.s).length);
+ const sets=b.sets.filter(x=>x&&x.name).map(x=>`<div class="cs-set">${ico("set:"+x.name)}<span>${esc(GT(x.name))}</span><span class="badge set">${T(x.teile==2?"2-pc":"4-pc")}</span></div>`).join("");
+ const att=[b.roll.waffe&&GICO.wa+esc(GT(b.roll.waffe)),b.roll.ruestung&&GICO.ruestung+esc(GT(b.roll.ruestung))].filter(Boolean);
+ const bp=st.werte.map(t=>`<span class="cs-bp"><span>${esc(GT(t.n))}</span>${zielTxt(t)}</span>`).join("");
+ const pr=st.liste.length?`<ol class="cs-pr">${st.liste.map(v=>`<li>${esc(GT(v))}</li>`).join("")}</ol>`:"";
+ const no=st.nicht.length?`<div class="cs-no"><span class="meta">${T("Avoid")}:</span> ${st.nicht.map(v=>esc(GT(v))).join(", ")}</div>`:"";
+ return `<article class="cs" style="--pc:${PCOL[pf]||"#6a6a6a"}">
+ <header class="cs-hd"><div class="cs-hl"><div class="cs-path">${pathB(b.path,1)}</div><h2 class="cs-ttl">${esc(b.titel)}</h2><div class="cs-meta">${b.autor?esc(T("by {0}",b.autor))+" · ":""}Patch ${esc(b.patch)}</div></div>
+ <div class="cs-ws">${ws.map(w=>`<div class="cs-w">${maI(w,"mab")||wSvg(wTyp(w))}<span><b>${esc(GT(w))}</b><small>${esc(GT(wTyp(w)))}</small></span></div>`).join("")}</div></header>
+ <div class="cs-g">
+  <section class="cs-b"><h4>Gear-Sets</h4>${sets||'<span class="meta">–</span>'}${att.length?`<div class="cs-att"><span class="meta">Attunement</span>${att.map(x=>`<span>${x}</span>`).join("")}</div>`:""}</section>
+  <section class="cs-b"><h4>Stats</h4>${bp?`<div class="cs-bps">${bp}</div>`:""}${pr}${no}${!bp&&!pr&&!no?'<span class="meta">–</span>':""}</section>
+  <section class="cs-b"><h4>Inner Ways</h4><div class="cs-tl">${iw.map(x=>tile("iw",x,tierB(x.tier))).join("")||'<span class="meta">–</span>'}</div></section>
+  <section class="cs-b"><h4>Mystic Skills</h4><div class="cs-tl">${ms.map(x=>tile("ms",x,enlB(x.name,x.en))).join("")||'<span class="meta">–</span>'}</div></section>
+ </div>
+ ${rots.length?`<section class="cs-b cs-rot"><h4>${T("Rotations")}</h4>${rots.map(r=>csRot(r,b)).join("")}</section>`:""}
+ <footer class="cs-ft"><span><span class="seal">风</span> Moonflower Builds · Where Winds Meet</span><span>${rots.length?T(isStd()?"Keys: default bindings":"Keys: own bindings"):""}</span></footer></article>`}
+const DL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>',LINK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',CPY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',PRN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6"/></svg>';
+// Leiste über dem Cheatsheet: Teilen (nur Mitglieder), Bild, Drucken
+function csBar(b,pub){const tok=shares?.get(b.id),own=!pub&&canEdit(b);
+ const sh=pub||!shares&&!own?"":`<div class="cs-sh">${tok?`<span class="cs-shl">${LINK_SVG}<b>${T("Shared")}</b></span><input readonly id="cs-url" value="${esc(shareUrl(tok))}" aria-label="${esc(T("Share link"))}"><button type="button" data-cs="copy">${CPY_SVG}<span>${T("Copy link")}</span></button>${own?`<button type="button" data-cs="neu">${T("New link")}</button><button type="button" class="dng" data-cs="aus">${T("Stop sharing")}</button>`:""}`:own?`<button type="button" class="pri" data-cs="an">${LINK_SVG}<span>${T("Create share link")}</span></button><span class="meta">${T("Anyone with the link can see this cheatsheet without signing in. Nothing else of the site.")}</span>`:`<span class="meta">${T("Not shared. Only the author can create a share link.")}</span>`}</div>`;
+ return `<div class="cs-bar">${sh}<div class="cs-io"><button type="button" data-cs="png">${DL_SVG}<span>${T("Download image")}</span></button>${navigator.clipboard&&window.ClipboardItem?`<button type="button" data-cs="cimg">${CPY_SVG}<span>${T("Copy image")}</span></button>`:""}<button type="button" data-cs="print">${PRN_SVG}<span>${T("Print")}</span></button></div><p class="small cs-msg" aria-live="polite"></p></div>`}
+// html-to-image erst beim ersten Export laden
+let h2i=null;
+const loadH2I=()=>h2i||(h2i=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js";s.onload=()=>window.htmlToImage?ok(window.htmlToImage):no(new Error("html-to-image"));s.onerror=()=>{h2i=null;no(new Error("html-to-image not reachable"))};document.head.append(s)}));
+// Bild in fester Breite (960 px, 2x) im aktuellen Hell/Dunkel-Look
+async function csBlob(el){const lib=await loadH2I();const box=document.createElement("div");box.className="cs-exp";const c=el.cloneNode(true);box.append(c);document.body.append(box);
+ try{await document.fonts.ready;const bg=getComputedStyle(document.body).backgroundColor;const o={pixelRatio:2,backgroundColor:bg,width:c.offsetWidth,height:c.offsetHeight};await lib.toBlob(c,o);return await lib.toBlob(c,o)}finally{box.remove()}}
+const csFile=b=>(String(b.titel||"build").replace(/[^\w\-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"build")+"-cheatsheet.png";
+function bindCs(root,b,pub){const msg=t=>{const m=root.querySelector(".cs-msg");if(m)m.textContent=t};
+ const copy=async u=>{try{await navigator.clipboard.writeText(u);return true}catch(e){return false}};
+ root.querySelector(".cs-bar").onclick=async e=>{const k=e.target.closest("[data-cs]")?.dataset.cs;if(!k)return;const btn=e.target.closest("button");
+  if(k==="print"){window.print();return}
+  if(k==="copy"){const u=$("cs-url").value;msg(await copy(u)?T("Link copied."):T("Copy the link manually:")+" "+u);$("cs-url").select();return}
+  if(k==="png"||k==="cimg"){btn.disabled=true;msg(T("Creating image …"));const art=root.querySelector(".cs");
+   try{if(k==="cimg"){const p=csBlob(art);await navigator.clipboard.write([new ClipboardItem({"image/png":p})]);msg(T("Image copied. Paste it in Discord with Ctrl+V."))}
+    else{const bl=await csBlob(art),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=csFile(b);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg("")}}
+   catch(x){msg(T("Image could not be created: ")+(x&&x.message||x))}btn.disabled=false;return}
+  if(["an","neu","aus"].includes(k)){if(k!=="an"&&!btn.dataset.arm){btn.dataset.arm="1";btn.textContent=T("Really?");return}
+   btn.disabled=true;const {data,error}=await sb.rpc("build_teilen",{p_build:b.id,p_aktion:k});btn.disabled=false;
+   if(error){msg(/build_teilen|function|schema cache/i.test(error.message)&&error.code!=="42501"?T("Sharing is not set up yet (database update 25)."):T("Sharing failed: ")+error.message);return}
+   if(!shares)shares=new Map();if(data)shares.set(b.id,data);else shares.delete(b.id);
+   const ok=data&&k==="an"?await copy(shareUrl(data)):false;
+   root.querySelector(".cs-bar").outerHTML=csBar(b,pub);bindCs(root,b,pub);
+   msg(k==="aus"?T("Sharing stopped. The old link no longer works."):k==="neu"?T("New link created. The old link no longer works."):ok?T("Share link created and copied."):"")}}}
+// Öffentliche Ansicht #s/<token> (ohne Login)
+const shP={};
+async function renderShare(t){const el=$("v-share");
+ if(!sb){el.innerHTML=`<p>${T("Database not reachable.")}</p>`;return}
+ if(!shP[t]){el.innerHTML=`<p class="meta">${T("Loading …")}</p>`;shP[t]=sb.rpc("build_cheatsheet",{p_token:t})}
+ const {data,error}=await shP[t];if(location.hash!=="#s/"+t)return;
+ if(error||!data){delete shP[t];el.innerHTML=`<div class="card cs-bad"><h2>${T("Link not valid")}</h2><p>${T("This share link does not exist or was revoked by the author.")}</p></div>`;return}
+ Object.assign(ICONS,data.icons||{});
+ const b=fromRow({id:"",quelle:data.quelle,owner:"",titel:data.titel,autor:data.autor||"",martial_path:data.martial_path,tags:data.tags||[],patch:data.patch,daten:data.daten||{},geaendert_am:data.geaendert_am});
+ document.title=b.titel+" · Moonflower Builds";
+ el.innerHTML=csBar(b,true)+csHtml(b)+(user&&member?"":`<p class="small cs-join"><a href="#builds">${T("Sign in for all builds")} →</a></p>`);bindCs(el,b,true)}
 
 // Eintragen / Bearbeiten
 let editId=null,rots=[],formFor=undefined;
@@ -2131,6 +2246,10 @@ addEventListener("scroll",()=>{totopUpd();dnavUpd()},{passive:true});
 $("totop").onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});$("totop").blur()};
 function route(){
  const ok=user&&member;
+ const shm=/^#s\/([0-9a-f]{32})$/.exec(location.hash);
+ $("v-share").classList.toggle("hide",!shm);
+ if(!shm){document.body.classList.remove("csp");if(document.title!=="Moonflower Builds · WWM")document.title="Moonflower Builds · WWM"}
+ if(shm){$("nav").classList.toggle("hide",!ok);$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");document.body.classList.add("csp");renderShare(shm[1]);return}
  $("nav").classList.toggle("hide",!ok);
  $("v-gate").classList.toggle("hide",ok);
  $("v-anleitung").classList.toggle("hide",location.hash!=="#anleitung");
