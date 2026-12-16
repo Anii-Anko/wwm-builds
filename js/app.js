@@ -66,6 +66,7 @@ $("fb-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("f
  const {error}=await sb.from("feedback").insert(row);$("fb-s").disabled=false;
  if(error){if(paths.length)await sb.storage.from(FBB).remove(paths);alertMsg(T("Sending failed: ")+error.message);return}$("fb-t").value="";fbClearFiles();location.hash="#feedback/liste";setTimeout(()=>alertMsg(T("Thanks, received. Your entry is now in the list.")),60)});
 window.addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
+document.querySelector("a.brand")?.addEventListener("click",e=>{const h=location.hash;if(h===""||h==="#"||h==="#builds"){e.preventDefault();if(h!=="#builds")location.hash="#builds";else window.scrollTo({top:0,behavior:"smooth"})}});
 // Icon-Dropdowns: eigene Auswahlliste über dem nativen <select> (Wert, Events und Validierung bleiben am <select>). Auf Touch-Geräten bleibt die native Auswahl.
 const ISEL="#n-w1,#n-w2,.p-w,.p-ms,.slotrow .s-name,.slotrow .s-alt,.z-name";
 const iselIco=(s,v)=>{if(!v)return "";if(s.matches("#n-w1,#n-w2,.p-w"))return maI(v)||wSvg(wTyp(v));if(s.matches(".z-name"))return ico("set:"+v);if(s.matches(".p-ms"))return ico("ms:"+v);return ico((s.closest(".slotrow")?.dataset.k==="ms"?"ms:":"iw:")+v)};
