@@ -93,6 +93,7 @@ begin
   select coalesce(jsonb_object_agg(i.key, i.data), '{}'::jsonb) into ico
   from public.icons i
   where i.key = any(ks)
+     or i.key like 'path:%'  -- Martial-Path-Abzeichen (auch gemischte Paths), nur Spielsymbole
      or (i.key like 'wsk:%' and split_part(i.key, ':', 2) = any(ws)
          and split_part(i.key, ':', 3) in ('light','heavy','martial','special','dual'));
 
