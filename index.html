@@ -561,7 +561,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 .cs-t.r-0 .cs-ti{border-color:color-mix(in srgb,#d9a441 60%,transparent)}.cs-t.r-1 .cs-ti{border-color:color-mix(in srgb,#a06ad9 55%,transparent)}.cs-t.r-2 .cs-ti{border-color:color-mix(in srgb,#4f8fd9 55%,transparent)}
 .cs-tn{font-size:14px;font-weight:600;line-height:1.25;min-width:0}.cs-tn .tierb{margin-left:5px;font-size:10.5px;padding:0 5px}
 .cs-set{display:flex;align-items:center;gap:8px;padding:3px 0;font-weight:600;font-size:14px}.cs-set .cs-sn{flex:1;min-width:0}.cs-set .ico{width:26px;height:26px;margin:0}.cs-set .badge{padding:1px 8px}
-.cs-att{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line2);font-size:13px}.cs-att span{display:inline-flex;align-items:center;gap:5px}.cs-att svg{width:16px;height:16px}
+.cs-sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 18px}.cs-sc{display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0}.cs-att{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px;padding-top:6px;border-top:1px dashed var(--line2);font-size:13px}.cs-att span{display:inline-flex;align-items:center;gap:5px}.cs-att svg{width:16px;height:16px;flex-shrink:0}.cs-att .meta{font-size:11.5px}
 .cs-bps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.cs-bp{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 9px;border-radius:7px;background:var(--card);border:1px solid var(--line);font-size:13px}.cs-bp .sz{font-weight:700;color:var(--ink)}
 .cs-pr{margin:0;padding:0;list-style:none;counter-reset:p;display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13.5px}.cs-pr li{counter-increment:p}.cs-pr li::before{content:counter(p);display:inline-grid;place-items:center;width:18px;height:18px;margin-right:5px;border-radius:50%;background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--ink);font-size:11px;font-weight:700}
 .cs-no{margin-top:6px;font-size:13px;color:var(--mute)}
@@ -1517,8 +1517,9 @@ function csHtml(b){
  const ws=b.waffen.filter(Boolean),pf=String(bPaths(b)[0]||"").split(" - ")[0];
  const tile=(k,x,ex)=>`<div class="cs-t${k==="iw"&&rarOf(x.name)?" r-"+rarOf(x.name)[0]:""}"><span class="cs-ti">${ico(k+":"+x.name)||'<span class="cs-ph"></span>'}</span><span class="cs-tn">${esc(GT(x.name))}${ex||""}</span></div>`;
  const iw=b.iw.filter(x=>x&&x.name),ms=b.ms.filter(x=>x&&x.name),st=b.stats,rots=b.rot.filter(r=>onlySteps(r.s).length);
- const sets=b.sets.filter(x=>x&&x.name).map(x=>`<div class="cs-set">${ico("set:"+x.name)}<span class="cs-sn">${esc(GT(x.name))}</span><span class="badge set">${T(x.teile==2?"2-pc":"4-pc")}</span></div>`).join("");
- const att=[b.roll.waffe&&GICO.wa+esc(GT(b.roll.waffe)),b.roll.ruestung&&GICO.ruestung+esc(GT(b.roll.ruestung))].filter(Boolean);
+ const setR=x=>`<div class="cs-set">${ico("set:"+x.name)}<span class="cs-sn">${esc(GT(x.name))}</span><span class="badge set">${T(x.teile==2?"2-pc":"4-pc")}</span></div>`;
+ const sCol=(sd,att,ic)=>{const l=b.sets.filter(x=>x&&x.name&&(SETCAT[x.name]==="Armor"?"a":"w")===sd);return l.length||att?`<div class="cs-sc"><div>${l.map(setR).join("")}</div>${att?`<div class="cs-att"><span class="meta">Attunement</span><span>${ic}${esc(GT(att))}</span></div>`:""}</div>`:""};
+ const sets=sCol("w",b.roll.waffe,GICO.wa)+sCol("a",b.roll.ruestung,GICO.ruestung);
  const bp=st.werte.map(t=>`<span class="cs-bp"><span>${esc(GT(t.n))}</span>${zielTxt(t)}</span>`).join("");
  const pr=st.liste.length?`<ol class="cs-pr">${st.liste.map(v=>`<li>${esc(GT(v))}</li>`).join("")}</ol>`:"";
  const no=st.nicht.length?`<div class="cs-no"><span class="meta">${T("Avoid")}:</span> ${st.nicht.map(v=>esc(GT(v))).join(", ")}</div>`:"";
@@ -1526,7 +1527,7 @@ function csHtml(b){
  <div class="cs-hd"><div class="cs-hl"><div class="cs-path">${pathsB(bPaths(b),1)}</div><h2 class="cs-ttl">${esc(b.titel)}</h2><div class="cs-meta">${b.autor?esc(T("by {0}",b.autor))+" · ":""}Patch ${esc(b.patch)}</div></div>
  <div class="cs-ws">${ws.map(w=>`<div class="cs-w">${maI(w,"mab")||wSvg(wTyp(w))}<span><b>${esc(GT(w))}</b><small>${esc(GT(wTyp(w)))}</small></span></div>`).join("")}</div></div>
  <div class="cs-g">
-  <section class="cs-b"><h4>Gear-Sets</h4>${sets||'<span class="meta">–</span>'}${att.length?`<div class="cs-att"><span class="meta">Attunement</span>${att.map(x=>`<span>${x}</span>`).join("")}</div>`:""}</section>
+  <section class="cs-b"><h4>Gear-Sets</h4>${sets?`<div class="cs-sets">${sets}</div>`:'<span class="meta">–</span>'}</section>
   <section class="cs-b"><h4>Stats</h4>${bp?`<div class="cs-bps">${bp}</div>`:""}${pr}${no}${!bp&&!pr&&!no?'<span class="meta">–</span>':""}</section>
   <section class="cs-b"><h4>Inner Ways</h4><div class="cs-tl">${iw.map(x=>tile("iw",x,tierB(x.tier))).join("")||'<span class="meta">–</span>'}</div></section>
   <section class="cs-b"><h4>Mystic Skills</h4><div class="cs-tl">${ms.map(x=>tile("ms",x,enlB(x.name,x.en))).join("")||'<span class="meta">–</span>'}</div></section>
