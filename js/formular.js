@@ -1,0 +1,23 @@
+// formular.js: Build-Formular: Inner-Way-Tier, Mystic-Slots, Path
+// Eintragen / Bearbeiten
+let editId=null,rots=[],formFor=undefined;
+// Empfohlenes Mindest-Tier je Inner Way (1..6); fehlend = keine Angabe
+const tierOk=t=>{t=+t;return Number.isInteger(t)&&t>=1&&t<=6?t:0};
+const tierSel=(cls,t,lab)=>{t=tierOk(t);return `<select class="${cls}" aria-label="${lab}" title="${esc(T("Recommended minimum tier"))}"><option value="">Min. Tier</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===t?" selected":""}>T${n}</option>`).join("")}</select>`};
+const tierB=t=>(t=tierOk(t))?` <span class="tierb" title="${esc(T("Recommended minimum tier"))}">Min. T${t}</span>`:"";
+function slotRow(kind,i,v){v=v||{};const prio=v.prio||"must";const o=kind==="iw"?iwOpts:msOpts;
+ return `<div class="slotrow" data-k="${kind}" data-i="${i}"><span class="num">${ico(kind+":"+v.name)||""}<span class="nn">${i+1}</span></span><select class="s-name" aria-label="Slot ${i+1}">${o(v.name)}</select>${kind==="iw"?tierSel("s-tier",v.tier,`Min. Tier Slot ${i+1}`):""}<div class="seg pr" role="group"><button type="button" class="${prio==="must"?"on":""}" data-p="must">${T("Required")}</button><button type="button" class="${prio!=="must"?"on":""}" data-p="optional">${T("Optional")}</button></div><select class="s-alt ${prio==="must"?"hide":""}" aria-label="${T("Alternative")}">${o(v.alt).replace(esc(kind==="iw"?T("Choose Inner Way"):T("Choose Mystic Skill")),esc(T("Alternative (optional)")))}</select>${kind==="iw"?tierSel("s-altt"+(prio==="must"?" hide":""),v.altTier,`Min. Tier ${T("Alternative")} Slot ${i+1}`):`<span class="s-enl">${enlSeg(v.name,v.en)}</span>`}</div>`}
+function bindSlots(){$("n-ms-more").onclick=()=>{const n=msN();if(n>=8)return;msSet(n+1);drawRots();$("n-ms").querySelectorAll(".s-name")[n]?.focus()};document.querySelectorAll('.slotrow .s-name').forEach(s=>s.onchange=()=>{const r=s.closest(".slotrow"),n=r.querySelector(".num");n.innerHTML=(ico(r.dataset.k+":"+s.value)||"")+`<span class="nn">${+s.closest(".slotrow").dataset.i+1}</span>`;const e=r.querySelector(".s-enl");if(e)e.innerHTML=enlSeg(s.value,"");msMoreUpd();if(r.dataset.k==="ms")drawRots()});$("n-ms").onclick=e=>{const b=e.target.closest(".seg.enl button");if(!b)return;b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};document.querySelectorAll('.slotrow[data-k="ms"] .s-alt').forEach(s=>s.addEventListener("change",msMoreUpd));document.querySelectorAll(".slotrow .seg.pr button").forEach(b=>b.onclick=()=>{const r=b.closest(".slotrow");r.querySelectorAll(".seg.pr button").forEach(x=>x.classList.toggle("on",x===b));r.querySelector(".s-alt").classList.toggle("hide",b.dataset.p==="must");r.querySelector(".s-altt")?.classList.toggle("hide",b.dataset.p==="must")})}
+// Mystic Skills: 4 Slots fest, + blendet je einen weiteren ein (max. 8); der letzte Zusatz-Slot hat ein ×, solange er leer ist
+const msRows=()=>[...document.querySelectorAll('.slotrow[data-k="ms"]')];
+const msFull=r=>!!(r.querySelector(".s-name").value||r.querySelector(".s-alt").value);
+const msN=()=>+($("n-ms")?.dataset.n||4);
+function msSet(n){const box=$("n-ms");box.dataset.n=n=Math.max(4,Math.min(8,n));msRows().forEach((r,i)=>r.classList.toggle("off",i>=n));msMoreUpd()}
+function msMoreUpd(){const b=$("n-ms-more");if(!b)return;const n=msN();b.classList.toggle("hide",n>=8);
+ msRows().forEach((r,i)=>{let x=r.querySelector(".msx");const want=n>4&&i===n-1&&!msFull(r);r.classList.toggle("hasx",want);
+  if(want&&!x){x=document.createElement("button");x.type="button";x.className="msx";x.textContent="×";x.title=x.ariaLabel=T("Remove slot {0}",i+1);x.onclick=()=>{msSet(n-1);drawRots();b.focus()};r.append(x)}
+  else if(!want&&x)x.remove()})}
+const readSlots=k=>[...document.querySelectorAll(`.slotrow[data-k="${k}"]`)].map(r=>{const o={name:r.querySelector(".s-name").value,prio:r.querySelector(".seg.pr .on").dataset.p,alt:r.querySelector(".seg.pr .on").dataset.p==="must"?"":r.querySelector(".s-alt").value};
+ if(k==="ms"){const en=r.querySelector(".seg.enl .on")?.dataset.en;if(en&&enlOf(o.name,en))o.en=en}
+ if(k==="iw"){const t=tierOk(r.querySelector(".s-tier")?.value),a=o.alt?tierOk(r.querySelector(".s-altt")?.value):0;if(t&&o.name)o.tier=t;if(a)o.altTier=a}return o});
+function updPath(){const ps=[...new Set([W2P[$("n-w1").value],W2P[$("n-w2").value]].filter(Boolean))];$("n-path").innerHTML=ps.length?`Martial Path: <span class="path">${pathsB(ps,1)}</span>${ps.length>1?`<span class="mxh">${T("Mixed build: each weapon keeps its own Martial Path. Substats of both paths are offered.")}</span>`:""}`:T("Choose two weapons, the Martial Path follows from them.")}
