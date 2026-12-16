@@ -75,4 +75,12 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
 }
 ["fb-q","fb-fk","fb-fa","fb-fs","fb-so"].forEach(id=>$(id).addEventListener("input",drawFeedback));
 const alertMsg=m=>{$("fb-msg").textContent=m;$("fb-msg2").textContent=m};
-async function loadIcons(){const {data}=await sb.from("icons").select("key,data");ICONS=Object.fromEntries((data||[]).map(r=>[r.key,r.data]));document.querySelectorAll(".isel").forEach(w=>w._sync&&w._sync())}
+// Icons (~600 KB) im Browser zwischenspeichern (localStorage). Mit Zwischenspeicher sofort anzeigen und im Hintergrund nur die Schlüsselliste prüfen:
+// neu geladen wird, wenn Schlüssel dazukommen/wegfallen, nach ICO_TTL oder wenn ICO_VER erhöht wird (nach SQL-Updates, die bestehende Icons ersetzen).
+const ICO_LS="wwm-icons",ICO_VER=1,ICO_TTL=3*864e5;
+const icoSync=()=>document.querySelectorAll(".isel").forEach(w=>w._sync&&w._sync());
+async function icoFetch(){const {data,error}=await sb.from("icons").select("key,data");if(error||!data)return;ICONS=Object.fromEntries(data.map(r=>[r.key,r.data]));icoSync();try{localStorage.setItem(ICO_LS,JSON.stringify({v:ICO_VER,t:Date.now(),d:ICONS}))}catch(e){}}
+async function icoCheck(c){const {data,error}=await sb.from("icons").select("key");if(error||!data)return;if(data.length===Object.keys(c.d).length&&data.every(r=>r.key in c.d))return;await icoFetch()}
+async function loadIcons(){let c=null;try{c=JSON.parse(localStorage.getItem(ICO_LS)||"null")}catch(e){}
+ if(!c||c.v!==ICO_VER||!c.d||Date.now()-c.t>ICO_TTL){await icoFetch();return}
+ ICONS=c.d;icoSync();icoCheck(c)}
