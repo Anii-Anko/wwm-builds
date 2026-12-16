@@ -584,10 +584,11 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 .cs-s small{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;line-height:1.2;color:var(--mute)}.cs-s.ni{justify-content:center}.cs-s.ni .cs-k{min-height:28px}.cs-s small .cdm .hd{width:10px;height:10px}
 .cs-ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:12px;font-size:12px;color:var(--mute)}.cs-ft .seal{width:20px;height:20px;font-size:13px;margin-right:4px;vertical-align:-4px;transform:none}
 .cs-join{text-align:center;margin-top:14px}.cs-bad{max-width:560px;margin:40px auto}
+.cs-keys{display:inline-flex;align-items:center;gap:6px}.cs-ft .cs-kp{font-size:13px;min-height:32px;height:auto;padding:4px 8px;width:auto;max-width:240px;flex:0 0 auto}@media (max-width:600px){.cs-ft .cs-kp{font-size:16px}}.cs-kn{display:none}.cs-exp .cs-kp{display:none}.cs-exp .cs-kn{display:inline}
 .cs-exp{position:fixed;left:-20000px;top:0;width:960px;pointer-events:none}.cs-exp .cs{width:960px;max-width:none;margin:0;box-shadow:none}
 @media(max-width:700px){.cs{padding:14px 12px 10px}.cs-g{grid-template-columns:minmax(0,1fr)}.cs-sec{grid-template-columns:minmax(0,1fr);gap:4px}.cs-io{margin-left:0}.dtop .dmode{margin-left:0}.cs-ws{gap:8px 14px}.cs-w .ico,.cs-w .wi{width:34px;height:34px}}
 @media(max-width:400px){.cs-tl{grid-template-columns:minmax(0,1fr)}}
-@media print{body.csp header,body.csp .cs-bar,body.csp .dtop,body.csp .cs-join,body.csp #totop{display:none!important}body.csp main{padding:0}body.csp .cs{box-shadow:none;max-width:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body.csp .cs-kp{display:none!important}body.csp .cs-kn{display:inline!important}body.csp header,body.csp .cs-bar,body.csp .dtop,body.csp .cs-join,body.csp #totop{display:none!important}body.csp main{padding:0}body.csp .cs{box-shadow:none;max-width:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* Controller-Belegung (Einstellungen, Symbole, Erfassen) */
 .devsel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)}.devsel .lxtabs,#lay-sel{margin:0}
 .devl,.kbp-l{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.devh{flex:1 1 260px}
@@ -1485,7 +1486,7 @@ function renderDetail(id){
  const link=/^https:\/\//.test(b.link)?b.link:"",vid=parseVid(b.video);
  const dmode=`<div class="seg dmode" role="tablist">${[["",T("Details")],["/cs",T("Cheatsheet")]].map(([k,l])=>`<a role="tab" href="#build-${esc(b.id)}${k}" class="${(mode==="cs")===!!k?"on":""}" aria-selected="${(mode==="cs")===!!k}">${l}</a>`).join("")}</div>`;
  document.body.classList.toggle("csp",mode==="cs");
- if(mode==="cs"){$("v-detail").innerHTML=`<div class="dtop">${dmode}</div>`+csBar(b)+csHtml(b);bindCs($("v-detail"),b);return}
+ if(mode==="cs"){$("v-detail").innerHTML=`<div class="dtop">${dmode}</div>`+csBar(b)+csWith(()=>csHtml(b));bindCs($("v-detail"),b);return}
  const ps=bPaths(b),mx=ps.length>1;
  $("v-detail").innerHTML=`<div class="dhead"><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1><div class="dh-r">${dmode}
  <div class="dh-act">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${T("Open in build planner")} ↗</a>`:""}${mine?`<button type="button" id="d-edit" title="${esc(T("Edit build"))}">${PEN_SVG}<span>${T("Edit")}</span></button><button type="button" id="d-del" class="dng" title="${esc(T("Delete"))}">${BIN_SVG}<span>${T("Delete")}</span></button>`:""}</div>
@@ -1518,7 +1519,7 @@ function renderDetail(id){
 }
 
 // Cheatsheet: Kurzübersicht eines Builds (nur Eckdaten) + Link für Gildenmitglieder (nur mit Login, update-26) + Bild-Export
-Object.assign(I18N_DE,{"Details":"Details","Cheatsheet":"Cheatsheet","Download image":"Bild herunterladen","Copy image":"Bild kopieren","Image copied. Paste it in Discord with Ctrl+V.":"Bild kopiert. In Discord mit Strg+V einfügen.","Creating image …":"Bild wird erstellt …","Image could not be created: ":"Bild konnte nicht erstellt werden: ","Print":"Drucken","Link not valid":"Link ungültig","This share link does not exist or was revoked by the author.":"Diesen Teilen-Link gibt es nicht oder der Autor hat ihn widerrufen.","Loading …":"Lädt …","Keys: default bindings":"Tasten: Standardbelegung","Keys: own bindings":"Tasten: eigene Belegung","Prio":"Prio","All builds":"Alle Builds"});
+Object.assign(I18N_DE,{"Details":"Details","Cheatsheet":"Cheatsheet","Download image":"Bild herunterladen","Copy image":"Bild kopieren","Image copied. Paste it in Discord with Ctrl+V.":"Bild kopiert. In Discord mit Strg+V einfügen.","Creating image …":"Bild wird erstellt …","Image could not be created: ":"Bild konnte nicht erstellt werden: ","Print":"Drucken","Link not valid":"Link ungültig","This share link does not exist or was revoked by the author.":"Diesen Teilen-Link gibt es nicht oder der Autor hat ihn widerrufen.","Loading …":"Lädt …","Keys: default bindings":"Tasten: Standardbelegung","Keys: own bindings":"Tasten: eigene Belegung","Keys:":"Tasten:","Only changes this view, not your active profile":"Ändert nur diese Ansicht, nicht dein aktives Profil","Prio":"Prio","All builds":"Alle Builds"});
 // Kompakter Rotationsschritt: Skill-Icon (Waffe/Mystic) + Taste, Name klein
 function csStep(x,c){const {a,h,c:cd,e}=step(x);const sl=slots(a)[0];const ic=(c&&(c.sk||c.i))||"";
  return `<span class="cs-s${ic?"":" ni"}${e?" e":""}" title="${esc(stepNm(x)+(c&&c.t?" – "+c.t:"")+(h?" ("+T("hold")+")":""))}">${ic?`<span class="cs-si">${ic}</span>`:""}<span class="cs-k">${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}${h?`<span class="cs-h">${holdSvg}</span>`:""}</span><small>${cd?`<span class="cdm">${cdSvg}</span>`:""}${esc(/^mystic_/.test(a)&&c&&c.t?c.t:stepNm(x))}</small></span>`}
@@ -1545,7 +1546,21 @@ function csHtml(b){
   <section class="cs-b"><h4>Mystic Skills</h4><div class="cs-tl">${ms.map(x=>tile("ms",x,enlB(x.name,x.en))).join("")||'<span class="meta">–</span>'}</div></section>
  </div>
  ${rots.length?`<section class="cs-b cs-rot"><h4>${T("Rotations")}</h4>${rots.map(r=>csRot(r,b)).join("")}</section>`:""}
- <div class="cs-ft"><span><span class="seal">风</span> Moonflower Builds · Where Winds Meet</span><span>${rots.length?T(isStd()?"Keys: default bindings":"Keys: own bindings"):""}</span></div></article>`}
+ <div class="cs-ft"><span><span class="seal">风</span> Moonflower Builds · Where Winds Meet</span>${rots.length?csKeys():"<span></span>"}</div></article>`}
+// Tastenprofil nur für die Cheatsheet-Ansicht (ändert das aktive Profil nicht): "kb:std" | "kb:<id>" | "pad:<id>"; null = aktives Profil
+let csKP=null;
+let csDev=null;
+const csKPcur=()=>(csDev||KP.dev)==="pad"?"pad:"+curG().id:"kb:"+curP().id;
+const csKPok=v=>v==="kb:std"||(v?.startsWith("kb:")&&KP.profile.some(p=>"kb:"+p.id===v))||(v?.startsWith("pad:")&&KP.pad.profile.some(p=>"pad:"+p.id===v));
+const csKPv=()=>csKPok(csKP)?csKP:csKPcur();
+const csKPname=v=>v==="kb:std"?T("Game default bindings"):v.startsWith("pad:")?(KP.pad.profile.find(p=>"pad:"+p.id===v)?.name||T("Profile"))+" (Controller)":KP.profile.find(p=>"kb:"+p.id===v)?.name||T("Profile");
+// Rendert fn mit dem gewählten Profil, danach wieder das aktive
+function csWith(fn){const v=csKPv(),sd=KP.dev,sk=kb,sp=pkb;csDev=sd;
+ try{if(v.startsWith("pad:")){KP.dev="pad";const o=KP.pad.profile.find(p=>"pad:"+p.id===v).ov;pkb=Object.fromEntries(ACTS.map(([a])=>{const x=a in o?pnorm(o[a]):(PSTDV[a]||"");return [a,x?{in:"P:"+x,hold:false}:null]}))}
+  else{KP.dev="kb";const o=v==="kb:std"?{}:KP.profile.find(p=>"kb:"+p.id===v).ov,st=STD();kb=Object.fromEntries(ACTS.map(([a])=>[a,o[a]?o[a]:st[a]]))}
+  return fn()}finally{KP.dev=sd;kb=sk;pkb=sp;csDev=null}}
+function csKeys(){const v=csKPv(),cur=csKPcur(),o=(val,n)=>`<option value="${esc(val)}"${val===v?" selected":""}>${esc(n)}${val===cur?" ✓":""}</option>`;
+ return `<span class="cs-keys"><label for="cs-kp">${T("Keys:")}</label> <select id="cs-kp" class="cs-kp" title="${esc(T("Only changes this view, not your active profile"))}"><optgroup label="${esc(T("Keyboard & Mouse"))}">${o("kb:std",T("Game default bindings"))}${KP.profile.map(p=>o("kb:"+p.id,p.name||T("Profile"))).join("")}</optgroup><optgroup label="Controller">${KP.pad.profile.map(p=>o("pad:"+p.id,p.name||T("Profile"))).join("")}</optgroup></select><span class="cs-kn">${esc(csKPname(v))}</span></span>`}
 const DL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>',CPY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',PRN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6"/></svg>';
 // Leiste über dem Cheatsheet: Bild, Drucken
 function csBar(b){
@@ -1558,6 +1573,7 @@ async function csBlob(el){const lib=await loadH2I();const box=document.createEle
  try{c.querySelectorAll("svg, svg *").forEach(n=>{const cs=getComputedStyle(n);for(const k of ["fill","stroke","stroke-width","opacity","color"])n.style.setProperty(k,cs.getPropertyValue(k))});await document.fonts.ready;const bg=getComputedStyle(document.body).backgroundColor;const o={pixelRatio:2,backgroundColor:bg,width:c.offsetWidth,height:c.offsetHeight};await lib.toBlob(c,o);return await lib.toBlob(c,o)}finally{box.remove()}}
 const csFile=b=>(String(b.titel||"build").replace(/[^\w\-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"build")+"-cheatsheet.png";
 function bindCs(root,b){const msg=t=>{const m=root.querySelector(".cs-msg");if(m)m.textContent=t};
+ const kp=root.querySelector(".cs-kp");if(kp)kp.onchange=()=>{csKP=kp.value;root.querySelector(".cs").outerHTML=csWith(()=>csHtml(b));bindCs(root,b);root.querySelector(".cs-kp")?.focus()};
  root.querySelector(".cs-bar").onclick=async e=>{const k=e.target.closest("[data-cs]")?.dataset.cs;if(!k)return;const btn=e.target.closest("button");
   if(k==="print"){window.print();return}
   if(k==="png"||k==="cimg"){btn.disabled=true;msg(T("Creating image …"));const art=root.querySelector(".cs");
