@@ -33,7 +33,7 @@ Gear-Sets, Weapons, Inner Ways und Mystic Skills mit Suche und Filter. Oben steh
 Zwei Reiter: **Neues Feedback** zum Melden von Wünschen, Bugs und falschen Daten, **Eingereicht** mit allen Einträgen (Zahl = offene). Alle sehen alle Einträge, mit dem **Herz** zeigst du, was dir wichtig ist. Den Status setzt die Betreiberin. Du kannst bis zu 4 **Bilder** anhängen (oder einen Screenshot mit Strg+V einfügen), besonders hilfreich für neue Icons nach Spiel-Updates. Die Bilder siehst nur du und die Betreiberin. Eigene Einträge kannst du selbst löschen.
 
 ## Einstellungen
-Zahnrad oben rechts: **Tastaturbelegung** (Profile, Belegungen anderer übernehmen) und **Sprache** (Englisch oder Deutsch). Hell/Dunkel schaltest du daneben um.
+Zahnrad oben rechts: **Tastaturbelegung** (Profile, Belegungen anderer übernehmen) und **Sprache** (Englisch oder Deutsch; anfangs wie im Browser eingestellt). Hell/Dunkel schaltest du daneben um.
 
 ---
 Technische Einrichtung für Admins: [EINRICHTUNG.md](EINRICHTUNG.md)
