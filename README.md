@@ -14,6 +14,7 @@ Seite: **https://anii-anko.github.io/wwm-builds/**
 - **Eintragen**: *+ Build eintragen*. Fast alles sind Auswahlfelder, kurze Hinweise stehen direkt im Formular.
 - **Cheatsheet**: Reiter *Cheatsheet* im Build zeigt nur die Eckdaten auf einen Blick. *Bild herunterladen* / *Bild kopieren* für Discord, *Drucken* geht auch.
 - **Teilen**: Der Autor erstellt im Cheatsheet einen *Teilen-Link*. Damit sieht jeder genau dieses Cheatsheet ohne Anmeldung. *Neuer Link* oder *Teilen beenden* macht den alten Link ungültig.
+- **Video**: Optional ein Link zu YouTube, Vimeo oder einer Videodatei (.mp4, .webm, .ogg) auf eigenem Webspace, nur https. Wird im Build eingebettet, YouTube/Vimeo erst nach Klick.
 - **Ändern**: Nur der Ersteller und Admins können einen Build bearbeiten oder löschen.
 
 ## Rotationen und Trainer

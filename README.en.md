@@ -14,6 +14,7 @@ Page: **https://anii-anko.github.io/wwm-builds/**
 - **Add**: *+ Add build*. Almost everything is a selection, short hints are right in the form.
 - **Cheatsheet**: The *Cheatsheet* tab of a build shows only the key data at a glance. *Download image* / *Copy image* for Discord, *Print* works too.
 - **Share**: The author creates a *share link* in the cheatsheet. Anyone with it sees exactly this cheatsheet without signing in. *New link* or *Stop sharing* makes the old link invalid.
+- **Video**: Optional link to YouTube, Vimeo or a video file (.mp4, .webm, .ogg) on your own webspace, https only. Embedded in the build, YouTube/Vimeo only load on click.
 - **Edit**: Only the creator and admins can edit or delete a build.
 
 ## Rotations and trainer
