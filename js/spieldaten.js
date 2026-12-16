@@ -78,13 +78,15 @@ function statFits(n,w){const p=W2P[w]||"",fam=p.split(" - ")[0];
 const stBad=(v,b)=>{const ws=(b.waffen||[]).filter(w=>W2P[w]);return STATPOOL.includes(v)&&!statOk(v,ws)?`<span class="stx" title="${esc(T("Cannot roll on these weapons or has no effect"))}">${T("doesn’t fit the weapon")}</span>`:""};
 const statWs=()=>[$("n-w1").value,$("n-w2").value].filter(w=>W2P[w]);
 const statOk=(n,ws)=>!ws.length||ws.some(w=>statFits(n,w));
-const statOpts=(sel,ph,ws=[])=>{const bad=sel&&(!STATPOOL.includes(sel)||!statOk(sel,ws));return opt("",ph,!sel)+(bad?`<optgroup label="${esc(T("Saved"))}" data-saved>${opt(sel,GT(sel)+(STATPOOL.includes(sel)?" ("+T("doesn’t fit the weapon")+")":""),true)}</optgroup>`:"")+STATGROUPS.map(([g,a])=>[g,a.filter(n=>statOk(n,ws))]).filter(g=>g[1].length).map(([g,a])=>`<optgroup label="${esc(T(g))}">${a.map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("")};
+// Special-Zeile (Tab „Special“ im Formular): nur Stats der Spezialzeile, also Accessory/Armor-Spezialstats und die Waffen-Boosts ab Lv. 96 (passend zu den Waffen)
+const SPECIALSTATS=new Set(["All Martial Arts Boost","All Mystic Skill DMG Boost","Area Mystic Skill DMG Boost","Single-Target Mystic Skill DMG Bonus","Boss DMG Bonus","Boost Vs. Player Units",...STATGROUPS.find(g=>g[0]==="Weapon only")[1].filter(n=>BOOSTSTAT.has(n))]);
+const statOpts=(sel,ph,ws=[],only=null)=>{const ok=n=>statOk(n,ws)&&(!only||only.has(n));const bad=sel&&(!STATPOOL.includes(sel)||!ok(sel));return opt("",ph,!sel)+(bad?`<optgroup label="${esc(T("Saved"))}" data-saved>${opt(sel,GT(sel)+(STATPOOL.includes(sel)?" ("+T(only&&!only.has(sel)?"not a special stat":"doesn’t fit the weapon")+")":""),true)}</optgroup>`:"")+STATGROUPS.map(([g,a])=>[g,a.filter(ok)]).filter(g=>g[1].length).map(([g,a])=>`<optgroup label="${esc(T(g))}">${a.map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("")};
 const STATCATS=[["liste","Good",STATPOOL],["nicht","Avoid",STATPOOL]];
 // Stats normalisieren: neues Format {liste,nicht}; altes {waffe,schmuck,ruestung,bogen,nicht} oder Array wird zusammengeführt (ohne Duplikate, Reihenfolge Weapon, Accessory, Armor)
 // Zielwerte je Stat (optional): ziel = {"Stat-Name":{w:"75",e:"%"|"",m:"min"|"max"|""}}; nur für Stats in der Liste
 const PCTSTAT=n=>/Rate|Bonus|Boost|Reduction|Vs\. Player|Speed|Increase| Up$| Down$/.test(n);
 const normZiel=(z,l)=>{const o={};if(!z||typeof z!=="object")return o;for(const n of l){const t=z[n];if(!t)continue;const w=String(t.w??"").trim().replace(",",".").slice(0,12),m=["min","max"].includes(t.m)?t.m:"";if(w===""||isNaN(+w))continue;o[n]={w,e:t.e==="%"?"%":"",m}}return o};
-// Substat Special: special = [{n:"Stat",t:"Notiz"}] (Stat plus freie Notiz, z. B. „nur mit Set X“)
+// Substat Special: special = [{n:"Stat",t:""}] (nur Stats der Spezialzeile, SPECIALSTATS; die frühere Notiz t wird nicht mehr bearbeitet oder angezeigt)
 const normSpecial=a=>(Array.isArray(a)?a:[]).filter(t=>t&&typeof t.n==="string"&&t.n.trim()).map(t=>({n:t.n.trim().slice(0,80),t:String(t.t||"").trim().slice(0,200)})).slice(0,30);
 // Substat Breakpoints (eigener Reiter, unabhängig von der Priorität): werte = [{n:"Stat",w:"75",e:"%"|"",m:"min"|"max"|"bis"|"",b:"80" (nur bei m="bis": Bereich w–b)}]; alte Zielwerte (ziel) werden beim Lesen übernommen
 const normWerte=a=>{const o=[],seen=new Set();for(const t of Array.isArray(a)?a:[]){if(!t||typeof t.n!=="string")continue;const n=t.n.trim().slice(0,80),w=String(t.w??"").trim().replace(",",".").slice(0,12);if(!n||seen.has(n)||w===""||isNaN(+w))continue;seen.add(n);const x={n,w,e:t.e==="%"?"%":"",m:["min","max","bis"].includes(t.m)?t.m:""};if(x.m==="bis"){const b=String(t.b??"").trim().replace(",",".").slice(0,12);if(b===""||isNaN(+b))x.m="";else if(+b<+w){x.b=w;x.w=b}else x.b=b}o.push(x)}return o};
@@ -93,7 +95,7 @@ const normStats=x=>{const u=a=>[...new Set((a||[]).filter(Boolean))];if(Array.is
 const statView=(st,b)=>{const hp=st.liste.length,ha=st.nicht.length,hb=st.werte.length,hs=st.special.length;if(!hp&&!ha&&!hb&&!hs)return `<p class="meta">${T("Nothing entered.")}</p>`;const col=(k,n,c,h)=>`<section class="svcol sv-${k}"><h4>${n}${c?` <span class="svc">${c}</span>`:""}</h4>${h}</section>`;
  const pp=`<ul class="stats-l good">${st.liste.map(v=>`<li>${esc(GT(v))}${stBad(v,b)}</li>`).join("")}</ul>`,pa=`<ul class="stats-l nope">${st.nicht.map(v=>`<li>${esc(GT(v))}</li>`).join("")}</ul>`;
  const pb=`<table class="sw-t"><tbody>${st.werte.map(t=>`<tr><td>${esc(GT(t.n))}${stBad(t.n,b)}</td><td>${zielTxt(t)}</td></tr>`).join("")}</tbody></table>`;
- const ps=`<table class="sw-t"><tbody>${st.special.map(t=>`<tr><td><b>${esc(GT(t.n))}</b>${stBad(t.n,b)}</td><td class="sp-t">${esc(t.t)||'<span class="meta">–</span>'}</td></tr>`).join("")}</tbody></table>`;
+ const ps=`<table class="sw-t"><tbody>${st.special.map(t=>`<tr><td><b>${esc(GT(t.n))}</b>${stBad(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
  const fr=[hb&&"minmax(0,1fr)",hp&&"minmax(0,1fr)",ha&&"minmax(0,1fr)",hs&&"minmax(0,1.5fr)"].filter(Boolean).join(" ");
  return `<div class="svcols" style="--svt:${fr}">${hb?col("bp","Breakpoints",hb,pb):""}${hp?col("good",T("Good"),hp,pp):""}${ha?col("avoid",T("Avoid"),ha,pa):""}${hs?col("sp","Special",hs,ps):""}</div>`};
 // Reiter-Umschaltung für Stats (Formular)
