@@ -1021,7 +1021,7 @@ async function loadBuilds(){
  if(error){status(T("Builds could not be loaded: ")+error.message);return}
  builds=data.map(fromRow);
  status("");
- await Promise.all([loadSeen(),loadFavs(),loadShares()]);
+ await Promise.all([loadSeen(),loadFavs()]);
 }
 // Favoriten-Sterne pro Person (Tabelle build_sterne aus update-21; fehlt sie, bleibt alles ausgeblendet)
 let favs=null,favTab=sessionStorage.getItem("wwm-fav-tab")==="1";
@@ -1168,7 +1168,7 @@ $("thm").addEventListener("click",()=>{const n=document.documentElement.dataset.
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",e=>{let t=null;try{t=localStorage.getItem("wwm-theme")}catch(x){}if(!t||t==="auto"){document.documentElement.dataset.theme=e.matches?"light":"dark";thmIcon()}});
 thmIcon();
 // Login
-const login=()=>sb&&sb.auth.signInWithOAuth({provider:"discord",options:{scopes:"identify guilds",redirectTo:location.origin+location.pathname}});
+const login=()=>{if(!sb)return;try{if(/^#(s\/|build-)/.test(location.hash))sessionStorage.setItem("wwm-next",location.hash)}catch(x){}return sb.auth.signInWithOAuth({provider:"discord",options:{scopes:"identify guilds",redirectTo:location.origin+location.pathname}})};
 const logout=async()=>{await stopOnline();await sb.auth.signOut()};
 // Wer gerade aktiv ist: Supabase Realtime Presence auf einem privaten Kanal (nur Mitglieder, nichts wird gespeichert)
 let onCh=null,onList=[],onErr="",onOk=false;
@@ -1207,6 +1207,8 @@ async function checkMember(session){
   member=!!m;if(m?.discord_name)dname=m.discord_name;
  }
  isAdmin=false;authReady=true;builds=[];favs=null;if(member){const {data:adm}=await sb.rpc("ist_admin");isAdmin=!!adm;await loadBuilds();await loadIcons();startOnline();loadKbRemote();loadPRots()}else{status("");stopOnline()}
+ let nx=null;try{nx=member&&sessionStorage.getItem("wwm-next");if(nx)sessionStorage.removeItem("wwm-next")}catch(x){}
+ if(nx&&location.hash!==nx)history.replaceState(null,"",nx);
  renderAuth();route();
 }
 // Supabase meldet SIGNED_IN auch beim Zurückkehren in den Tab: gleicher Nutzer = nichts neu laden (sonst gehen ungespeicherte Eingaben verloren)
@@ -1468,9 +1470,9 @@ function renderDetail(id){
  const mine=canEdit(b);
  markSeen(b);
  const link=/^https:\/\//.test(b.link)?b.link:"",vid=parseVid(b.video);
- const dmode=`<div class="seg dmode" role="tablist">${[["",T("Details")],["/cs",T("Cheatsheet")]].map(([k,l])=>`<a role="tab" href="#build-${esc(b.id)}${k}" class="${(mode==="cs")===!!k?"on":""}" aria-selected="${(mode==="cs")===!!k}">${l}${k&&shares?.has(b.id)?` <span class="cs-dot" title="${esc(T("Shared"))}">${LINK_SVG}</span>`:""}</a>`).join("")}</div>`;
+ const dmode=`<div class="seg dmode" role="tablist">${[["",T("Details")],["/cs",T("Cheatsheet")]].map(([k,l])=>`<a role="tab" href="#build-${esc(b.id)}${k}" class="${(mode==="cs")===!!k?"on":""}" aria-selected="${(mode==="cs")===!!k}">${l}</a>`).join("")}</div>`;
  document.body.classList.toggle("csp",mode==="cs");
- if(mode==="cs"){$("v-detail").innerHTML=`<div class="dtop">${dmode}</div>`+csBar(b,false)+csHtml(b);bindCs($("v-detail"),b,false);return}
+ if(mode==="cs"){$("v-detail").innerHTML=`<div class="dtop">${dmode}</div>`+csBar(b)+csHtml(b);bindCs($("v-detail"),b);return}
  const ps=bPaths(b),mx=ps.length>1;
  $("v-detail").innerHTML=`<div class="dtop">${dmode}</div><div class="dhead"><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1><div class="dh-r">
  <div class="dh-act">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${T("Open in build planner")} ↗</a>`:""}${mine?`<button type="button" id="d-edit" title="${esc(T("Edit build"))}">${PEN_SVG}<span>${T("Edit")}</span></button><button type="button" id="d-del" class="dng" title="${esc(T("Delete"))}">${BIN_SVG}<span>${T("Delete")}</span></button>`:""}</div>
@@ -1502,11 +1504,9 @@ function renderDetail(id){
  });
 }
 
-// Cheatsheet: Kurzübersicht eines Builds (nur Eckdaten) + Teilen per Link (ohne Login, Tabelle build_freigaben, RPC build_cheatsheet aus update-25) + Bild-Export
-Object.assign(I18N_DE,{"Details":"Details","Cheatsheet":"Cheatsheet","Share link":"Teilen-Link","Create share link":"Teilen-Link erstellen","Copy link":"Link kopieren","Link copied.":"Link kopiert.","New link":"Neuer Link","Stop sharing":"Teilen beenden","Anyone with the link can see this cheatsheet without signing in. Nothing else of the site.":"Wer den Link hat, sieht dieses Cheatsheet ohne Anmeldung. Sonst nichts von der Seite.","Not shared. Only the author can create a share link.":"Nicht geteilt. Einen Teilen-Link kann nur der Autor erstellen.","Sharing stopped. The old link no longer works.":"Teilen beendet. Der alte Link funktioniert nicht mehr.","New link created. The old link no longer works.":"Neuer Link erstellt. Der alte Link funktioniert nicht mehr.","Share link created and copied.":"Teilen-Link erstellt und kopiert.","Share link created.":"Teilen-Link erstellt.","Sharing failed: ":"Teilen fehlgeschlagen: ","Sharing is not set up yet (database update 25).":"Teilen ist noch nicht eingerichtet (Datenbank-Update 25).","Download image":"Bild herunterladen","Copy image":"Bild kopieren","Image copied. Paste it in Discord with Ctrl+V.":"Bild kopiert. In Discord mit Strg+V einfügen.","Creating image …":"Bild wird erstellt …","Image could not be created: ":"Bild konnte nicht erstellt werden: ","Print":"Drucken","Link not valid":"Link ungültig","This share link does not exist or was revoked by the author.":"Diesen Teilen-Link gibt es nicht oder der Autor hat ihn widerrufen.","Loading …":"Lädt …","Shared build cheatsheet":"Geteiltes Build-Cheatsheet","Keys: default bindings":"Tasten: Standardbelegung","Keys: own bindings":"Tasten: eigene Belegung","Prio":"Prio","Shared":"Geteilt","Sign in for all builds":"Anmelden für alle Builds","Copy the link manually:":"Link manuell kopieren:","Really?":"Wirklich?"});
-let shares=null;
-async function loadShares(){if(!sb||!member){shares=null;return}const {data,error}=await sb.from("build_freigaben").select("build_id,token");shares=error?null:new Map(data.map(r=>[r.build_id,r.token]))}
-const shareUrl=t=>location.origin+location.pathname+"#s/"+t;
+// Cheatsheet: Kurzübersicht eines Builds (nur Eckdaten) + Link für Gildenmitglieder (nur mit Login, update-26) + Bild-Export
+Object.assign(I18N_DE,{"Details":"Details","Cheatsheet":"Cheatsheet","Share link":"Teilen-Link","Create share link":"Teilen-Link erstellen","Copy link":"Link kopieren","Link copied.":"Link kopiert.","New link":"Neuer Link","Stop sharing":"Teilen beenden","Anyone with the link can see this cheatsheet without signing in. Nothing else of the site.":"Wer den Link hat, sieht dieses Cheatsheet ohne Anmeldung. Sonst nichts von der Seite.","Not shared. Only the author can create a share link.":"Nicht geteilt. Einen Teilen-Link kann nur der Autor erstellen.","Sharing stopped. The old link no longer works.":"Teilen beendet. Der alte Link funktioniert nicht mehr.","New link created. The old link no longer works.":"Neuer Link erstellt. Der alte Link funktioniert nicht mehr.","Share link created and copied.":"Teilen-Link erstellt und kopiert.","Share link created.":"Teilen-Link erstellt.","Sharing failed: ":"Teilen fehlgeschlagen: ","Sharing is not set up yet (database update 25).":"Teilen ist noch nicht eingerichtet (Datenbank-Update 25).","Download image":"Bild herunterladen","Copy image":"Bild kopieren","Image copied. Paste it in Discord with Ctrl+V.":"Bild kopiert. In Discord mit Strg+V einfügen.","Creating image …":"Bild wird erstellt …","Image could not be created: ":"Bild konnte nicht erstellt werden: ","Print":"Drucken","Link not valid":"Link ungültig","This share link does not exist or was revoked by the author.":"Diesen Teilen-Link gibt es nicht oder der Autor hat ihn widerrufen.","Loading …":"Lädt …","Shared build cheatsheet":"Geteiltes Build-Cheatsheet","Keys: default bindings":"Tasten: Standardbelegung","Keys: own bindings":"Tasten: eigene Belegung","Prio":"Prio","Shared":"Geteilt","Sign in for all builds":"Anmelden für alle Builds","Copy the link manually:":"Link manuell kopieren:","Really?":"Wirklich?","Link":"Link","Only for signed-in guild members.":"Nur für angemeldete Gildenmitglieder.","All builds":"Alle Builds"});
+const shareUrl=id=>location.origin+location.pathname+"#build-"+id+"/cs";
 // Kompakter Rotationsschritt: Skill-Icon (Waffe/Mystic) + Taste, Name klein
 function csStep(x,c){const {a,h,c:cd,e}=step(x);const sl=slots(a)[0];const ic=(c&&(c.sk||c.i))||"";
  return `<span class="cs-s${ic?"":" ni"}${e?" e":""}" title="${esc(stepNm(x)+(c&&c.t?" – "+c.t:"")+(h?" ("+T("hold")+")":""))}">${ic?`<span class="cs-si">${ic}</span>`:""}<span class="cs-k">${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}${h?`<span class="cs-h">${holdSvg}</span>`:""}</span><small>${cd?`<span class="cdm">${cdSvg}</span>`:""}${esc(/^mystic_/.test(a)&&c&&c.t?c.t:stepNm(x))}</small></span>`}
@@ -1536,8 +1536,8 @@ function csHtml(b){
  <div class="cs-ft"><span><span class="seal">风</span> Moonflower Builds · Where Winds Meet</span><span>${rots.length?T(isStd()?"Keys: default bindings":"Keys: own bindings"):""}</span></div></article>`}
 const DL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>',LINK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',CPY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',PRN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6"/></svg>';
 // Leiste über dem Cheatsheet: Teilen (nur Mitglieder), Bild, Drucken
-function csBar(b,pub){const tok=shares?.get(b.id),own=!pub&&canEdit(b);
- const sh=pub||!shares&&!own?"":`<div class="cs-sh">${tok?`<span class="cs-shl">${LINK_SVG}<b>${T("Shared")}</b></span><input readonly id="cs-url" value="${esc(shareUrl(tok))}" aria-label="${esc(T("Share link"))}"><button type="button" data-cs="copy">${CPY_SVG}<span>${T("Copy link")}</span></button>${own?`<button type="button" data-cs="neu">${T("New link")}</button><button type="button" class="dng" data-cs="aus">${T("Stop sharing")}</button>`:""}`:own?`<button type="button" class="pri" data-cs="an">${LINK_SVG}<span>${T("Create share link")}</span></button><span class="meta">${T("Anyone with the link can see this cheatsheet without signing in. Nothing else of the site.")}</span>`:`<span class="meta">${T("Not shared. Only the author can create a share link.")}</span>`}</div>`;
+function csBar(b){
+ const sh=b.id?`<div class="cs-sh"><input readonly id="cs-url" value="${esc(shareUrl(b.id))}" aria-label="${esc(T("Link"))}"><button type="button" data-cs="copy">${LINK_SVG}<span>${T("Copy link")}</span></button><span class="meta">${T("Only for signed-in guild members.")}</span></div>`:"";
  return `<div class="cs-bar">${sh}<div class="cs-io"><button type="button" data-cs="png">${DL_SVG}<span>${T("Download image")}</span></button>${navigator.clipboard&&window.ClipboardItem?`<button type="button" data-cs="cimg">${CPY_SVG}<span>${T("Copy image")}</span></button>`:""}<button type="button" data-cs="print">${PRN_SVG}<span>${T("Print")}</span></button></div><p class="small cs-msg" aria-live="polite"></p></div>`}
 // html-to-image erst beim ersten Export laden
 let h2i=null;
@@ -1546,7 +1546,7 @@ const loadH2I=()=>h2i||(h2i=new Promise((ok,no)=>{const s=document.createElement
 async function csBlob(el){const lib=await loadH2I();const box=document.createElement("div");box.className="cs-exp";const c=el.cloneNode(true);box.append(c);document.body.append(box);
  try{c.querySelectorAll("svg, svg *").forEach(n=>{const cs=getComputedStyle(n);for(const k of ["fill","stroke","stroke-width","opacity","color"])n.style.setProperty(k,cs.getPropertyValue(k))});await document.fonts.ready;const bg=getComputedStyle(document.body).backgroundColor;const o={pixelRatio:2,backgroundColor:bg,width:c.offsetWidth,height:c.offsetHeight};await lib.toBlob(c,o);return await lib.toBlob(c,o)}finally{box.remove()}}
 const csFile=b=>(String(b.titel||"build").replace(/[^\w\-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"build")+"-cheatsheet.png";
-function bindCs(root,b,pub){const msg=t=>{const m=root.querySelector(".cs-msg");if(m)m.textContent=t};
+function bindCs(root,b){const msg=t=>{const m=root.querySelector(".cs-msg");if(m)m.textContent=t};
  const copy=async u=>{try{await navigator.clipboard.writeText(u);return true}catch(e){return false}};
  root.querySelector(".cs-bar").onclick=async e=>{const k=e.target.closest("[data-cs]")?.dataset.cs;if(!k)return;const btn=e.target.closest("button");
   if(k==="print"){window.print();return}
@@ -1554,25 +1554,12 @@ function bindCs(root,b,pub){const msg=t=>{const m=root.querySelector(".cs-msg");
   if(k==="png"||k==="cimg"){btn.disabled=true;msg(T("Creating image …"));const art=root.querySelector(".cs");
    try{if(k==="cimg"){const p=csBlob(art);await navigator.clipboard.write([new ClipboardItem({"image/png":p})]);msg(T("Image copied. Paste it in Discord with Ctrl+V."))}
     else{const bl=await csBlob(art),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=csFile(b);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg("")}}
-   catch(x){msg(T("Image could not be created: ")+(x&&x.message||x))}btn.disabled=false;return}
-  if(["an","neu","aus"].includes(k)){if(k!=="an"&&!btn.dataset.arm){btn.dataset.arm="1";btn.textContent=T("Really?");return}
-   btn.disabled=true;const {data,error}=await sb.rpc("build_teilen",{p_build:b.id,p_aktion:k});btn.disabled=false;
-   if(error){msg(/build_teilen|function|schema cache/i.test(error.message)&&error.code!=="42501"?T("Sharing is not set up yet (database update 25)."):T("Sharing failed: ")+error.message);return}
-   if(!shares)shares=new Map();if(data)shares.set(b.id,data);else shares.delete(b.id);
-   const ok=data&&k==="an"?await copy(shareUrl(data)):false;const made=data&&k==="an";
-   root.querySelector(".cs-bar").outerHTML=csBar(b,pub);bindCs(root,b,pub);
-   msg(k==="aus"?T("Sharing stopped. The old link no longer works."):k==="neu"?T("New link created. The old link no longer works."):ok?T("Share link created and copied."):made?T("Share link created."):"")}}}
-// Öffentliche Ansicht #s/<token> (ohne Login)
-const shP={};
-async function renderShare(t){const el=$("v-share");
- if(!sb){el.innerHTML=`<p>${T("Database not reachable.")}</p>`;return}
- if(!shP[t]){el.innerHTML=`<p class="meta">${T("Loading …")}</p>`;shP[t]=sb.rpc("build_cheatsheet",{p_token:t})}
- const {data,error}=await shP[t];if(location.hash!=="#s/"+t)return;
- if(error||!data){delete shP[t];el.innerHTML=`<div class="card cs-bad"><h2>${T("Link not valid")}</h2><p>${T("This share link does not exist or was revoked by the author.")}</p></div>`;return}
- Object.assign(ICONS,data.icons||{});
- const b=fromRow({id:"",quelle:data.quelle,owner:"",titel:data.titel,autor:data.autor||"",martial_path:data.martial_path,tags:data.tags||[],patch:data.patch,daten:data.daten||{},geaendert_am:data.geaendert_am});
- document.title=b.titel+" · Moonflower Builds";
- el.innerHTML=csBar(b,true)+csHtml(b)+(user&&member?"":`<p class="small cs-join"><a href="#builds">${T("Sign in for all builds")} →</a></p>`);bindCs(el,b,true)}
+   catch(x){msg(T("Image could not be created: ")+(x&&x.message||x))}btn.disabled=false;return}}}
+// Alte Teilen-Links #s/<token>: nur für angemeldete Mitglieder, leiten auf #build-<id>/cs weiter (ohne Login zeigt route() die Anmeldeseite)
+async function renderShare(t){const el=$("v-share");el.innerHTML=`<p class="meta">${T("Loading …")}</p>`;
+ const {data}=await sb.from("build_freigaben").select("build_id").eq("token",t).maybeSingle();if(location.hash!=="#s/"+t)return;
+ if(data?.build_id&&builds.some(b=>b.id===data.build_id)){location.replace("#build-"+data.build_id+"/cs");return}
+ el.innerHTML=`<div class="card cs-bad"><h2>${T("Link not valid")}</h2><p>${T("This share link does not exist or was revoked by the author.")}</p><p><a href="#builds">${T("All builds")} →</a></p></div>`}
 
 // Eintragen / Bearbeiten
 let editId=null,rots=[],formFor=undefined;
@@ -2543,9 +2530,9 @@ $("totop").onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-mo
 function route(){setTimeout(gpWatch,0);
  const ok=user&&member;
  const shm=/^#s\/([0-9a-f]{32})$/.exec(location.hash);
- $("v-share").classList.toggle("hide",!shm);
- if(!shm){document.body.classList.remove("csp");if(document.title!=="Moonflower Builds · WWM")document.title="Moonflower Builds · WWM"}
- if(shm){$("nav").classList.toggle("hide",!ok);$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");document.body.classList.add("csp");renderShare(shm[1]);return}
+ $("v-share").classList.toggle("hide",!(shm&&ok));
+ {document.body.classList.remove("csp");if(document.title!=="Moonflower Builds · WWM")document.title="Moonflower Builds · WWM"}
+ if(shm&&ok){$("nav").classList.remove("hide");$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");renderShare(shm[1]);return}
  $("nav").classList.toggle("hide",!ok);
  $("v-gate").classList.toggle("hide",ok);
  $("v-anleitung").classList.toggle("hide",location.hash!=="#anleitung");
