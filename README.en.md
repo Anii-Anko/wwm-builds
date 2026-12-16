@@ -23,7 +23,7 @@ Page: **https://anii-anko.github.io/wwm-builds/**
 Gear sets, weapons, Inner Ways and Mystic Skills with search and filters. The data version is shown at the top. If something is outdated, **Value outdated?** reports it straight to feedback.
 
 ## Feedback
-Report requests, bugs and wrong data. Everyone sees all entries, use the **heart** to show what matters to you. The site admin sets the status. You can attach up to 4 **images** (or paste a screenshot with Ctrl+V), especially helpful for new icons after game updates. Only you and the admin see the images. You can delete your own entries.
+Two tabs: **New feedback** to report requests, bugs and wrong data, **Submitted** with all entries (number = open ones). Everyone sees all entries, use the **heart** to show what matters to you. The site admin sets the status. You can attach up to 4 **images** (or paste a screenshot with Ctrl+V), especially helpful for new icons after game updates. Only you and the admin see the images. You can delete your own entries.
 
 ## Settings
 Gear icon top right: **Key bindings** (profiles, adopt others' bindings) and **Language** (English or German). Light/dark is the toggle next to it.
