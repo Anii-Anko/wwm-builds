@@ -1,5 +1,8 @@
 # Einrichtung (für Admins)
 
+> Die SQL-Dateien und die Edge Function (`supabase/…`) liegen im Branch **main**: https://github.com/Anii-Anko/wwm-builds/tree/main/supabase (nicht im Branch `website`, damit sie nicht öffentlich über die Seite abrufbar sind).
+
+
 Technische Einrichtung der Seite. Die Anleitung für Mitglieder steht in der [README](README.md).
 
 
