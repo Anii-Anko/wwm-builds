@@ -1,12 +1,12 @@
 -- Update 23: Bilder im Feedback (z. B. fehlende Icons nach Updates)
 -- Einmal im Supabase SQL Editor ausführen.
 -- Speicher: privater Storage-Bucket "feedback-bilder", Pfad <user_id>/<zufall>.<endung>
--- Hochladen: nur Mitglieder, nur in den eigenen Ordner, PNG/JPG/WebP, max. 5 MB, max. 4 Bilder pro Eintrag.
+-- Hochladen: nur Mitglieder, nur in den eigenen Ordner, PNG/JPG/WebP, max. 20 MB (Bucket-Limit, geändert 16.12.; Projekt-Obergrenze 50 MB), max. 4 Bilder pro Eintrag.
 -- Ansehen und Löschen: nur Admins (Uploader darf eigene Dateien wieder löschen, falls das Absenden scheitert).
 -- Bilder werden beim Feedback-Lesen von Claude abgeholt und danach gelöscht (Routine siehe Projekt-Memory).
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('feedback-bilder', 'feedback-bilder', false, 5242880, array['image/png','image/jpeg','image/webp'])
+values ('feedback-bilder', 'feedback-bilder', false, 20971520, array['image/png','image/jpeg','image/webp'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
