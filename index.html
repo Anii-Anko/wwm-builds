@@ -656,7 +656,8 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <h1 id="n-h">Add build</h1>
 <div id="n-gate" class="card"></div>
 <form class="form hide" id="nf">
-<div class="card fs"><h3>Basics</h3>
+<div class="dnav" id="fnav" role="navigation" aria-label="Jump to section"><button type="button" data-ds="gd">Basics</button><button type="button" data-ds="ma">Martial Art</button><button type="button" data-ds="iw">Inner Ways</button><button type="button" data-ds="ms">Mystic Skills</button><button type="button" data-ds="gs">Gear-Sets</button><button type="button" data-ds="st">Stats</button><button type="button" data-ds="kb">Key bindings</button><button type="button" data-ds="rot">Rotations</button><button type="button" data-ds="tip">Explanation</button></div>
+<div class="card fs dsec" id="fs-gd"><h3>Basics</h3>
 <div class="two">
 <div><label for="n-t">Title</label><input id="n-t" required maxlength="100" placeholder="e.g. Umbrella PvE Burst"></div>
 <div><label for="n-a">Author</label><input id="n-a" readonly tabindex="-1" title="Automatically set to your Discord name"></div>
@@ -667,7 +668,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 </div>
 </div>
 
-<div class="card fs"><h3>Martial Art</h3>
+<div class="card fs dsec" id="fs-ma"><h3>Martial Art</h3>
 <div class="two">
 <div><label for="n-w1">Main weapon</label><select id="n-w1" required></select></div>
 <div><label for="n-w2">Second weapon</label><select id="n-w2" required></select></div>
@@ -675,19 +676,19 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <p class="hint" id="n-path">Choose two weapons, the Martial Path follows from them.</p>
 </div>
 
-<div class="card fs"><h3>Inner Ways</h3><p class="small">Per slot: choose an Inner Way and mark whether it is required or can be swapped. With “Optional” you can name an alternative.</p><div id="n-iw" class="slots"></div></div>
+<div class="card fs dsec" id="fs-iw"><h3>Inner Ways</h3><p class="small">Per slot: choose an Inner Way and mark whether it is required or can be swapped. With “Optional” you can name an alternative.</p><div id="n-iw" class="slots"></div></div>
 
-<div class="card fs"><h3>Mystic Skills</h3><p class="small">4 slots by default, add more one by one with + up to 8. Unused slots simply stay empty. Required/Optional and alternative work like the Inner Ways.</p><div id="n-ms" class="slots"></div><div class="row msmore"><button type="button" class="btn sm" id="n-ms-more">+ Mystic Skill</button></div></div>
+<div class="card fs dsec" id="fs-ms"><h3>Mystic Skills</h3><p class="small">4 slots by default, add more one by one with + up to 8. Unused slots simply stay empty. Required/Optional and alternative work like the Inner Ways.</p><div id="n-ms" class="slots"></div><div class="row msmore"><button type="button" class="btn sm" id="n-ms-more">+ Mystic Skill</button></div></div>
 
-<div class="card fs"><h3>Gear-Sets</h3><p class="small">Choose the sets and whether you mean the 2-piece or 4-piece bonus. The bonus is shown right away. The Attunement below depends on the chosen weapons.</p><div class="setcols"><div><p class="meta setcol-h" data-g="wa">Weapon / Accessory</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Weapon-Set</button><div class="attn"><label for="n-rw">Attunement (last value)</label><select id="n-rw"></select><p class="small attn-h" id="n-rw-h" aria-live="polite"></p></div></div><div><p class="meta setcol-h" data-g="ruestung">Armor</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Armor-Set</button><div class="attn"><label for="n-ra">Attunement (last value)</label><select id="n-ra"></select><p class="small attn-h" id="n-ra-h" aria-live="polite"></p></div></div></div></div>
+<div class="card fs dsec" id="fs-gs"><h3>Gear-Sets</h3><p class="small">Choose the sets and whether you mean the 2-piece or 4-piece bonus. The bonus is shown right away. The Attunement below depends on the chosen weapons.</p><div class="setcols"><div><p class="meta setcol-h" data-g="wa">Weapon / Accessory</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Weapon-Set</button><div class="attn"><label for="n-rw">Attunement (last value)</label><select id="n-rw"></select><p class="small attn-h" id="n-rw-h" aria-live="polite"></p></div></div><div><p class="meta setcol-h" data-g="ruestung">Armor</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Armor-Set</button><div class="attn"><label for="n-ra">Attunement (last value)</label><select id="n-ra"></select><p class="small attn-h" id="n-ra-h" aria-live="polite"></p></div></div></div></div>
 
-<div class="card fs"><h3>Stats</h3><div class="seg lxtabs sv-tabs" role="tablist" aria-label="Stats"><button type="button" role="tab" data-sv="bp" class="on" aria-selected="true">Breakpoints</button><button type="button" role="tab" data-sv="prio" aria-selected="false">Prio</button><button type="button" role="tab" data-sv="sp" aria-selected="false">Special</button></div><div class="sv-p" data-sv="bp" role="tabpanel"><p class="small">Only stats where a threshold matters: value (number or %), optionally as Min or Max or as a range from–to, e.g. “Precision Rate 100 % Min” or “Critical Rate 70–75 %”.</p><div id="n-werte" class="swcol"></div></div><div class="sv-p" data-sv="prio" role="tabpanel" hidden><p class="small">Which substats are generally good for this build, most important first (without values). Reorder with ↑ ↓ or by dragging the number. Under “Avoid” list substats you don’t want.</p><div id="n-stats" class="statgrid"></div></div><div class="sv-p" data-sv="sp" role="tabpanel" hidden><p class="small">Special cases: stat plus a short note, e.g. “Affinity Rate: only useful with set X”.</p><div id="n-special" class="swcol"></div></div></div>
+<div class="card fs dsec" id="fs-st"><h3>Stats</h3><div class="seg lxtabs sv-tabs" role="tablist" aria-label="Stats"><button type="button" role="tab" data-sv="bp" class="on" aria-selected="true">Breakpoints</button><button type="button" role="tab" data-sv="prio" aria-selected="false">Prio</button><button type="button" role="tab" data-sv="sp" aria-selected="false">Special</button></div><div class="sv-p" data-sv="bp" role="tabpanel"><p class="small">Only stats where a threshold matters: value (number or %), optionally as Min or Max or as a range from–to, e.g. “Precision Rate 100 % Min” or “Critical Rate 70–75 %”.</p><div id="n-werte" class="swcol"></div></div><div class="sv-p" data-sv="prio" role="tabpanel" hidden><p class="small">Which substats are generally good for this build, most important first (without values). Reorder with ↑ ↓ or by dragging the number. Under “Avoid” list substats you don’t want.</p><div id="n-stats" class="statgrid"></div></div><div class="sv-p" data-sv="sp" role="tabpanel" hidden><p class="small">Special cases: stat plus a short note, e.g. “Affinity Rate: only useful with set X”.</p><div id="n-special" class="swcol"></div></div></div>
 
-<div class="card fs"><h3>Recommended key bindings</h3><p class="small" data-ih>Optional: recommend one of your profiles from <a href="#tasten">Key bindings</a>. Others see it on the build and can adopt it with one click. Rotations still always show the viewer’s own keys.</p><select id="n-kb" aria-label="Recommended key bindings"></select><p class="small" id="n-kb-h" aria-live="polite"></p></div>
+<div class="card fs dsec" id="fs-kb"><h3>Recommended key bindings</h3><p class="small" data-ih>Optional: recommend one of your profiles from <a href="#tasten">Key bindings</a>. Others see it on the build and can adopt it with one click. Rotations still always show the viewer’s own keys.</p><select id="n-kb" aria-label="Recommended key bindings"></select><p class="small" id="n-kb-h" aria-live="polite"></p></div>
 
-<div class="card fs"><h3>Rotations</h3><div id="n-rot"></div><button type="button" id="n-rot-add">+ Add rotation</button></div>
+<div class="card fs dsec" id="fs-rot"><h3>Rotations</h3><div id="n-rot"></div><button type="button" id="n-rot-add">+ Add rotation</button></div>
 
-<div class="card fs"><h3>Explanation</h3>
+<div class="card fs dsec" id="fs-tip"><h3>Explanation</h3>
 <label for="n-d">Tips and explanations for the build</label><textarea id="n-d" rows="5" placeholder="What matters? When to use which alternative?"></textarea>
 <label for="n-vid" style="margin-top:14px">Video (optional)</label><input id="n-vid" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtube.com/watch?v=… or https://…/video.mp4" aria-describedby="n-vid-h">
 <p class="small" id="n-vid-h" aria-live="polite">YouTube, Vimeo or a video file (.mp4, .webm, .ogg) on your own webspace. Only https links.</p><div id="n-vid-p"></div>
@@ -2530,10 +2531,11 @@ function hlGo(id){const el=document.getElementById("hl-"+id);if(!el)return;scrol
 $("hl").addEventListener("click",e=>{const a=e.target.closest("a[data-hl]");if(!a)return;e.preventDefault();hlGo(a.dataset.hl)});
 // Build-Ansicht: Sprungleiste (aktiver Abschnitt hervorgehoben) und „Nach oben“-Button
 let dnavPin="";["wheel","touchstart","keydown"].forEach(t=>addEventListener(t,()=>{dnavPin=""},{passive:true}));
-function dnavUpd(){const n=$("dnav");if(!n||!n.offsetParent)return;const off=n.getBoundingClientRect().bottom+24;let cur="",ct=-1e9;
- document.querySelectorAll(".dsec").forEach((x,i)=>{const t=x.getBoundingClientRect().top;if(!i||(t<=off&&t>ct+4)){cur=x.id.slice(3);ct=t}});
- if(dnavPin)cur=dnavPin;else if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){const l=[...document.querySelectorAll(".dsec")].pop();if(l)cur=l.id.slice(3)}
- n.querySelectorAll("[data-ds]").forEach(x=>{const on=x.dataset.ds===cur;if(on&&!x.classList.contains("on")&&n.scrollWidth>n.clientWidth)n.scrollTo({left:x.offsetLeft-n.offsetLeft-16});x.classList.toggle("on",on)})}
+function dnavUpd(){for(const id of ["dnav","fnav"]){const n=$(id);if(!n||!n.offsetParent)continue;const off=n.getBoundingClientRect().bottom+24,secs=[...n.parentElement.querySelectorAll(".dsec")];let cur="",ct=-1e9;
+ secs.forEach((x,i)=>{const t=x.getBoundingClientRect().top;if(!i||(t<=off&&t>ct+4)){cur=x.id.slice(3);ct=t}});
+ if(dnavPin)cur=dnavPin;else if(innerHeight+scrollY>=document.documentElement.scrollHeight-4){const l=secs.pop();if(l)cur=l.id.slice(3)}
+ n.querySelectorAll("[data-ds]").forEach(x=>{const on=x.dataset.ds===cur;if(on&&!x.classList.contains("on")&&n.scrollWidth>n.clientWidth)n.scrollTo({left:x.offsetLeft-n.offsetLeft-16});x.classList.toggle("on",on)})}}
+$("fnav").onclick=e=>{const k=e.target.closest("[data-ds]")?.dataset.ds;if(!k)return;dnavPin=k;$("fs-"+k)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});dnavUpd()};
 function totopUpd(){$("totop").classList.toggle("show",scrollY>500)}
 addEventListener("scroll",()=>{totopUpd();dnavUpd()},{passive:true});
 $("totop").onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});$("totop").blur()};
@@ -2558,7 +2560,7 @@ function route(){setTimeout(gpWatch,0);
  if(v!=="neu"&&v!=="detail")editId=null;
  if(v==="builds")renderList();
  if(v==="detail")renderDetail(h.slice(6));
- if(v==="neu")renderForm();
+ if(v==="neu"){renderForm();dnavPin="";setTimeout(dnavUpd,0)}
  if(v==="einstellungen"){showSetTab(h.startsWith("einstellungen/")?h.slice(14):"tasten");renderKbp();renderKb();loadOthers()}
  if(v==="rotationen")drawPRots();
  if(v==="trainer"){fillSel();kbNote()}
