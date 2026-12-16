@@ -22,6 +22,7 @@ Seite: **https://anii-anko.github.io/wwm-builds/**
 - **Üben**: *Üben* bei einer Rotation oder Menü *Trainer*. Tasten der Reihe nach drücken, ein Fehler startet neu. *Halten* heißt mindestens 0,4 Sekunden.
 - **Meine Rotationen**: Liste mit *Trainieren* und *Bearbeiten*, weitere Aktionen (Umbenennen, Duplizieren, In Build übernehmen, Löschen) im Menü **⋯**. Im Editor oben: *Speichern* (auch Strg+S), *Änderungen verwerfen*, Status. Zurück zur Liste behält Ungespeichertes als Entwurf.
 - **Mystic Skills 1–8**: Pro Rotation festlegen, welcher Skill auf welchem Slot liegt. Beim Übernehmen in einen Build werden sie mitgenommen, bei schon belegten Slots fragt die Seite nach.
+- **Tasten im Erklärtext**: Aktionen oder Schritte in die Erklärung eines Abschnitts ziehen (oder anklicken, während der Cursor im Text steht). Im Text steht dann z. B. `{deflect:c}`, angezeigt wird es jedem mit seiner eigenen Taste, z. B. *M4 Cancel Deflect*.
 - **Gesamtübung**: Abschnitt mit Haken gehört zur Übung *Ganze Rotation*. Ohne Haken ist er eine Sondersituation und wird im Trainer nur einzeln geübt.
 
 ## Lexikon

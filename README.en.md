@@ -22,6 +22,7 @@ Page: **https://anii-anko.github.io/wwm-builds/**
 - **Practice**: *Practice* on a rotation or the *Trainer* menu. Press the keys in order, a mistake restarts. *Hold* means at least 0.4 seconds.
 - **My Rotations**: List with *Train* and *Edit*, more actions (rename, duplicate, copy into build, delete) in the **⋯** menu. In the editor bar: *Save* (also Ctrl+S), *Discard changes*, status. Going back to the list keeps unsaved work as a draft.
 - **Mystic Skills 1–8**: Set per rotation which skill sits in which slot. They are copied along into a build, if slots are already taken the site asks.
+- **Keys in the explanation**: Drag actions or steps into a section’s explanation (or click them while the cursor is in the text). The text then holds e.g. `{deflect:c}`, and everyone sees it with their own key, e.g. *M4 Cancel Deflect*.
 - **Full run**: A checked section is part of the *Whole rotation* exercise. Unchecked it is a special situation, practiced only on its own in the trainer.
 
 ## Lexicon
