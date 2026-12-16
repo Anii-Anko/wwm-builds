@@ -546,7 +546,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 .dnav button.on{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 .dsec{scroll-margin-top:calc(var(--hdrh,76px) + 64px)}
 /* Cheatsheet (Kurzübersicht) + Teilen */
-.dtop{display:flex;justify-content:flex-end;margin:0 0 8px}.dtop .dmode{margin-left:auto}.dh-act .dmode{padding:2px;margin-right:4px}.dh-act .seg.dmode a{min-height:26px;padding:3px 10px}.seg.dmode a{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 12px;border-radius:9px;color:var(--mute);text-decoration:none;font-size:13.5px;font-weight:600}.seg.dmode a.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.seg.dmode a:hover{color:var(--ink)}
+.dtop{display:flex;justify-content:flex-end;margin:0 0 12px}.dtop .dmode{margin-left:auto}.seg.dmode a{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 12px;border-radius:9px;color:var(--mute);text-decoration:none;font-size:13.5px;font-weight:600}.seg.dmode a.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.seg.dmode a:hover{color:var(--ink)}
 .cs-dot svg,.cs-bar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.cs-dot{display:inline-flex}
 .cs-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0 14px}.cs-sh,.cs-io{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.cs-sh{flex:1 1 420px}.cs-io{margin-left:auto}
 .cs-bar button{min-height:32px;padding:4px 11px;font-size:13.5px;gap:6px}.cs-bar .meta{font-size:13px}.cs-msg{flex:1 1 100%;margin:0}.cs-msg:empty{display:none}
@@ -1472,8 +1472,8 @@ function renderDetail(id){
  document.body.classList.toggle("csp",mode==="cs");
  if(mode==="cs"){$("v-detail").innerHTML=`<div class="dtop">${dmode}</div>`+csBar(b,false)+csHtml(b);bindCs($("v-detail"),b,false);return}
  const ps=bPaths(b),mx=ps.length>1;
- $("v-detail").innerHTML=`<div class="dhead"><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1><div class="dh-r">
- <div class="dh-act">${dmode}${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${T("Open in build planner")} ↗</a>`:""}${mine?`<button type="button" id="d-edit" title="${esc(T("Edit build"))}">${PEN_SVG}<span>${T("Edit")}</span></button><button type="button" id="d-del" class="dng" title="${esc(T("Delete"))}">${BIN_SVG}<span>${T("Delete")}</span></button>`:""}</div>
+ $("v-detail").innerHTML=`<div class="dtop">${dmode}</div><div class="dhead"><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1><div class="dh-r">
+ <div class="dh-act">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${T("Open in build planner")} ↗</a>`:""}${mine?`<button type="button" id="d-edit" title="${esc(T("Edit build"))}">${PEN_SVG}<span>${T("Edit")}</span></button><button type="button" id="d-del" class="dng" title="${esc(T("Delete"))}">${BIN_SVG}<span>${T("Delete")}</span></button>`:""}</div>
  <div class="dh-meta"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> ${T("Source:")} ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:T("external")}`:`<span class="tag aut">${T("by {0}",esc(b.autor))}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></div></div>
  <p class="small" id="d-msg" aria-live="polite"></p>
  <div class="dnav" id="dnav" role="navigation" aria-label="${esc(T("Jump to section"))}">${[["ma","Martial Art"],["gs","Gear-Sets"],["iw","Inner Ways"],["ms","Mystic Skills"],["st","Stats"],["rot",T("Rotations")],...(vid?[["vid",T("Video")]]:[]),...(b.tipp?[["tip",T("Explanation")]]:[])].map(([k,l])=>`<button type="button" data-ds="${k}">${l}</button>`).join("")}</div>
