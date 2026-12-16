@@ -33,7 +33,7 @@ Gear sets, weapons, Inner Ways and Mystic Skills with search and filters. The da
 Two tabs: **New feedback** to report requests, bugs and wrong data, **Submitted** with all entries (number = open ones). Everyone sees all entries, use the **heart** to show what matters to you. The site admin sets the status. You can attach up to 4 **images** (or paste a screenshot with Ctrl+V), especially helpful for new icons after game updates. Only you and the admin see the images. You can delete your own entries.
 
 ## Settings
-Gear icon top right: **Key bindings** (profiles, adopt others' bindings) and **Language** (English or German). Light/dark is the toggle next to it.
+Gear icon top right: **Key bindings** (profiles, adopt others' bindings) and **Language** (English or German; starts with your browser's language). Light/dark is the toggle next to it.
 
 ---
 Technical setup for admins: [EINRICHTUNG.md](EINRICHTUNG.md)
