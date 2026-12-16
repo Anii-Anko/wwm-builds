@@ -115,7 +115,7 @@ function vidForm(){const el=$("n-vid"),h=$("n-vid-h"),pv=$("n-vid-p"),raw=el.val
  h.textContent=!raw?T("YouTube, Vimeo or a video file (.mp4, .webm, .ogg) on your own webspace. Only https links."):bad?T("Invalid link: only https links to YouTube, Vimeo or video files (.mp4, .webm, .ogg)."):T("Detected: {0}",vidName(v))+(v.start?" · "+T("starts at {0}",Math.floor(v.start/60)+":"+String(v.start%60).padStart(2,"0")):"");
  const key=v?v.url:"";if(pv.dataset.k!==key){pv.dataset.k=key;pv.innerHTML=v?vidBox(v):""}}
 $("n-vid").addEventListener("input",vidForm);
-const rotsHtml=b=>b.rot.length?b.rot.map((r,i)=>`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(r.name)}</h3><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">${T("Practice")}</a></div><div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join(""):`<p class="meta">${T("No rotation entered.")}</p>`;
+const rotsHtml=b=>b.rot.length?b.rot.map((r,i)=>`<div class="card rcard" style="margin-bottom:12px"><div class="row rc-h"><h3 style="margin:0">${esc(r.name)}</h3><div class="rc-r"><div class="dkb-slot"></div><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">${T("Practice")}</a></div></div>${i?"":'<div class="dkb-info"></div>'}<div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join(""):`<p class="meta">${T("No rotation entered.")}</p>`;
 const bindTr=r=>r.querySelectorAll("[data-tr]").forEach(a=>a.addEventListener("click",()=>{pick=a.dataset.tr}));
 function renderDetail(id){
  const [bid,mode]=String(id).split("/");id=bid;
@@ -143,7 +143,7 @@ function renderDetail(id){
   <div class="card dsec" id="ds-st" style="grid-column:1/-1"><h3>Stats</h3>${statView(b.stats,b)}</div>
  </div>
  <h2 class="dsec" id="ds-rot" style="margin-top:32px">${T("Rotations")}</h2>
- ${b.rot.length?'<div id="d-kb"></div>':""}<div id="d-rots">${rotsHtml(b)}</div>
+ <div id="d-rots">${rotsHtml(b)}</div>
  ${vid?`<h2 class="dsec" id="ds-vid" style="margin-top:32px">${T("Video")}</h2><div class="card">${vidBox(vid)}</div>`:""}
  ${b.tipp?`<h2 class="dsec" id="ds-tip" style="margin-top:32px">${T("Explanation")}</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(b.tipp)}</p></div>`:""}`;
  bindTr(document);
