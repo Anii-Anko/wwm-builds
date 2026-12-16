@@ -70,15 +70,14 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 :root[data-style=ink] #totop{border-radius:4px}
 @media(max-width:760px){#totop{width:40px;height:40px;right:12px;bottom:12px}}
 @media print{#totop{display:none}}
-#fsave{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 54px);z-index:7;display:flex;align-items:center;gap:8px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
-#fsave.show{opacity:1;visibility:visible;transform:none}#fsave.show>*{pointer-events:auto}
-#fsave-b{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:22px;box-shadow:0 8px 24px -6px color-mix(in srgb,var(--shade) 75%,transparent)}
-#fsave-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#fsave{flex:none;position:relative;display:flex;align-items:center}
+#fsave-b{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:4px 14px;font-size:14px}
+#fsave-b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #fsave-b:disabled{opacity:.6;cursor:default}
 :root[data-style=ink] #fsave-b{border-radius:4px}
-#fsave-msg{max-width:min(320px,60vw);padding:7px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--pop);color:var(--txt);font-size:13px;box-shadow:0 6px 20px -8px color-mix(in srgb,var(--shade) 70%,transparent)}
+#fsave-msg{position:absolute;top:calc(100% + 8px);right:0;width:max-content;max-width:min(320px,70vw);padding:7px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--pop);color:var(--txt);font-size:13px;box-shadow:0 6px 20px -8px color-mix(in srgb,var(--shade) 70%,transparent)}
 #fsave-msg:empty{display:none}
-@media(max-width:760px){#fsave{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 50px);flex-direction:column-reverse;align-items:flex-end}#fsave-b{min-height:44px;padding:0 14px}}
+@media(max-width:700px){#fsave-b span{display:none}#fsave-b{padding:4px 11px}}
 @media print{#fsave{display:none}}
 #nf :is(input,select,textarea){scroll-margin-top:calc(var(--hdrh,64px) + 64px)}
 /* Build-Ansicht: Sprungleiste zu den Kästen */
