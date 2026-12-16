@@ -169,11 +169,11 @@ ul.list li:last-child{border:0}
 .trinfo{margin:0 0 14px;padding:14px 16px}.trinfo .trw{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trinfo .trw .meta{min-width:100px}.trinfo .tag .ico{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
 .wn{display:inline-flex;align-items:center;gap:6px}.wn .wi{width:18px;height:18px}.tag .wn{gap:4px}.tag .wn .wi{width:16px;height:16px}.sl b .wn .wi{width:22px;height:22px;margin-right:2px}.wns{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.wplus{color:var(--mute2)}
 .arrow{color:var(--mute2)}
-.wrows{display:flex;flex-direction:column;gap:10px;flex:1 1 100%;min-width:0}.wrow{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:14px;align-items:center}
+.wrows{display:flex;flex-direction:column;gap:14px;flex:1 1 100%;min-width:0}.wrow{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0}.wrow>.steps{margin-left:9px;padding:8px 0 0 14px;border-left:2px solid color-mix(in srgb,var(--acc2) 40%,transparent)}
 .wlab{display:inline-flex;align-items:center;gap:6px;color:var(--acc2t);font-size:13px;line-height:1.2;overflow-wrap:anywhere}.wlab b{font-weight:700}.wlab .wi{width:20px;height:20px;flex:none}
-.wrow>.wlab{padding:8px 10px;border-left:3px solid var(--acc2);background:color-mix(in srgb,var(--acc2) 10%,transparent);border-radius:0 6px 6px 0}
-.dropz .wrow>.wlab{padding:6px 10px}@media(min-width:641px){.wrows:has(.wlab.full) .wrow{grid-template-columns:150px minmax(0,1fr)}}
-@media(max-width:640px){.wrow{grid-template-columns:minmax(0,1fr);row-gap:6px}.wrow>.wlab{justify-self:start}}
+.wrow>.wlab{align-self:flex-start;padding:5px 12px 5px 9px;border-left:3px solid var(--acc2);background:color-mix(in srgb,var(--acc2) 12%,transparent);border-radius:0 6px 6px 0}
+.dropz .wrow>.wlab{padding:4px 10px 4px 9px}
+@media(max-width:640px){.wrow>.steps{margin-left:4px;padding-left:10px}}
 .trainer{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 8%,transparent),color-mix(in srgb,var(--acc2) 6%,transparent)),var(--bg2);border:1px solid var(--line2);border-radius:22px;padding:clamp(18px,3vw,34px);user-select:none;outline:none}
 .trainer:focus-visible{outline:2px solid var(--acc)}
 .trainer .key{min-width:76px;min-height:72px;font-size:18px;transition:transform .12s,background .12s}
@@ -337,13 +337,19 @@ details.card summary{cursor:pointer}
 .sech{gap:6px;flex-wrap:wrap}.sech .k-name{flex:1;min-width:140px;width:auto;min-height:38px;padding:6px 12px;font-size:14px;font-weight:600}.sec.named .dropz{margin:8px 0 0}.k-txt{margin-top:8px;min-height:38px;padding:7px 12px;font-size:14px;line-height:1.45;resize:vertical}.secnote{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--ink);opacity:.85;white-space:pre-line;max-width:75ch}.sect .secnote{display:block;margin:4px 0 0;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none}.k-loop[aria-pressed=true]{color:var(--acc2t);border-color:color-mix(in srgb,var(--acc2) 55%,transparent)}.secadd{margin-top:10px;gap:10px;flex-wrap:wrap}
 .secv{margin-top:12px;padding-left:12px;border-left:2px solid var(--line2)}.secv.loop{border-left-color:var(--acc2)}.secv.solo,.sec.solo{border-left-style:dashed}.badge.solob{background:transparent;border:1px dashed var(--line2);color:var(--mute);font-weight:500}.k-solo[aria-pressed=false]{color:var(--mute);border-style:dashed}.sech-v{display:flex;gap:8px;align-items:center;margin-bottom:8px}.badge.loopb{background:color-mix(in srgb,var(--acc2) 16%,transparent);color:var(--acc2t)}
 .sect{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);line-height:1.35;overflow-wrap:anywhere}
+/* Abschnitt als Karte: Kopfzeile (Nr., Name, Einmalig/Loop), darunter Schritte und rechts der Erklärtext */
+.rsec{margin-top:14px;border:1px solid var(--line2);border-radius:12px;background:color-mix(in srgb,var(--card2) 55%,transparent);overflow:hidden}.rsec:first-child{margin-top:0}
+.rsec-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line2);background:color-mix(in srgb,var(--ink) 4%,transparent)}.rsec-hd b{font-size:15px}
+.rsec-no{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--mute);border:1px solid var(--line2)}
+.rsec.loop{border-color:color-mix(in srgb,var(--acc2) 45%,transparent)}.rsec.loop>.rsec-hd{background:color-mix(in srgb,var(--acc2) 9%,transparent);border-bottom-color:color-mix(in srgb,var(--acc2) 30%,transparent)}.rsec.loop .rsec-no{color:var(--acc2t);border-color:color-mix(in srgb,var(--acc2) 55%,transparent)}
+.rsec.solo{border-style:dashed}.badge.onceb{background:transparent;border:1px solid var(--line2);color:var(--mute);font-weight:500}
+.rsec-bd{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:14px}.rsec-bd.hasn{grid-template-columns:minmax(0,1fr) clamp(220px,28%,340px)}
+.rsec-bd>.secnote{margin:0;padding-left:16px;border-left:2px solid var(--line2)}.rsec.loop .rsec-bd>.secnote{border-left-color:color-mix(in srgb,var(--acc2) 35%,transparent)}
+@media(max-width:800px){.rsec-bd.hasn{grid-template-columns:minmax(0,1fr)}.rsec-bd>.secnote{padding:12px 0 0;border-left:0;border-top:1px solid var(--line2)}.rsec.loop .rsec-bd>.secnote{border-top-color:color-mix(in srgb,var(--acc2) 35%,transparent)}}
+@media(max-width:640px){.rsec-hd{padding:7px 10px}.rsec-bd{padding:10px}}
 /* Schritte: Kacheln einer Zeile gleich hoch, Inhalt oben bündig, Pfeile mittig */
 .steps:has(>.key){align-items:stretch}.steps>.arrow{align-self:center}.key{justify-content:flex-start}.trainer .kg{min-height:42px}
-/* Trainer mit Abschnitten: feste Titelspalte, Titel auf Höhe der Tasten der ersten Kachelzeile */
-#tr-steps.srows{display:grid;grid-template-columns:fit-content(190px) minmax(0,1fr);column-gap:20px;row-gap:16px;align-items:start}
-#tr-steps.srows>.sect{padding-top:22px}
-#tr-steps.srows.hasn{grid-template-columns:fit-content(190px) minmax(0,1fr) clamp(220px,26%,340px)}#tr-steps .trnote{margin:0;padding-top:18px}.secb>.secw{flex:1 1 auto;min-width:0}.secb>p.secnote{flex:0 0 clamp(220px,28%,340px);margin:0;padding-top:4px}
-@media(max-width:640px){#tr-steps.srows,#tr-steps.srows.hasn{grid-template-columns:minmax(0,1fr);row-gap:6px}#tr-steps .trnote{padding-top:0}#tr-steps .trnote:empty{display:none}#tr-steps.srows>.sect{padding-top:8px}#tr-steps.srows>.sect:first-child{padding-top:0}}
+#tr-steps.srows{display:block}.secb>.secw{flex:1 1 auto;min-width:0}.secb>p.secnote{flex:0 0 clamp(220px,28%,340px);margin:0;padding-top:4px}
 .dropz.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .chip.st{cursor:grab;padding:4px 4px 4px 8px}.chip.st.dragging{opacity:.4}.chip.st .stn{font-size:13px}
 .chip.st{flex-direction:column;justify-content:flex-start;align-items:center;position:relative;width:112px;padding:10px 6px 6px;gap:4px;text-align:center}
@@ -982,9 +988,11 @@ const NEWROT=()=>({name:"",s:["#Opener","#@Loop"]});
 // chip(i,k,off,cx) zeichnet Schritt i (globaler Index, k = Abschnitt, off = erster Index des Abschnitts).
 function rotSecs(s,b,chip,sep){const S=secs(s),cx=stepCtx(onlySteps(s),b);let o=0;
  return S.map((k,ki)=>{const off=o;o+=k.s.length;return {k,ki,off,h:k.s.length?wRows(rng(off,k.s.length),cx,i=>chip(i,k,off,cx),sep):""}})}
+// Abschnitt als Karte (Build-Ansicht und Trainer): Kopf mit Nr./Name/Einmalig|Loop, Schritte, Erklärtext rechts
+function secBox(k,i,h,note){return `<div class="rsec ${k.loop?"loop":""} ${k.solo?"solo":""}"><div class="rsec-hd"><span class="rsec-no" aria-hidden="true">${i+1}</span><b>${esc(k.n||T("Section {0}",i+1))}</b>${k.loop?`<span class="badge loopb">↻ Loop</span>`:`<span class="badge onceb">${T("Once")}</span>`}${k.solo?`<span class="badge solob" title="${esc(T("Not part of the “Whole rotation” exercise, can be chosen on its own in the trainer"))}">${T("practice separately only")}</span>`:""}</div><div class="rsec-bd${note?" hasn":""}"><div class="rsec-st">${h}</div>${note?`<p class="secnote">${note}</p>`:""}</div></div>`}
 function rotView(s,b){const F=onlySteps(s),R=rotSecs(s,b,(i,k,off,cx)=>keyChip(F[i],"",cx[i]));
  if(!multi(secs(s)))return R[0].h;
- return R.map(({k,h},i)=>k.s.length?`<div class="secv ${k.loop?"loop":""} ${k.solo?"solo":""}"><div class="sech-v"><b>${esc(k.n||T("Section {0}",i+1))}</b>${k.loop?`<span class="badge loopb">↻ ${T("then repeat")}</span>`:""}${k.solo?`<span class="badge solob" title="${esc(T("Not part of the “Whole rotation” exercise, can be chosen on its own in the trainer"))}">${T("practice separately only")}</span>`:""}</div>${secT(k)?`<div class="secb"><div class="secw">${h}</div><p class="secnote">${noteH(secT(k),b)}</p></div>`:h}</div>`:"").join("")}
+ return R.map(({k,h},i)=>k.s.length?secBox(k,i,h,secT(k)?noteH(secT(k),b):""):"").join("")}
 // Aktions-Platzhalter im Erklärtext: "{deflect:c}" = Aktion wie ein Schritt (inkl. :h/:c/:e). Gespeichert wird die Aktion, angezeigt die Taste des Betrachters (eigene Belegung/Controller).
 const NTK=/\{([a-z][a-z0-9_]*(?::[hce])*)\}/g;
 const ntkOk=x=>!!AN[step(x).a];
@@ -2209,7 +2217,7 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
 function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:trIdx.map(j=>cf[j]);const ml=multi(secs(trRaw));const kc=(a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i]);const el=$("tr-steps");el.classList.toggle("srows",!!ml);
  const ch=ids=>wRows(ids,cx,i=>kc(seq[i],i));
  if(!ml)el.innerHTML=ch(rng(0,seq.length));
- else{let h="",cur=null,ids=[];const fl=()=>{if(cur)h+=`<span class="sect">${esc(cur.n)}${cur.loop?" ↻":""}</span><div>${ch(ids)}</div>`+(nt?`<div class="trnote secnote">${cur.t?noteH(cur.t,trB):""}</div>`:"")};let nt=false;seq.forEach((a,i)=>{const k=secAt(i);if(k&&k.t)nt=true});seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;ids=[]}if(!cur)cur={n:"",loop:false};ids.push(i)});fl();el.innerHTML=h;el.classList.toggle("hasn",nt)}
+ else{let h="",cur=null,ids=[];const fl=()=>{if(cur)h+=secBox(cur,Math.max(0,trSec.indexOf(cur)),ch(ids),cur.t?noteH(cur.t,trB):"")};seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;ids=[]}if(!cur)cur={n:"",loop:false};ids.push(i)});fl();el.innerHTML=h}
  const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>keyTxt(z.in)).join(" "+T("or")+" ")||"?")+(h?" ("+T("hold")+")":"")};
