@@ -12,6 +12,7 @@ Page: **https://anii-anko.github.io/wwm-builds/**
 - **Favorites**: Mark with the star, then find them under *My favorites*.
 - **New / Changed**: Marks builds since your last visit.
 - **Add**: *+ Add build*. Almost everything is a selection, short hints are right in the form.
+- **Video**: Optional link to YouTube, Vimeo or a video file (.mp4, .webm, .ogg) on your own webspace, https only. Embedded in the build, YouTube/Vimeo only load on click.
 - **Edit**: Only the creator and admins can edit or delete a build.
 
 ## Rotations and trainer
