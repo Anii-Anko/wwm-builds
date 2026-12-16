@@ -341,7 +341,8 @@ details.card summary{cursor:pointer}
 /* Trainer mit Abschnitten: feste Titelspalte, Titel auf Höhe der Tasten der ersten Kachelzeile */
 #tr-steps.srows{display:grid;grid-template-columns:fit-content(190px) minmax(0,1fr);column-gap:20px;row-gap:16px;align-items:start}
 #tr-steps.srows>.sect{padding-top:22px}
-@media(max-width:640px){#tr-steps.srows{grid-template-columns:minmax(0,1fr);row-gap:6px}#tr-steps.srows>.sect{padding-top:8px}#tr-steps.srows>.sect:first-child{padding-top:0}}
+#tr-steps.srows.hasn{grid-template-columns:fit-content(190px) minmax(0,1fr) clamp(220px,26%,340px)}#tr-steps .trnote{margin:0;padding-top:18px}.secb>.secw{flex:1 1 auto;min-width:0}.secb>p.secnote{flex:0 0 clamp(220px,28%,340px);margin:0;padding-top:4px}
+@media(max-width:640px){#tr-steps.srows,#tr-steps.srows.hasn{grid-template-columns:minmax(0,1fr);row-gap:6px}#tr-steps .trnote{padding-top:0}#tr-steps .trnote:empty{display:none}#tr-steps.srows>.sect{padding-top:8px}#tr-steps.srows>.sect:first-child{padding-top:0}}
 .dropz.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .chip.st{cursor:grab;padding:4px 4px 4px 8px}.chip.st.dragging{opacity:.4}.chip.st .stn{font-size:13px}
 .chip.st{flex-direction:column;justify-content:flex-start;align-items:center;position:relative;width:112px;padding:10px 6px 6px;gap:4px;text-align:center}
@@ -981,7 +982,7 @@ function rotSecs(s,b,chip,sep){const S=secs(s),cx=stepCtx(onlySteps(s),b);let o=
  return S.map((k,ki)=>{const off=o;o+=k.s.length;return {k,ki,off,h:k.s.length?wRows(rng(off,k.s.length),cx,i=>chip(i,k,off,cx),sep):""}})}
 function rotView(s,b){const F=onlySteps(s),R=rotSecs(s,b,(i,k,off,cx)=>keyChip(F[i],"",cx[i]));
  if(!multi(secs(s)))return R[0].h;
- return R.map(({k,h},i)=>k.s.length?`<div class="secv ${k.loop?"loop":""} ${k.solo?"solo":""}"><div class="sech-v"><b>${esc(k.n||T("Section {0}",i+1))}</b>${k.loop?`<span class="badge loopb">↻ ${T("then repeat")}</span>`:""}${k.solo?`<span class="badge solob" title="${esc(T("Not part of the “Whole rotation” exercise, can be chosen on its own in the trainer"))}">${T("practice separately only")}</span>`:""}</div>${secT(k)?`<p class="secnote">${noteH(secT(k),b)}</p>`:""}${h}</div>`:"").join("")}
+ return R.map(({k,h},i)=>k.s.length?`<div class="secv ${k.loop?"loop":""} ${k.solo?"solo":""}"><div class="sech-v"><b>${esc(k.n||T("Section {0}",i+1))}</b>${k.loop?`<span class="badge loopb">↻ ${T("then repeat")}</span>`:""}${k.solo?`<span class="badge solob" title="${esc(T("Not part of the “Whole rotation” exercise, can be chosen on its own in the trainer"))}">${T("practice separately only")}</span>`:""}</div>${secT(k)?`<div class="secb"><div class="secw">${h}</div><p class="secnote">${noteH(secT(k),b)}</p></div>`:h}</div>`:"").join("")}
 // Aktions-Platzhalter im Erklärtext: "{deflect:c}" = Aktion wie ein Schritt (inkl. :h/:c/:e). Gespeichert wird die Aktion, angezeigt die Taste des Betrachters (eigene Belegung/Controller).
 const NTK=/\{([a-z][a-z0-9_]*(?::[hce])*)\}/g;
 const ntkOk=x=>!!AN[step(x).a];
@@ -2194,7 +2195,7 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
 function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:trIdx.map(j=>cf[j]);const ml=multi(secs(trRaw));const kc=(a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i]);const el=$("tr-steps");el.classList.toggle("srows",!!ml);
  const ch=ids=>wRows(ids,cx,i=>kc(seq[i],i));
  if(!ml)el.innerHTML=ch(rng(0,seq.length));
- else{let h="",cur=null,ids=[];const fl=()=>{if(cur)h+=`<span class="sect">${esc(cur.n)}${cur.loop?" ↻":""}${cur.t?`<span class="secnote">${noteH(cur.t,trB)}</span>`:""}</span><div>${ch(ids)}</div>`};seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;ids=[]}if(!cur)cur={n:"",loop:false};ids.push(i)});fl();el.innerHTML=h}
+ else{let h="",cur=null,ids=[];const fl=()=>{if(cur)h+=`<span class="sect">${esc(cur.n)}${cur.loop?" ↻":""}</span><div>${ch(ids)}</div>`+(nt?`<div class="trnote secnote">${cur.t?noteH(cur.t,trB):""}</div>`:"")};let nt=false;seq.forEach((a,i)=>{const k=secAt(i);if(k&&k.t)nt=true});seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;ids=[]}if(!cur)cur={n:"",loop:false};ids.push(i)});fl();el.innerHTML=h;el.classList.toggle("hasn",nt)}
  const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>keyTxt(z.in)).join(" "+T("or")+" ")||"?")+(h?" ("+T("hold")+")":"")};
