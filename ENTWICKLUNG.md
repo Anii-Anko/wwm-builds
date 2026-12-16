@@ -42,3 +42,4 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 - Icons (Tabelle `icons`) werden im Browser zwischengespeichert (`js/feedback.js`, `loadIcons`). Neue Icons erscheinen automatisch. Ersetzt ein SQL-Update **bestehende** Icons (gleicher Schlüssel), `ICO_VER` um 1 erhöhen, sonst sieht man die alten bis zu 3 Tage lang.
 - Skripte laden mit `defer` (Reihenfolge bleibt erhalten). Neue Scripts ebenfalls mit `defer` eintragen.
 - Schriften: `index.html` lädt nur die des Standard-Stils Tusche & Gold, die Stile Klar/Neon laden ihre per Script nach. Das Siegel-Zeichen 风 kommt als Ausschnitt (`text=`); bei neuen chinesischen Zeichen den `text=`-Parameter ergänzen.
+- SQL-Updates und Edge Function liegen im Branch `main` (Ordner `supabase/`), nicht hier im Branch `website`.
