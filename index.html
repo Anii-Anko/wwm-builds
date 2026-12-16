@@ -213,10 +213,25 @@ th{font-weight:500;font-size:13px;color:var(--mute)}
 .sl{display:grid;gap:2px;padding:10px 0;border-bottom:1px solid var(--line)}.maw{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;margin-top:4px}.maw .skd{grid-row:1/3}.maw b{align-self:end}.maw .meta{align-self:start;font-size:12.5px}.sl:last-child{border:0}
 .stats-l{margin:6px 0 0;padding-left:20px;color:var(--ink)}
 .empty{text-align:center;padding:36px}.empty .btn{margin-top:8px}
-.prl{display:flex;flex-direction:column;gap:8px}.prl-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);cursor:pointer}.prl-i:hover,.prl-i:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,transparent);outline:0}
-.prl-w{display:flex;gap:4px;flex:none}.prl-w svg,.prl-w img{width:30px;height:30px}.prl-t{flex:1;min-width:0}.prl-t b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prl-a{display:flex;gap:6px;flex:none}.prl-dirty{color:var(--acc);font-size:12.5px;margin-left:6px}
-.pr-edh{margin-bottom:10px;justify-content:space-between}.pr-edh{align-items:center;gap:10px}.pr-nm{flex:1 1 260px;display:flex;align-items:center;gap:8px;margin:0}.pr-nm input{flex:1;min-width:0;font-size:18px;font-weight:600;padding:8px 12px}#pr-rot .r-name{display:none}#pr-name.bad,.prl-in.bad{outline:2px solid var(--hott);outline-offset:1px}.prl-in{font-size:16px;font-weight:600;width:100%;padding:4px 8px}.prl-a .ib2{padding:4px 8px}#pr-ed .rotbox{margin-bottom:0}
-@media(max-width:600px){.prl-i{flex-wrap:wrap}.prl-a{width:100%;justify-content:flex-end}}
+.prl{display:flex;flex-direction:column;gap:8px}.prl-i{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);cursor:pointer}.prl-i:hover,.prl-i:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,transparent);outline:0}.prl-i.drf{box-shadow:inset 3px 0 0 var(--acc)}
+.prl-w{display:flex;gap:4px;flex:none}.prl-w svg,.prl-w img{width:30px;height:30px}.prl-t{flex:1;min-width:0}.prl-t b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prl-t .small{display:block}.prl-a{display:flex;align-items:center;gap:6px;flex:none}.prl-dirty{display:block;color:var(--acc);font-size:12.5px;font-weight:600;margin-top:2px}
+.prl-in{font-size:16px;font-weight:600;width:100%;padding:4px 8px}#pr-name.bad,.prl-in.bad{outline:2px solid var(--hott);outline-offset:1px}.prl-a .ib2,.mnu-b{padding:4px 10px;font-size:16px;line-height:1}
+/* Kopfleiste (Liste: Anzahl + Neue Rotation; Editor: Zurück, Status, Verwerfen, Trainieren, Speichern, …) */
+.pr-bar{position:sticky;top:var(--hdrh,76px);z-index:6;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-6px 0 10px;padding:8px 0 10px;background:var(--card);border-bottom:1px solid var(--line)}.pr-bar:empty{display:none}.pr-sp{flex:1}.pr-cnt{color:var(--mute);font-size:14px}
+.pr-st{font-size:13px;color:var(--mute);white-space:nowrap}.pr-st::before{content:"✓ "}.pr-st.on{color:var(--acc);font-weight:600}.pr-st.on::before{content:"● "}.pr-bar .pri{min-height:40px}.pr-bar .pri:disabled{opacity:.55;cursor:default;box-shadow:none}
+#pr-msg{margin:0 0 10px}#pr-msg:empty{display:none}#pr-msg.bad{color:var(--hott)}
+/* Menü „…“ */
+.mnu{position:relative;display:inline-flex}.mnu-p{position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:220px;max-width:min(320px,90vw);padding:6px;border-radius:12px;border:1px solid var(--line2);background:var(--pop);box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:2px}
+.mnu-p button{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mnu-p button:hover,.mnu-p button:focus-visible{background:color-mix(in srgb,var(--acc) 12%,transparent)}.mnu-p button[disabled]{opacity:.45;cursor:default}
+.mnu-h{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute2);padding:8px 10px 2px}.mnu-p hr{border:0;border-top:1px solid var(--line);margin:4px 0}.mnu-p .mnu-del{color:var(--hott)}
+/* Editor-Ablauf: 1 Name, 2 Waffen, 3 Mystic Skills, 4 Schritte */
+.pr-f{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sunk)}.pr-f input#pr-name{flex:1 1 260px;min-width:0;font-size:18px;font-weight:600;padding:8px 12px}
+.pr-lb{display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:700;font-size:15px;min-width:150px;color:var(--ink)}.pr-no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-size:12.5px;font-weight:700;flex:none}
+.pr-f.pms{margin:0 0 10px}.pr-f.pms .pms-g{flex:1 1 100%}.pr-hint{flex:1 1 200px}.pr-steps{margin:16px 0 0}
+#pr-rot .rotbox>.row:first-child{display:none}#pr-rot .rotbox{margin-bottom:0}#pr-rot .toolbar-w{top:calc(var(--hdrh,76px) + var(--prbh,0px))}
+@media(max-width:600px){.prl-i{flex-wrap:wrap}.prl-a{width:100%;justify-content:flex-end}.pr-lb{min-width:0}}
+.pr-sh{display:none}@media(max-width:600px){.pr-bar{position:static}.pr-bar.ed .pr-sp{flex:1 0 100%;height:0}#pr-rot .toolbar-w{top:var(--hdrh,76px)}.pr-bar>.pri,.pr-bar>.btn,.pr-bar .mnu-b{min-height:38px}.pr-lg{display:none}.pr-sh{display:inline}.pr-st{white-space:normal}.pr-bar>#pr-train{margin-left:auto}}
+@media(max-width:480px){.pr-tl{display:none}.pr-bar{gap:6px}}
 .setrow{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center}.setinfo{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 7%,transparent);border:1px solid color-mix(in srgb,var(--acc) 18%,transparent);font-size:14px;color:var(--ink)}
 .seg button:disabled{opacity:.35}.seg button.on[data-t]{background:color-mix(in srgb,var(--acc2) 18%,transparent);color:var(--acc2t)}
 .badge.set{background:color-mix(in srgb,var(--acc2) 16%,transparent);color:var(--acc2t)}
@@ -657,8 +672,9 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <section id="v-rotationen" class="hide">
 <h1>My Rotations</h1>
 <p>Only you can see your private rotations. You can practice them in the trainer or copy them into one of your own builds.</p>
-<div class="card fs"><div id="pr-list"></div><div id="pr-ed" class="hide"><div class="row pr-edh"><button type="button" id="pr-back">← All rotations</button><label class="pr-nm"><span class="small">Name</span><input id="pr-name" maxlength="80" placeholder="Name, e.g. Boss Single Target" aria-label="Rotation name"></label><button type="button" class="btn sm" id="pr-dup" title="Save as a new rotation under another name">Duplicate</button><button type="button" class="pri" id="pr-save2">Save</button></div><p class="small" id="pr-msg2" aria-live="polite" style="margin:-4px 0 10px"></p><div id="pr-rot"></div></div>
-<div class="row" style="margin-top:12px"><button type="button" id="pr-add">+ New rotation</button><button type="button" class="pri" id="pr-save">Save</button><span class="small" id="pr-msg"></span></div></div>
+<div class="card fs pr-card"><div class="pr-bar" id="pr-bar"></div><p class="small" id="pr-msg" aria-live="polite"></p><div id="pr-list"></div><div id="pr-ed" class="hide">
+<div class="pr-f"><label class="pr-lb" for="pr-name"><span class="pr-no">1</span>Name</label><input id="pr-name" maxlength="80" placeholder="Name, e.g. Boss Single Target" aria-label="Rotation name"></div>
+<div id="pr-rot"></div></div></div>
 </section>
 
 <section id="v-trainer" class="hide">
@@ -726,6 +742,8 @@ Object.assign(I18N_DE,{"All sources": "Alle Quellen","All tags": "Alle Tags"});
 // Feedback-Bilder (eigene Zeile, damit parallele Änderungen am Wörterbuch nicht kollidieren)
 Object.assign(I18N_DE,{"{0} image received and processed": "{0} Bild erhalten und verarbeitet","{0} images received and processed": "{0} Bilder erhalten und verarbeitet","Delete your entry": "Deinen Eintrag löschen"});
 Object.assign(I18N_DE,{"💛 After a game update you help Anii a lot by sending in new icons as images (screenshots are fine). That way they can be added as soon as possible.": "💛 Nach Spiel-Updates helft ihr Anii sehr, wenn ihr neue Icons als Bilder einsendet (Screenshots reichen). So können sie baldmöglichst eingepflegt werden.","Images (optional)": "Bilder (optional)","+ Add images": "+ Bilder hinzufügen","PNG, JPG or WebP, max. 4 images, 20 MB each (larger ones are compressed automatically). You can also paste a screenshot into the text field (Ctrl+V). Only the admin sees the images.": "PNG, JPG oder WebP, max. 4 Bilder, je 20 MB (größere werden automatisch komprimiert). Du kannst auch einen Screenshot ins Textfeld einfügen (Strg+V). Die Bilder sieht nur die Betreiberin.","{0} image attached (only visible to the admin)": "{0} Bild angehängt (nur für die Betreiberin sichtbar)","{0} images attached (only visible to the admin)": "{0} Bilder angehängt (nur für die Betreiberin sichtbar)","Open image": "Bild öffnen","Image no longer available": "Bild nicht mehr vorhanden","Maximum {0} images.": "Maximal {0} Bilder.","Only PNG, JPG or WebP images.": "Nur Bilder als PNG, JPG oder WebP.","“{0}” could not be compressed below 20 MB.": "„{0}“ ließ sich nicht unter 20 MB komprimieren.","Compressing large image …": "Komprimiere großes Bild …","Large image was compressed automatically.": "Großes Bild wurde automatisch komprimiert.","Remove image": "Bild entfernen","Uploading images …": "Lade Bilder hoch …","Image upload failed: ": "Bild-Upload fehlgeschlagen: "});
+// Meine Rotationen: Liste/Editor (Kopfleiste, Menü „…“, Entwurf)
+Object.assign(I18N_DE,{"Steps":"Schritte","Rotation {0}":"Rotation {0}","New, not saved yet":"Neu, noch nicht gespeichert","Unsaved changes":"Ungespeicherte Änderungen","All changes saved":"Alles gespeichert","More actions":"Weitere Aktionen","Renamed to “{0}”. Open the rotation and save to keep it.":"In „{0}“ umbenannt. Öffne die Rotation und speichere, um es zu behalten.","Delete “{0}” permanently?":"„{0}“ endgültig löschen?","Discard the unsaved rotation “{0}”?":"Ungespeicherte Rotation „{0}“ verwerfen?","Deleting failed: ":"Löschen fehlgeschlagen: ","“{0}” deleted.":"„{0}“ gelöscht.","“{0}” was kept as a draft. Open it to save or discard the changes.":"„{0}“ bleibt als Entwurf erhalten. Öffne sie, um zu speichern oder die Änderungen zu verwerfen.","Discard changes":"Änderungen verwerfen","Discard":"Verwerfen","Discard all unsaved changes to “{0}”?":"Alle ungespeicherten Änderungen an „{0}“ verwerfen?","Changes discarded.":"Änderungen verworfen.","{0} rotation":"{0} Rotation","{0} rotations":"{0} Rotationen","Draft: unsaved changes":"Entwurf: ungespeicherte Änderungen","Draft: not saved yet":"Entwurf: noch nicht gespeichert","All rotations":"Alle Rotationen"});
 // Feedback: Zähler und Bereich „Erledigt“
 Object.assign(I18N_DE,{"{0} entries · {1} open · {2} done":"{0} Einträge · {1} offen · {2} erledigt"});
 // Feedback: Reiter
@@ -1358,11 +1376,12 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
  const unb=toolActs(R,X).some(([a])=>!slots(a).length);
  const ctxB=r=>X?{waffen:r.w||[],ms:(r.ms||[]).map(n=>({name:n||""}))}:{waffen:[$("n-w1").value,$("n-w2").value],ms:readSlots("ms")};
  const chip=(x,si,c)=>{const {a,h,c:cd,e:em}=step(x);const sl=slots(a)[0];return `<span class="chip st ${h?"held":""} ${cd?"cdf":""} ${em?"emp":""}" draggable="true" data-s="${si}"><span class="sti">${c&&c.sk||""}${c&&c.i?`<span class="cxi" title="${esc(c.t)}">${c.i}</span>`:""}${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}</span>${/^mystic_/.test(a)&&c&&c.t?`<span class="stn" title="${esc(stepNm(x))}">${esc(c.t)}</span>`:`<span class="stn">${esc(stepNm(x))}</span>`}<span class="stm">${a==="deflect"?`<button type="button" class="hbtn cbtn" data-s="${si}" aria-pressed="${cd}" title="${esc(T("Toggle between Deflection and Cancel Deflect"))}">${cdSvg}${cd?"Cancel":"Deflect"}</button>`:""}${EMPA.has(a)?`<button type="button" class="hbtn ebtn" data-s="${si}" aria-pressed="${em}" title="${esc(T("Empowered: skill is altered by a previous buff (on/off)"))}">${empSvg}Empowered</button>`:""}${ATK.has(a)||h?`<button type="button" class="hbtn" data-s="${si}" aria-pressed="${h}" title="${esc(T("Hold key on/off"))}">${holdSvg}${h?T("hold"):T("tap")}</button>`:""}</span><button type="button" class="c-del" data-s="${si}" aria-label="${esc(T("Remove step"))}">×</button></span>`};
- box.innerHTML=`<div class="toolbar-w"><div class="tb-hd"><p class="small">${T("Click to insert into the <b>marked section</b>, or drag.")}${unb?" "+T("? = not bound, <a href=\"#tasten\">key bindings</a>."):""}</p><p class="kbhint">${kbHint()}</p></div><div class="toolbar">${tb}</div></div>`+
+ box.innerHTML=(X&&X.head?`<div class="rhead">${X.head(R[0])}</div>`:"")+`<div class="toolbar-w"><div class="tb-hd"><p class="small">${T("Click to insert into the <b>marked section</b>, or drag.")}${unb?" "+T("? = not bound, <a href=\"#tasten\">key bindings</a>."):""}</p><p class="kbhint">${kbHint()}</p></div><div class="toolbar">${tb}</div></div>`+
  R.map((r,ri)=>{const S=secs(r.s),M=multi(S),ak=Math.min(RK[el]||0,S.length-1);
   return `<div class="rotbox ${ri===rotActive?"act":""}" data-r="${ri}"><div class="row"><input class="r-name" value="${esc(r.name)}" placeholder="${esc(T("Name, e.g. Boss Single Target"))}" aria-label="${esc(T("Rotation name"))}" style="flex:1">${X?X.html(r,ri):""}<button type="button" class="x r-del" aria-label="${esc(T("Remove rotation"))}">×</button></div>${X&&X.top?X.top(r,ri):""}
   ${rotSecs(r.s,ctxB(r),(i,k,off,cx)=>chip(k.s[i-off],i-off,cx[i]),"").map(({k,ki,h})=>`<div class="sec ${M?"named":""} ${M&&ri===rotActive&&ki===ak?"act":""} ${k.loop?"loop":""} ${k.solo?"solo":""}" data-k="${ki}">${M?`<div class="sech"><span class="k-no" aria-hidden="true">${ki+1}</span><input class="k-name" value="${esc(k.n)}" placeholder="${esc(T("Section, e.g. Transition"))}" aria-label="${esc(T("Section name"))}"><span class="seg k-lp" role="group" aria-label="${esc(T("Flow"))}"><button type="button" class="k-loop ${k.loop?"":"on"}" data-v="0" aria-pressed="${!k.loop}" title="${esc(T("Runs once (e.g. Opener)"))}">${T("Once")}</button><button type="button" class="k-loop ${k.loop?"on":""}" data-v="1" aria-pressed="${k.loop}" title="${esc(T("Repeated afterwards"))}">↻ Loop</button></span><label class="k-chk" title="${esc(T("Checked: part of the “Whole rotation” exercise. Unchecked: special situation, practiced separately in the trainer"))}"><input type="checkbox" class="k-solo" ${k.solo?"":"checked"}>${T("Full run")}</label><span class="k-ico"><button type="button" class="k-note ${k.t?"on":""}" aria-pressed="${!!(k.t||KT[tk(ri,ki)])}" title="${esc(T("Write an explanation for this section"))}">${NOTE_SVG}<span>${k.t||KT[tk(ri,ki)]?T("Explanation"):"+ "+T("Explanation")}</span></button><button type="button" class="ib k-up" ${ki?"":"disabled"} title="${esc(T("Move up"))}" aria-label="${esc(T("Move section up"))}">${ARR_SVG(0)}</button><button type="button" class="ib k-dn" ${ki<S.length-1?"":"disabled"} title="${esc(T("Move down"))}" aria-label="${esc(T("Move section down"))}">${ARR_SVG(1)}</button><button type="button" class="ib k-del" ${S.length>1?"":"disabled"} title="${esc(T("Remove section"))}" aria-label="${esc(T("Remove section"))}">×</button></span></div>`:""}<div class="secb"><div class="steps dropz" data-r="${ri}" data-k="${ki}">${h||`<span class="meta drophint">${T("Empty: click actions above or drag them here.")}</span>`}</div>${k.t||KT[tk(ri,ki)]?`<textarea class="k-txt" rows="${k.t?2:1}" maxlength="${SECT_MAX}" placeholder="${esc(T("Explanation (optional), e.g. what matters"))}" aria-label="${esc(T("Explanation for the section"))}">${esc(k.t||"")}</textarea>`:""}</div></div>`).join("")}
   <div class="row secadd"><button type="button" class="btn sm k-add">${M?"+ "+T("Section"):"+ "+T("Opener / sections")}</button><span class="small">${M?T("Once runs one time, ↻ Loop is repeated afterwards."):T("Splits the rotation into Opener (once) and Loop (repeated).")}</span></div></div>`}).join("");
+ if(X&&X.head&&R[0])X.bindHead(box.querySelector(".rhead"),R[0]);
  const upd=(ri,f)=>{const S=secs(R[ri].s);f(S);R[ri].s=ser(S)};
  const mark=(ri,ki)=>{rotActive=RA[el]=ri;RK[el]=ki;box.querySelectorAll(".rotbox").forEach(x=>x.classList.toggle("act",+x.dataset.r===ri));box.querySelectorAll(".sec.named").forEach(y=>y.classList.toggle("act",+y.closest(".rotbox").dataset.r===ri&&+y.dataset.k===ki))};
  box.querySelectorAll(".tool").forEach(t=>{
@@ -1404,8 +1423,8 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
 }
 const drawRots=()=>rotEditor("n-rot",rots);
 // Private Rotationen (Tabelle rotationen, nur Besitzer)
-let pRots=[],pDel=[],pDirty=false,pOpen=-1;
-async function loadPRots(){if(!sb||!user||pDirty)return;const {data,error}=await sb.from("rotationen").select("id,name,schritte,waffen").order("id");if(error)return;pRots=data.map(x=>({id:x.id,name:x.name,s:Array.isArray(x.schritte)?x.schritte.map(String).filter(v=>!isMeta(v)):[],ms:msFromS(x.schritte),w:Array.isArray(x.waffen)?x.waffen.map(String).slice(0,2):[]}));pDel=[];pDirty=false;pOpen=-1;if(!$("v-rotationen").classList.contains("hide"))drawPRots()}
+let pRots=[],pDirty=false,pOpen=-1;
+async function loadPRots(){if(!sb||!user||pDirty)return;const {data,error}=await sb.from("rotationen").select("id,name,schritte,waffen").order("id");if(error)return;pRots=data.map(x=>({id:x.id,name:x.name,s:Array.isArray(x.schritte)?x.schritte.map(String).filter(v=>!isMeta(v)):[],ms:msFromS(x.schritte),w:Array.isArray(x.waffen)?x.waffen.map(String).slice(0,2):[]})).map(r=>(r.o=prSnap(r),r));pDirty=false;pOpen=-1;if(!$("v-rotationen").classList.contains("hide"))drawPRots()}
 // Mystic Skills einer privaten Rotation in die Slots eines Builds übernehmen. Freie Slots werden gefüllt; belegt ein Build einen Slot schon anders,
 // fragt ein Dialog pro Slot (behalten / aus Rotation). Steht der Skill im Build in einem anderen Slot, wird er dorthin verschoben (alter Slot frei).
 // Ergebnis: {ms (8 Slots), ch (geänderte Slot-Indizes)} oder null bei Abbrechen.
@@ -1427,66 +1446,101 @@ function msAsk(col,add,titel){return new Promise(res=>{const el=$("msdlg"),prev=
  $("md-ok").onclick=()=>done(col.filter(({i})=>el.querySelector(`input[name="md${i}"]:checked`)?.value==="r").map(({i})=>i));
  $("md-ok").focus()})}
 const myBuilds=()=>builds.filter(b=>user&&b.owner===user.id&&b.quelle!=="import");
+// Editor-Einbindung in rotEditor: head = Schritt 2/3 (Waffen, Mystic Skills) über der Aktionsleiste; Rotationszeile (Name/×) ist per CSS ausgeblendet
 const PX={
- top:(r)=>`<div class="pms" role="group" aria-label="${esc(T("Mystic Skills of this rotation"))}"><span class="pms-h"><b>Mystic Skills</b><span class="small">${T("Which skill is on Mystic Skill 1–8? Shown on the tiles and copied into the build.")}</span></span><div class="pms-g">${[0,1,2,3,4,5,6,7].map(i=>`<label class="pms-c"><span class="pms-n">${i+1}</span><select class="p-ms sm" data-i="${i}" aria-label="Mystic Skill ${i+1}">${opt("","—",!(r.ms||[])[i])}${G.mystic.map(n=>opt(n,n,n===(r.ms||[])[i])).join("")}</select></label>`).join("")}</div></div>`,
- html:(r)=>`<span class="pw">${[0,1].map(k=>`<select class="p-w sm" data-k="${k}" aria-label="${esc(GT("Weapon"))} ${k+1}"><option value="">${esc(GT("Weapon"))} ${k+1} …</option>${G.paths.map(([p,ws])=>`<optgroup label="${esc(GT(p))}">${ws.map(w=>opt(w,w,(r.w||[])[k]===w)).join("")}</optgroup>`).join("")}</select>`).join("")}</span>${r.id&&onlySteps(r.s).length?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">${T("Train")}</a>`:""}${r.id&&myBuilds().length?`<select class="p-tob sm" aria-label="${esc(T("Copy into build"))}"><option value="">${T("Copy into build …")}</option>${myBuilds().map(b=>`<option value="${esc(b.id)}">${esc(b.titel)}</option>`).join("")}</select>`:""}`,
- bind:(bx,r)=>{bx.querySelectorAll(".p-ms").forEach(sel=>sel.addEventListener("change",()=>{r.ms=Array.from({length:8},(_,i)=>(r.ms||[])[i]||"");r.ms[+sel.dataset.i]=sel.value;pDirty=r.dirty=true;drawPRots();$("pr-msg").textContent=T("Not saved.")}));bx.querySelectorAll(".p-w").forEach(sel=>sel.addEventListener("change",()=>{r.w=r.w||["",""];r.w[+sel.dataset.k]=sel.value;pDirty=r.dirty=true;drawPRots();$("pr-msg").textContent=T("Not saved.")}));bx.querySelector("[data-ptr]")?.addEventListener("click",e=>{pick=e.currentTarget.dataset.ptr});
-  bx.addEventListener("input",e=>{pDirty=r.dirty=true;$("pr-msg").textContent=T("Not saved.")});bx.addEventListener("click",e=>{if(e.target.closest(".tool,.hbtn,.c-del,.k-loop,.k-solo,.k-up,.k-dn,.k-del,.k-add"))pDirty=r.dirty=true});
-  bx.querySelector(".p-tob")?.addEventListener("change",async e=>{const id=e.target.value;if(!id)return;if(!myBuilds().some(b=>b.id===id)){$("pr-msg").textContent=T("This is not your build.");e.target.value="";return}e.target.disabled=true;
-   const {data,error}=await sb.from("builds").select("daten").eq("id",id).single();
-   if(!error){const d=data.daten||{};const mp=await msMerge(d,r,myBuilds().find(b=>b.id===id)?.titel||"");if(!mp){$("pr-msg").textContent=T("Copy cancelled.");e.target.value="";e.target.disabled=false;return}
-    d.rot=[...(d.rot||[]),{name:r.name.trim()||"Rotation",s:cleanRot(r.s)}];if(mp.ch.length)d.ms=mp.ms;const u=await sb.from("builds").update({daten:d}).eq("id",id).select("id");if(u.error)$("pr-msg").textContent=T("Copy failed: ")+u.error.message;else if(!u.data?.length)$("pr-msg").textContent=T("Copy not allowed: this is not your build.");else{$("pr-msg").textContent=T("“{0}” copied into the build.",r.name||"Rotation")+(mp.ch.length?" "+T("Mystic Skills set: {0}.",mp.ch.map(i=>(i+1)+" "+GT(mp.ms[i].name)).join(", ")):"");await loadBuilds()}}
-   else $("pr-msg").textContent=T("Copy failed: ")+error.message;
-   e.target.value="";e.target.disabled=false})},
- del:g=>{if(g&&g.id)pDel.push(g.id);const i=pRots.indexOf(g);if(i>=0)pRots.splice(i,1);if(g&&(g.id||g.dirty))pDirty=true;pOpen=-1;$("pr-msg").textContent=pDirty?T("Not saved."):"";drawPRots()}};
-// Liste der eigenen Rotationen; Editor erst nach Auswahl oder „Neue Rotation“ (pOpen = Index, -1 = Liste)
+ head:(r)=>`<div class="pr-f"><span class="pr-lb"><span class="pr-no">2</span>${esc(GT("Weapons"))}</span><span class="pw">${[0,1].map(k=>`<select class="p-w sm" data-k="${k}" aria-label="${esc(GT("Weapon"))} ${k+1}"><option value="">${esc(GT("Weapon"))} ${k+1} …</option>${G.paths.map(([p,ws])=>`<optgroup label="${esc(GT(p))}">${ws.map(w=>opt(w,w,(r.w||[])[k]===w)).join("")}</optgroup>`).join("")}</select>`).join("")}</span></div>
+ <div class="pr-f pms" role="group" aria-label="${esc(T("Mystic Skills of this rotation"))}"><span class="pr-lb"><span class="pr-no">3</span>Mystic Skills</span><span class="small pr-hint">${T("Which skill is on Mystic Skill 1–8? Shown on the tiles and copied into the build.")}</span><div class="pms-g">${[0,1,2,3,4,5,6,7].map(i=>`<label class="pms-c"><span class="pms-n">${i+1}</span><select class="p-ms sm" data-i="${i}" aria-label="Mystic Skill ${i+1}">${opt("","—",!(r.ms||[])[i])}${G.mystic.map(n=>opt(n,n,n===(r.ms||[])[i])).join("")}</select></label>`).join("")}</div></div>
+ <div class="pr-lb pr-steps"><span class="pr-no">4</span>${T("Steps")}</div>`,
+ bindHead:(hd,r)=>{hd.querySelectorAll(".p-ms").forEach(sel=>sel.addEventListener("change",()=>{r.ms=Array.from({length:8},(_,i)=>(r.ms||[])[i]||"");r.ms[+sel.dataset.i]=sel.value;drawPRots()}));
+  hd.querySelectorAll(".p-w").forEach(sel=>sel.addEventListener("change",()=>{r.w=r.w||["",""];r.w[+sel.dataset.k]=sel.value;drawPRots()}))},
+ html:()=>"",bind:()=>{},del:g=>prDelete(g)};
+// ===== Meine Rotationen: zwei Ebenen =====
+// Liste (pOpen = -1): Karten mit Trainieren / Bearbeiten / „…“ (Umbenennen, Duplizieren, In Build übernehmen, Löschen).
+// Editor (pOpen = Index): feste Kopfleiste (Zurück, Status, Verwerfen, Trainieren, Speichern, „…“); gespeichert wird nur die offene Rotation.
+// Ungespeichert = Abweichung vom zuletzt geladenen/gespeicherten Stand (r.o). Zurück behält Änderungen als Entwurf.
+const prSnap=r=>JSON.stringify({n:r.name||"",s:r.s||[],w:(r.w||[]).filter(Boolean),m:(r.ms||[]).filter(Boolean).length?r.ms:[]});
 const prTaken=(n,r)=>pRots.some(o=>o!==r&&o.name.trim().toLowerCase()===n.toLowerCase());
 const prUniq=(n,r)=>{n=n.trim().slice(0,80);if(!prTaken(n,r))return n;const b=n.replace(/\s*\(\d+\)$/,"");for(let k=2;;k++){const c=`${b} (${k})`;if(!prTaken(c,r))return c}};
 const prFocusName=sel=>{const f=$("pr-name");if(!f)return;f.focus();if(sel)f.select();return f};
-function prDup(r){const c={name:"",s:[...r.s],w:[...(r.w||[])],ms:[...(r.ms||[])],dirty:true};c.name=prUniq((r.name.trim()||"Rotation")+" ("+T("copy")+")",c);pRots.splice(pRots.indexOf(r)+1,0,c);pOpen=pRots.indexOf(c);pDirty=true;RK["pr-rot"]=0;drawPRots();window.scrollTo(0,0);prFocusName(true);$("pr-msg").textContent=T("Copy created. Give it a name and save.")}
-async function prRename(r,n){n=n.trim();if(!n||n===r.name.trim())return;r.name=prUniq(n,r);
- if(r.id&&!r.dirty&&sb){const {error}=await sb.from("rotationen").update({name:r.name,geaendert_am:new Date().toISOString()}).eq("id",r.id);$("pr-msg").textContent=error?T("Saving failed: ")+error.message:T("Renamed to “{0}”.",r.name)}
- else{r.dirty=pDirty=true;$("pr-msg").textContent=T("Not saved.")}}
 const prEmpty=r=>!r.id&&!onlySteps(r.s).length&&!r.name.trim()&&!(r.w||[]).some(Boolean);
+const prNm=(r,i)=>r.name.trim()||T("Rotation {0}",i+1);
+const prMsg=(t,bad)=>{const m=$("pr-msg");m.textContent=t||"";m.classList.toggle("bad",!!bad)};
+// Status neu berechnen (nach jeder Eingabe im Editor)
+function prStat(){pRots.forEach(r=>{r.dirty=r.id?prSnap(r)!==r.o:!prEmpty(r)});pDirty=pRots.some(r=>r.dirty);
+ const r=pRots[pOpen];if(!r)return;const st=$("pr-st");if(!st)return;
+ st.className="pr-st"+(r.dirty?" on":"");st.textContent=!r.id?T("New, not saved yet"):r.dirty?T("Unsaved changes"):T("All changes saved");
+ $("pr-disc").classList.toggle("hide",!r.dirty);$("pr-save").disabled=!r.dirty&&!!r.id}
+// Menü „…“ (Karte und Editor)
+function prMenu(r,ed){const bs=myBuilds(),ok=onlySteps(r.s).length>0;
+ return `<div class="mnu"><button type="button" class="btn sm ib2 mnu-b" aria-haspopup="menu" aria-expanded="false" title="${esc(T("More actions"))}" aria-label="${esc(T("More actions"))}">⋯</button><div class="mnu-p hide" role="menu">
+ ${ed?"":`<button type="button" role="menuitem" data-m="rn">✎ ${T("Rename")}</button>`}<button type="button" role="menuitem" data-m="cp">⧉ ${T("Duplicate")}</button>
+ ${bs.length?`<div class="mnu-h">${T("Copy into build")}</div>${bs.map(b=>`<button type="button" role="menuitem" data-m="tb" data-b="${esc(b.id)}" ${ok?"":"disabled"}>→ ${esc(b.titel)}</button>`).join("")}`:""}
+ <hr><button type="button" role="menuitem" class="mnu-del" data-m="del">× ${T("Delete rotation")}</button></div></div>`}
+function prMenuBind(root,r,rn){root.querySelectorAll(".mnu").forEach(mn=>{const b=mn.querySelector(".mnu-b"),p=mn.querySelector(".mnu-p");
+ const close=()=>{p.classList.add("hide");b.setAttribute("aria-expanded","false");removeEventListener("pointerdown",out,true);removeEventListener("keydown",key,true)};
+ const out=e=>{if(!mn.contains(e.target))close()},key=e=>{if(e.key==="Escape"){e.preventDefault();close();b.focus()}};
+ b.onclick=e=>{e.stopPropagation();if(!p.classList.contains("hide")){close();return}document.querySelectorAll(".mnu-p:not(.hide)").forEach(x=>x.classList.add("hide"));p.classList.remove("hide");b.setAttribute("aria-expanded","true");addEventListener("pointerdown",out,true);addEventListener("keydown",key,true);p.querySelector("button:not([disabled])")?.focus()};
+ p.onclick=e=>{e.stopPropagation();const it=e.target.closest("[data-m]");if(!it||it.disabled)return;close();const m=it.dataset.m;
+  if(m==="rn"&&rn)rn();else if(m==="cp")prDup(r);else if(m==="tb")prCopy(r,it.dataset.b);else if(m==="del")prDelete(r)}})}
+function prDup(r){const c={name:"",s:[...r.s],w:[...(r.w||[])],ms:[...(r.ms||[])]};c.name=prUniq((r.name.trim()||"Rotation")+" ("+T("copy")+")",c);pRots.splice(pRots.indexOf(r)+1,0,c);pOpen=pRots.indexOf(c);RK["pr-rot"]=0;drawPRots();window.scrollTo(0,0);prFocusName(true);prMsg(T("Copy created. Give it a name and save."))}
+async function prRename(r,n){n=n.trim();if(!n||n===r.name.trim())return;const wasClean=r.id&&!r.dirty;r.name=prUniq(n,r);
+ if(wasClean&&sb){const {error}=await sb.from("rotationen").update({name:r.name,geaendert_am:new Date().toISOString()}).eq("id",r.id);if(error)prMsg(T("Saving failed: ")+error.message,1);else{r.o=prSnap(r);prMsg(T("Renamed to “{0}”.",r.name))}}
+ else prMsg(T("Renamed to “{0}”. Open the rotation and save to keep it.",r.name));prStat()}
+// Sofort löschen (nach Rückfrage)
+async function prDelete(r){const i=pRots.indexOf(r);if(i<0)return;const n=prNm(r,i);if(!confirm(r.id?T("Delete “{0}” permanently?",n):T("Discard the unsaved rotation “{0}”?",n)))return;
+ if(r.id&&sb){const {error}=await sb.from("rotationen").delete().eq("id",r.id);if(error){prMsg(T("Deleting failed: ")+error.message,1);return}}
+ pRots.splice(pRots.indexOf(r),1);pOpen=-1;prStat();drawPRots();prMsg(T("“{0}” deleted.",n))}
+// Speichern: nur die übergebene Rotation
+async function prSave(r){if(!r)return false;
+ if(!onlySteps(r.s).length){prMsg(T("Add at least one step so the rotation can be saved."),1);return false}
+ if(!r.name.trim()){const f=prFocusName();f&&f.classList.add("bad");prMsg(T("Please enter a name for the rotation."),1);return false}
+ const n0=r.name.trim();r.name=prUniq(n0,r);const ren=r.name!==n0;$("pr-name").value=r.name;
+ const row={name:r.name.slice(0,80),schritte:(k=>[...k,...cleanRot(r.s).slice(0,80-k.length)])(msToMk(r.ms)),waffen:(r.w||[]).slice(0,2).map(x=>x||""),geaendert_am:new Date().toISOString()};
+ $("pr-save").disabled=true;prMsg(T("Saving …"));let err="";
+ if(!sb)err="offline";else if(r.id){const {error}=await sb.from("rotationen").update(row).eq("id",r.id);if(error)err=error.message}
+ else{const {data,error}=await sb.from("rotationen").insert(row).select("id").single();if(error)err=error.message;else r.id=data.id}
+ if(err){$("pr-save").disabled=false;prMsg(T("Saving failed: ")+err,1);return false}
+ r.o=prSnap(r);prStat();drawPRots();prMsg(ren?T("Name already taken, saved as “{0}”.",r.name):T("“{0}” saved.",r.name));return true}
+// In Build übernehmen (Mystic-Kollisionsdialog über msMerge)
+async function prCopy(r,id){if(!myBuilds().some(b=>b.id===id)){prMsg(T("This is not your build."),1);return}
+ const {data,error}=await sb.from("builds").select("daten").eq("id",id).single();if(error){prMsg(T("Copy failed: ")+error.message,1);return}
+ const d=data.daten||{};const mp=await msMerge(d,r,myBuilds().find(b=>b.id===id)?.titel||"");if(!mp){prMsg(T("Copy cancelled."));return}
+ d.rot=[...(d.rot||[]),{name:r.name.trim()||"Rotation",s:cleanRot(r.s)}];if(mp.ch.length)d.ms=mp.ms;const u=await sb.from("builds").update({daten:d}).eq("id",id).select("id");
+ if(u.error)prMsg(T("Copy failed: ")+u.error.message,1);else if(!u.data?.length)prMsg(T("Copy not allowed: this is not your build."),1);else{prMsg(T("“{0}” copied into the build.",r.name||"Rotation")+(mp.ch.length?" "+T("Mystic Skills set: {0}.",mp.ch.map(i=>(i+1)+" "+GT(mp.ms[i].name)).join(", ")):""));await loadBuilds()}}
+function prOpen(i){pOpen=i;RK["pr-rot"]=0;prMsg("");drawPRots();window.scrollTo(0,0)}
+function prBack(){const r=pRots[pOpen];pOpen=-1;prStat();drawPRots();prMsg(r&&r.dirty&&!prEmpty(r)?T("“{0}” was kept as a draft. Open it to save or discard the changes.",prNm(r,pRots.indexOf(r))):"")}
+function prTrain(r,e){if(r.id&&onlySteps(r.s).length){pick="p|"+r.id;return}e&&e.preventDefault();prSave(r).then(ok=>{if(ok){pick="p|"+r.id;location.hash="#trainer"}})}
 function drawPRots(){
  if(pOpen>=pRots.length)pOpen=-1;
- const ed=pOpen>=0;$("pr-list").classList.toggle("hide",ed);$("pr-ed").classList.toggle("hide",!ed);$("pr-add").classList.toggle("hide",ed);$("pr-save").classList.toggle("hide",!ed&&!pRots.some(r=>!prEmpty(r))&&!pDirty);
- if(ed){const one=[pRots[pOpen]];$("pr-name").value=one[0].name;$("pr-name").classList.remove("bad");RA["pr-rot"]=0;rotEditor("pr-rot",one,PX);return}
+ const ed=pOpen>=0,bar=$("pr-bar");bar.classList.toggle("ed",ed);$("pr-list").classList.toggle("hide",ed);$("pr-ed").classList.toggle("hide",!ed);
+ if(ed){const r=pRots[pOpen];
+  bar.innerHTML=`<button type="button" class="btn sm" id="pr-back">← ${T("All rotations")}</button><span class="pr-st" id="pr-st" aria-live="polite"></span><span class="pr-sp"></span><button type="button" class="btn sm" id="pr-disc" title="${esc(T("Discard changes"))}"><span class="pr-lg">${T("Discard changes")}</span><span class="pr-sh">${T("Discard")}</span></button><a class="btn sm" id="pr-train" href="#trainer" title="${esc(T("Train"))}">▶<span class="pr-tl"> ${T("Train")}</span></a><button type="button" class="pri" id="pr-save">${T("Save")}</button>${prMenu(r,true)}`;
+  $("pr-back").onclick=prBack;$("pr-save").onclick=()=>prSave(pRots[pOpen]);$("pr-train").onclick=e=>prTrain(r,e);
+  $("pr-disc").onclick=()=>{if(!confirm(r.id?T("Discard all unsaved changes to “{0}”?",prNm(r,pOpen)):T("Discard the unsaved rotation “{0}”?",prNm(r,pOpen))))return;
+   if(r.id&&r.o){const o=JSON.parse(r.o);r.name=o.n;r.s=o.s;r.w=o.w;r.ms=o.m;RK["pr-rot"]=0;prStat();drawPRots();prMsg(T("Changes discarded."))}else{pRots.splice(pOpen,1);pOpen=-1;prStat();drawPRots();prMsg("")}};
+  prMenuBind(bar,r);
+  $("pr-name").value=r.name;$("pr-name").classList.remove("bad");RA["pr-rot"]=0;rotEditor("pr-rot",[r],PX);prStat();return}
  for(let i=pRots.length-1;i>=0;i--)if(prEmpty(pRots[i]))pRots.splice(i,1);
+ prStat();
+ bar.innerHTML=`<span class="pr-cnt">${pRots.length?T(pRots.length===1?"{0} rotation":"{0} rotations",pRots.length):""}</span><span class="pr-sp"></span><button type="button" class="pri" id="pr-add">+ ${T("New rotation")}</button>`;
+ $("pr-add").onclick=()=>{pRots.push(NEWROT());prOpen(pRots.length-1);prFocusName()};
  const L=$("pr-list");
- if(!pRots.length){L.innerHTML=`<div class="empty"><p><b>${T("No rotations of your own yet.")}</b></p><p class="small">${T("Create your first rotation to practice it in the trainer later or to copy it into a build.")}</p><button type="button" class="pri" id="pr-add0">+ ${T("New rotation")}</button></div>`;$("pr-add").classList.add("hide");$("pr-add0").onclick=()=>$("pr-add").click();return}
- L.innerHTML=`<div class="prl">${pRots.map((r,i)=>{const n=onlySteps(r.s).length,S=secs(r.s),w=(r.w||[]).filter(Boolean);return `<div class="prl-i" role="button" tabindex="0" data-i="${i}" title="${esc(T("Open and edit"))}"><span class="prl-w">${w.map(wIco).join("")}</span><span class="prl-t"><b>${esc(r.name.trim()||"Rotation "+(i+1))}</b><span class="small">${w.length?esc(w.map(GT).join(" + "))+" · ":""}${T(n===1?"{0} step":"{0} steps",n)}${multi(S)?" · "+T("{0} sections",S.length):""}${r.id?"":`<span class="prl-dirty">${T("new, not saved")}</span>`}${r.id&&r.dirty?`<span class="prl-dirty">${T("changed, not saved")}</span>`:""}</span></span><span class="prl-a">${r.id&&n?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">${T("Train")}</a>`:""}<button type="button" class="btn sm ib2 prl-rn" title="${esc(T("Rename"))}" aria-label="${esc(T("Rename"))}">✎</button><button type="button" class="btn sm prl-cp" title="${esc(T("Duplicate"))}">${T("Duplicate")}</button><button type="button" class="btn sm prl-o">${T("Edit")}</button><button type="button" class="x prl-d" aria-label="${esc(T("Delete rotation"))}" title="${esc(T("Delete"))}">×</button></span></div>`}).join("")}</div>`;
- L.querySelectorAll(".prl-i").forEach(it=>{const i=+it.dataset.i,open=()=>{pOpen=i;RK["pr-rot"]=0;$("pr-msg").textContent=pRots[i].dirty?T("Not saved."):"";drawPRots();window.scrollTo(0,0)};
-  it.onclick=e=>{if(e.target.closest(".prl-d,.prl-rn,.prl-cp,.prl-in,[data-ptr]"))return;open()};
-  it.querySelector(".prl-cp").onclick=()=>prDup(pRots[i]);
-  it.querySelector(".prl-rn").onclick=()=>{const r=pRots[i],b=it.querySelector(".prl-t b");if(!b)return;const inp=document.createElement("input");inp.className="prl-in";inp.value=r.name.trim()||"Rotation "+(i+1);inp.maxLength=80;inp.setAttribute("aria-label",T("Rotation name"));b.replaceWith(inp);inp.focus();inp.select();let done=false;
-   const fin=async ok=>{if(done)return;const v=inp.value.trim();if(ok&&!v){inp.classList.add("bad");inp.focus();return}done=true;if(ok)await prRename(r,v);drawPRots()};
-   inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape"){e.preventDefault();fin(false)}};inp.onblur=()=>{if(inp.value.trim())fin(true);else fin(false)};inp.onclick=e=>e.stopPropagation()};it.onkeydown=e=>{if(e.target===it&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open()}};
+ if(!pRots.length){bar.innerHTML="";L.innerHTML=`<div class="empty"><p><b>${T("No rotations of your own yet.")}</b></p><p class="small">${T("Create your first rotation to practice it in the trainer later or to copy it into a build.")}</p><button type="button" class="pri" id="pr-add0">+ ${T("New rotation")}</button></div>`;$("pr-add0").onclick=()=>{pRots.push(NEWROT());prOpen(pRots.length-1);prFocusName()};return}
+ L.innerHTML=`<div class="prl">${pRots.map((r,i)=>{const n=onlySteps(r.s).length,S=secs(r.s),w=(r.w||[]).filter(Boolean);return `<div class="prl-i${r.dirty?" drf":""}" role="button" tabindex="0" data-i="${i}" title="${esc(T("Open and edit"))}"><span class="prl-w">${w.map(wIco).join("")}</span><span class="prl-t"><b>${esc(prNm(r,i))}</b><span class="small">${w.length?esc(w.map(GT).join(" + "))+" · ":""}${T(n===1?"{0} step":"{0} steps",n)}${multi(S)?" · "+T("{0} sections",S.length):""}</span>${r.dirty?`<span class="prl-dirty">● ${r.id?T("Draft: unsaved changes"):T("Draft: not saved yet")}</span>`:""}</span><span class="prl-a">${r.id&&n?`<a class="btn sm" href="#trainer" data-ptr="p|${r.id}">▶ ${T("Train")}</a>`:""}<button type="button" class="btn sm prl-o">${T("Edit")}</button>${prMenu(r,false)}</span></div>`}).join("")}</div>`;
+ L.querySelectorAll(".prl-i").forEach(it=>{const i=+it.dataset.i,r=pRots[i];
+  it.onclick=e=>{if(e.target.closest(".mnu,.prl-in,[data-ptr]"))return;prOpen(i)};
+  it.onkeydown=e=>{if(e.target===it&&(e.key==="Enter"||e.key===" ")){e.preventDefault();prOpen(i)}};
   it.querySelector("[data-ptr]")?.addEventListener("click",e=>{pick=e.currentTarget.dataset.ptr});
-  it.querySelector(".prl-d").onclick=()=>{const r=pRots[i];if(!confirm(T("Delete “{0}”? It will be removed permanently when saving.",r.name.trim()||"Rotation "+(i+1))))return;PX.del(r)}});
+  prMenuBind(it,r,()=>{const b=it.querySelector(".prl-t b");if(!b)return;const inp=document.createElement("input");inp.className="prl-in";inp.value=prNm(r,i);inp.maxLength=80;inp.setAttribute("aria-label",T("Rotation name"));b.replaceWith(inp);inp.focus();inp.select();let done=false;
+   const fin=async ok=>{if(done)return;const v=inp.value.trim();if(ok&&!v){inp.classList.add("bad");inp.focus();return}done=true;if(ok)await prRename(r,v);drawPRots()};
+   inp.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter"){e.preventDefault();fin(true)}else if(e.key==="Escape"){e.preventDefault();fin(false)}};inp.onblur=()=>{if(inp.value.trim())fin(true);else fin(false)};inp.onclick=e=>e.stopPropagation()})});
 }
-$("pr-add").addEventListener("click",()=>{pRots.push(NEWROT());pOpen=pRots.length-1;RK["pr-rot"]=0;drawPRots();prFocusName()});
-$("pr-back").addEventListener("click",()=>{pOpen=-1;drawPRots()});
-$("pr-name").addEventListener("input",e=>{const r=pRots[pOpen];if(!r)return;r.name=e.target.value;pDirty=r.dirty=true;const n=r.name.trim();e.target.classList.toggle("bad",!n);let m=T("Not saved.");if(n&&prTaken(n,r))m+=" "+T("A rotation named “{0}” already exists. It will be saved as “{1}”.",n,prUniq(n,r));$("pr-msg").textContent=m});
-$("pr-name").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("pr-save").click()}});
-new MutationObserver(()=>{$("pr-msg2").textContent=$("pr-msg").textContent}).observe($("pr-msg"),{childList:true,characterData:true,subtree:true});
-$("pr-save2").addEventListener("click",()=>$("pr-save").click());
-$("pr-dup").addEventListener("click",()=>{const r=pRots[pOpen];if(r)prDup(r)});
+$("pr-name").addEventListener("input",e=>{const r=pRots[pOpen];if(!r)return;r.name=e.target.value;const n=r.name.trim();e.target.classList.toggle("bad",!n);prMsg(n&&prTaken(n,r)?T("A rotation named “{0}” already exists. It will be saved as “{1}”.",n,prUniq(n,r)):"");prStat()});
+$("pr-name").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();prSave(pRots[pOpen])}});
+["click","input","change","drop"].forEach(t=>$("pr-rot").addEventListener(t,()=>setTimeout(prStat,0)));
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&pOpen>=0&&!$("v-rotationen").classList.contains("hide")){e.preventDefault();prSave(pRots[pOpen])}});
+{const b=$("pr-bar");if(b&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty("--prbh",b.offsetHeight+"px")).observe(b)}
 window.addEventListener("beforeunload",e=>{if(pDirty){e.preventDefault();e.returnValue=""}});
-$("pr-save").addEventListener("click",async()=>{const m=$("pr-msg");
- const cur0=pRots[pOpen];if(cur0&&!onlySteps(cur0.s).length&&(!cur0.id||cur0.dirty)){m.textContent=T("Add at least one step so the rotation can be saved.");return}
- const noName=pRots.find(r=>onlySteps(r.s).length&&!r.name.trim()&&(!r.id||r.dirty));
- if(noName){if(pRots[pOpen]!==noName){pOpen=pRots.indexOf(noName);RK["pr-rot"]=0;drawPRots()}const f=prFocusName();f&&f.classList.add("bad");m.textContent=T("Please enter a name for the rotation.");return}
- const ren=[];pRots.forEach(r=>{if(!onlySteps(r.s).length)return;const n=r.name.trim(),u=prUniq(n,r);if(u!==n){ren.push(u);r.name=u;r.dirty=true}else r.name=n});
- $("pr-save").disabled=true;m.textContent=T("Saving …");let err="";
- for(const id of pDel){const {error}=await sb.from("rotationen").delete().eq("id",id);if(error)err=error.message}
- pDel=[];
- for(const [i,r] of pRots.entries()){if(!onlySteps(r.s).length)continue;const row={name:(r.name.trim()||"Rotation "+(i+1)).slice(0,80),schritte:(k=>[...k,...cleanRot(r.s).slice(0,80-k.length)])(msToMk(r.ms)),waffen:(r.w||[]).slice(0,2).map(x=>x||""),geaendert_am:new Date().toISOString()};
-  if(r.id){const {error}=await sb.from("rotationen").update(row).eq("id",r.id);if(error)err=error.message}
-  else{const {data,error}=await sb.from("rotationen").insert(row).select("id").single();if(error)err=error.message;else r.id=data.id}}
- $("pr-save").disabled=false;
- if(err){m.textContent=T("Saving failed: ")+err;return}
- const cur=pRots[pOpen];pRots=pRots.filter(r=>onlySteps(r.s).length||!r.id);pOpen=cur?pRots.indexOf(cur):-1;pRots.forEach(r=>delete r.dirty);pDirty=false;drawPRots();m.textContent=(cur?T("“{0}” saved.",cur.name):T("Saved."))+" "+(ren.length?T("Name already taken, saved as “{0}”.",ren.join("”, “"))+" ":"")+T("Only you can see these rotations.")});
 document.addEventListener("dragend",()=>{dragSrc=null});
 $("n-rot-add").addEventListener("click",()=>{rots.push(NEWROT());RK["n-rot"]=0;RA["n-rot"]=rots.length-1;drawRots()});
 function updAttune(keep){const ws=[$("n-w1").value,$("n-w2").value];
