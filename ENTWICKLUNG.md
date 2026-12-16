@@ -29,6 +29,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/lexikon.js` | Lexikon-Daten (Waffen, Inner Ways, Tiers) und Anzeige |
 | `js/anleitung.js` | Anleitung (README.md als Markdown) |
 | `js/app.js` | Sprungleiste, Nach-oben, Speichern-Button, `route()`, Tabs, Icon-Dropdowns, Start. Lädt zuletzt |
+| `img/` | Favicon und App-Symbole (风-Siegel), eingebunden im `<head>` von `index.html` |
 
 ## Regeln
 
