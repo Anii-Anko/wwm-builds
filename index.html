@@ -523,6 +523,20 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 .dnav button:hover{color:var(--ink);border-color:var(--line2)}
 .dnav button.on{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 .dsec{scroll-margin-top:calc(var(--hdrh,76px) + 64px)}
+/* Controller-Belegung (Einstellungen, Symbole, Erfassen) */
+.devsel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)}.devsel .lxtabs,#lay-sel{margin:0}
+.devl,.kbp-l{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.devh{flex:1 1 260px}
+.kbh.pad,.kbr.pad{grid-template-columns:minmax(150px,1.2fr) minmax(220px,2fr) 44px}
+.gpst{font-size:12px;color:var(--mute)}.gpst.on{color:var(--ok)}
+.kc.pd.fc{border-radius:50%;padding:0;color:var(--acc)}.kc.pd.sh{border-radius:9px 9px 4px 4px;font-size:.86em}.kc.pd.tg{border-radius:14px 14px 4px 4px;font-size:.86em}.kc.pd.w{font-size:.8em}
+.pdg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.kc.pd.dp{padding:0 4px}.kc.pd.dp .pdg{width:1.3em;height:1.3em;stroke:none}.pdg .dim{fill:currentColor;opacity:.22}.kc.pd.dp .pdg .hl{fill:var(--acc)}.stk .pdg .hl{fill:currentColor;stroke:none}
+.trainer .key.now .kc.pd{color:var(--onacc)}.trainer .key.now .kc.pd.dp .pdg .hl{fill:var(--hot)}
+#pcap{position:fixed;inset:0;z-index:80;background:var(--veil);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px}
+.pcap-b{display:grid;gap:12px;max-width:600px;padding:24px 26px;border-radius:18px;border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);background:var(--pop);box-shadow:0 0 40px color-mix(in srgb,var(--acc) 18%,transparent)}.pcap-b>b{font-size:19px}.pcap-b>span{color:var(--mute);font-size:14px}
+.pcap-r{display:flex;flex-wrap:wrap;gap:8px}.pcap-r+.pcap-r{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}.pcb{min-width:54px;min-height:48px;padding:4px 8px;justify-content:center}.pcb.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.pcap-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#pcap-v{flex:1;min-height:34px;display:flex;align-items:center}
+@media(max-width:760px){.kbr.pad{grid-template-columns:1fr 1fr}.kbr.pad .kbs{grid-column:1/-1}.kbh.pad{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -636,6 +650,8 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <p class="small" data-ih>Help: <a href="#anleitung">Guide to the site</a></p>
 <div class="seg lxtabs settabs" id="set-tabs" role="tablist" aria-label="Settings"><button type="button" role="tab" data-st="tasten" class="on">My key bindings</button><button type="button" role="tab" data-st="andere" class="hide">Others’ bindings</button><button type="button" role="tab" data-st="sprache">Language</button></div>
 <div class="set-sec card" id="set-tasten" role="tabpanel">
+<div class="devsel"><span class="devl">Input device</span><div class="seg lxtabs" id="dev-sel" role="radiogroup" aria-label="Input device"><button type="button" data-dev="kb" role="radio">Keyboard &amp; Mouse</button><button type="button" data-dev="pad" role="radio">Controller</button></div><span class="small devh">Rotations, trainer and builds show the buttons of the chosen device. Rotations work with both.</span></div>
+<div id="kbwrap">
 <div class="set-hd"><h2>Key bindings</h2>
 <p class="set-desc">Click a field, then press the key or mouse button or scroll, the way you use it in the game. All rotations are then shown with your keys.</p></div>
 <div class="kbp">
@@ -650,6 +666,24 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 <button id="kb-reset" class="dng">Reset everything to default</button>
 </div>
 <p class="small set-hint">As long as you change nothing, the game’s default bindings (PC) apply. Changed actions are marked and can be reset one by one with ↺.</p>
+</div>
+<div id="padwrap" class="hide">
+<div class="set-hd"><h2>Controller bindings</h2>
+<p class="set-desc">Click a field, then press the button or combination on your controller (e.g. hold LT and press A). Without a connected controller you can pick the buttons by clicking.</p></div>
+<div class="kbp">
+<div class="kbp-f"><label for="pkp-sel">Profile</label><select id="pkp-sel"></select></div>
+<div class="kbp-f"><label for="pkp-name">Name</label><input id="pkp-name" maxlength="40" placeholder="Profile name"></div>
+<div class="kbp-b"><button id="pkp-new" type="button">+ New</button><button id="pkp-dup" type="button">Duplicate</button><button id="pkp-del" type="button" class="dng">Delete</button></div>
+<div class="kbp-f"><span class="kbp-l">Button labels</span><div class="seg lxtabs" id="lay-sel" role="radiogroup" aria-label="Button labels"><button type="button" data-lay="xbox" role="radio">Xbox</button><button type="button" data-lay="ps" role="radio">PlayStation</button></div></div>
+</div>
+<p class="kbstat"><span class="kbn" id="pk-n"></span><span id="pk-note"></span><span class="gpst" id="gp-st"></span></p>
+<div id="pkb" class="kbg"></div>
+<div class="set-ft">
+<span class="small" id="pk-msg" aria-live="polite"></span>
+<button id="pk-reset" class="dng">Reset everything to default</button>
+</div>
+<p class="small set-hint">The controller defaults here are a suggestion: the game’s official controller layout is not reliably documented. Check your bindings in the game and adjust them here. Combinations like LT + A mean: hold the first button, then press the second.</p>
+</div>
 </div>
 <div class="set-sec card hide" id="set-andere" role="tabpanel">
 <div id="kbo-wrap">
@@ -714,6 +748,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 
 </div></main>
 <div id="msdlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="msdlg-h"></div>
+<div id="pcap" class="hide" role="dialog" aria-modal="true" aria-label="Capture controller button"><div class="pcap-b"><b id="pcap-t">Press a button on your controller</b><span id="pcap-s">Or click the buttons here. Triggers and bumpers (LT, RT, LB, RB) can be combined with another button.</span><div id="pcap-g"></div><div class="pcap-f"><span id="pcap-v"></span><button type="button" id="pcap-ok" class="pri">Use</button><button type="button" id="pcap-x">Cancel</button></div></div></div>
 <div id="capov" class="hide" role="dialog" aria-label="Capture mouse button"><div><b>Now press a mouse button or scroll</b><span>Left, right, middle, mouse 4/5 or wheel. Esc cancels.</span></div></div>
 
 
@@ -747,6 +782,8 @@ Object.assign(I18N_DE,{"{0} entries · {1} open · {2} done":"{0} Einträge · {
 Object.assign(I18N_DE,{"New feedback":"Neues Feedback","Submitted":"Eingereicht","Thanks, received. Your entry is now in the list.":"Danke, ist angekommen. Dein Eintrag steht jetzt in der Liste.","PNG, JPG or WebP, max. 4 images, 20 MB each (larger ones are compressed automatically). You can also paste a screenshot into the text field (Ctrl+V). You and the admin see the images.":"PNG, JPG oder WebP, max. 4 Bilder, je 20 MB (größere werden automatisch komprimiert). Du kannst auch einen Screenshot ins Textfeld einfügen (Strg+V). Die Bilder siehst nur du und die Betreiberin."});
 // Feedback: erhaltene Likes
 Object.assign(I18N_DE,{"Likes your entry received from other members": "Likes, die dein Eintrag von anderen Mitgliedern bekommen hat","Likes received: {0}": "Erhaltene Likes: {0}","Your entries received {0} like from other members.": "Deine Einträge haben {0} Like von anderen Mitgliedern bekommen.","Your entries received {0} likes from other members.": "Deine Einträge haben {0} Likes von anderen Mitgliedern bekommen.","Show mine": "Meine zeigen"});
+// Controller-Belegung
+Object.assign(I18N_DE,{"Input device":"Eingabegerät","Keyboard & Mouse":"Tastatur & Maus","Controller":"Controller","Rotations, trainer and builds show the buttons of the chosen device. Rotations work with both.":"Rotationen, Trainer und Builds zeigen die Tasten des gewählten Geräts. Rotationen funktionieren mit beiden.","Controller bindings":"Controller-Belegung","Click a field, then press the button or combination on your controller (e.g. hold LT and press A). Without a connected controller you can pick the buttons by clicking.":"Feld anklicken, dann die Taste oder Kombination am Controller drücken (z. B. LT halten und A drücken). Ohne angeschlossenen Controller kannst du die Tasten auch anklicken.","Button labels":"Tastenbeschriftung","The controller defaults here are a suggestion: the game’s official controller layout is not reliably documented. Check your bindings in the game and adjust them here. Combinations like LT + A mean: hold the first button, then press the second.":"Die Controller-Vorgaben hier sind ein Vorschlag: Die offizielle Controller-Belegung des Spiels ist nicht verlässlich dokumentiert. Prüfe deine Belegung im Spiel und passe sie hier an. Kombinationen wie LT + A heißen: erste Taste halten, dann die zweite drücken.","Press a button on your controller":"Drücke eine Taste am Controller","Or click the buttons here. Triggers and bumpers (LT, RT, LB, RB) can be combined with another button.":"Oder klicke die Tasten hier an. Trigger und Schultertasten (LT, RT, LB, RB) lassen sich mit einer weiteren Taste kombinieren.","Capture controller button":"Controller-Taste erfassen","My controller":"Mein Controller","Controller: “{0}”":"Controller: „{0}“","Suggestion":"Vorschlag","own bindings ({0} action changed, rest = suggestion).":"eigene Belegung ({0} Aktion geändert, Rest = Vorschlag).","own bindings ({0} actions changed, rest = suggestion).":"eigene Belegung ({0} Aktionen geändert, Rest = Vorschlag).","suggested controller bindings. Change single actions to match your game.":"vorgeschlagene Controller-Belegung. Ändere einzelne Aktionen passend zu deinem Spiel.","New profile with suggested bindings created.":"Neues Profil mit vorgeschlagener Belegung angelegt.","All controller bindings of this profile reset to the suggestion.":"Alle Controller-Tasten dieses Profils auf den Vorschlag zurückgesetzt.","{0}: press a button on your controller":"{0}: Taste am Controller drücken","Nothing chosen yet":"Noch nichts gewählt","Controller connected":"Controller verbunden","No controller detected (press a button on it once)":"Kein Controller erkannt (einmal eine Taste daran drücken)","D-pad up":"Steuerkreuz oben","D-pad down":"Steuerkreuz unten","D-pad left":"Steuerkreuz links","D-pad right":"Steuerkreuz rechts","Cross":"Kreuz","Circle":"Kreis","Square":"Quadrat","Triangle":"Dreieck"});
 // Spielbegriffe Englisch -> Original-Deutsch aus dem deutschen Spiel (nur belegte Einträge; fehlt einer, bleibt Englisch)
 const GAME_DE={};
 // Statisches HTML (englisch geschrieben) einmalig übersetzen: Texte, Platzhalter, Titel, aria-label; [data-ih] = ganzes innerHTML als Schlüssel
@@ -814,6 +851,21 @@ let ov=curP().ov;
 let kb={};
 function effKb(){const st=STD();kb=Object.fromEntries(ACTS.map(([a])=>[a,ov[a]?ov[a]:st[a]]))}
 effKb();
+// Controller-Belegung (eigene Profile, getrennt von Tastatur): KP.dev "kb"|"pad", KP.pad={aktiv,lay:"xbox"|"ps",profile:[{id,name,ov}]}.
+// Werte als Tasten-Tokens der Standard-Gamepad-Belegung (Xbox-Namen), Kombination "LT+A"; ov[a]="" = bewusst frei. In Rotationen/Trainer als "P:LT+A".
+const PADB=["A","B","X","Y","LB","RB","LT","RT","BACK","START","LS","RS","UP","DOWN","LEFT","RIGHT"];
+const PMOD=["LT","RT","LB","RB"];
+// Vorschlag (keine verlässliche Quelle für die offizielle Controller-Belegung des Spiels), änderbar
+const PSTDV={light:"X",heavy:"Y",defense:"LB",dodge:"B",deflect:"RB",martial:"RT",special:"LT+RT",dual:"LB+RB",mystic_1:"LT+UP",mystic_2:"LT+RIGHT",mystic_3:"LT+DOWN",mystic_4:"LT+LEFT",mystic_5:"LT+Y",mystic_6:"LT+B",mystic_7:"LT+A",mystic_8:"LT+X",swap:"DOWN",quick_swap:"LEFT",bow:"UP",still_water:"LT+UP",lock:"RS",execute:"A",bow_shoot:"RT",bow_aim:"LT"};
+const okPad=g=>g&&Array.isArray(g.profile)&&g.profile.length&&g.profile.every(p=>p&&typeof p.id==="string"&&p.ov&&typeof p.ov==="object");
+function padFix(){if(!okPad(KP.pad))KP.pad={aktiv:"g1",lay:"xbox",profile:[{id:"g1",name:T("My controller"),ov:{}}]};if(KP.pad.lay!=="ps")KP.pad.lay="xbox";if(KP.dev!=="pad")KP.dev="kb"}
+padFix();
+const PAD=()=>KP.dev==="pad",lay=()=>KP.pad.lay;
+const curG=()=>KP.pad.profile.find(p=>p.id===KP.pad.aktiv)||KP.pad.profile[0];
+const pnorm=v=>{const t=String(v||"").split("+").filter(x=>PADB.includes(x));const m=PMOD.filter(x=>t.includes(x)),o=t.filter(x=>!PMOD.includes(x)).slice(-1);return [...m,...o].join("+")};
+let pkb={};
+function effPad(){const o=curG().ov;pkb=Object.fromEntries(ACTS.map(([a])=>{const v=a in o?pnorm(o[a]):(PSTDV[a]||"");return [a,v?{in:"P:"+v,hold:false}:null]}))}
+effPad();
 const isStd=()=>!ACTS.some(([a])=>ov[a]);
 const touch=a=>{if(!ov[a])ov[a]=JSON.parse(JSON.stringify(kb[a]));kb[a]=ov[a]};
 let builds=[];      // aus der Datenbank
@@ -862,18 +914,32 @@ const baseKey=e=>{if(MODS[e.key])return MODS[e.key];if(e.code==="Backquote")retu
 const combo=e=>{const p=[];if(e.ctrlKey&&e.key!=="Control")p.push("STRG");if(e.altKey&&e.key!=="Alt")p.push("ALT");if(e.shiftKey&&e.key!=="Shift")p.push("SHIFT");p.push(baseKey(e));return p.join("+")};
 const mouseOf=b=>({0:"Maus links",1:"Mausrad-Klick",2:"Maus rechts",3:"Maus 4",4:"Maus 5"}[b]||"Maus "+(b+1));
 const wheelOf=e=>e.deltaY<0?"Mausrad hoch":"Mausrad runter";
-const slots=a=>[kb[a]?.k,kb[a]?.m].filter(Boolean);
+const slots=a=>PAD()?(pkb[a]?[pkb[a]]:[]):[kb[a]?.k,kb[a]?.m].filter(Boolean);
 // Icons für Tasten, Maus und Halten
 // Anzeige-Namen für gespeicherte Eingaben (Werte wie "STRG+1" oder "Maus links" bleiben unverändert gespeichert)
 const KEYN={STRG:"Ctrl",LEERTASTE:"Space","PFEIL HOCH":"Arrow up","PFEIL RUNTER":"Arrow down","PFEIL LINKS":"Arrow left","PFEIL RECHTS":"Arrow right","Maus links":"Mouse left","Maus rechts":"Mouse right","Mausrad-Klick":"Wheel click","Maus 4":"Mouse 4","Maus 5":"Mouse 5","Mausrad hoch":"Wheel up","Mausrad runter":"Wheel down"};
-const keyTxt=v=>MS[v]?T(KEYN[v]||v):String(v||"").split("+").map(k=>KEYN[k]?T(KEYN[k]):k).join("+");
+const isPadV=v=>String(v||"").startsWith("P:");
+const keyTxt=v=>isPadV(v)?v.slice(2).split("+").map(padNm).join(" + "):MS[v]?T(KEYN[v]||v):String(v||"").split("+").map(k=>KEYN[k]?T(KEYN[k]):k).join("+");
 const KL={"`":"^ / `",STRG:"Ctrl",SHIFT:"⇧ Shift",TAB:"Tab ⇥",LEERTASTE:"Space",ESC:"Esc",CAPS:"⇪ Caps",ALT:"Alt",META:"Win",ENTER:"Enter ↵",BACKSPACE:"⌫","PFEIL HOCH":"↑","PFEIL RUNTER":"↓","PFEIL LINKS":"←","PFEIL RECHTS":"→"};
 const MS={"Maus links":"L","Maus rechts":"R","Mausrad-Klick":"M","Maus 4":"4","Maus 5":"5","Mausrad hoch":"U","Mausrad runter":"D"};
 function mouseSvg(w){const on=c=>c?'class="hl"':'';
  return `<svg class="ms" viewBox="0 0 30 42" aria-hidden="true"><rect x="5" y="3" width="22" height="36" rx="11" class="bd"/><path d="M16 3A11 11 0 0 0 5 14v4h11z" ${on(w==="L")}/><path d="M16 3a11 11 0 0 1 11 11v4H16z" ${on(w==="R")}/><rect x="13.5" y="7" width="5" height="8" rx="2.5" class="${"MUD".includes(w)?"hl":"wh"}"/><rect x="1.5" y="20" width="4" height="6" rx="1.5" class="${w==="5"?"hl":"sd"}"/><rect x="1.5" y="27.5" width="4" height="6" rx="1.5" class="${w==="4"?"hl":"sd"}"/>${w==="U"?'<path d="M16 0l-3 4h6z" class="ar"/>':""}${w==="D"?'<path d="M16 22l-3-4h6z" class="ar"/>':""}</svg>`}
 const kc=k=>{const l=KL[k]?T(KL[k]):k;return `<kbd class="kc${l.length>3?" w":""}">${esc(l)}</kbd>`};
 const holdSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
+// Controller-Symbole (eigene, ruhige Inline-SVG): Aktionstasten rund, Schultertasten/Trigger als Kappe, Steuerkreuz mit markierter Richtung, Sticks als Ring
+const PADN={xbox:{A:"A",B:"B",X:"X",Y:"Y",LB:"LB",RB:"RB",LT:"LT",RT:"RT",BACK:"View",START:"Menu",LS:"LS",RS:"RS"},ps:{A:"Cross",B:"Circle",X:"Square",Y:"Triangle",LB:"L1",RB:"R1",LT:"L2",RT:"R2",BACK:"Create",START:"Options",LS:"L3",RS:"R3"}};
+const PDIR={UP:"D-pad up",DOWN:"D-pad down",LEFT:"D-pad left",RIGHT:"D-pad right"};
+const padNm=t=>{if(PDIR[t])return T(PDIR[t]);const n=(PADN[lay()]||PADN.xbox)[t]||t;return lay()==="ps"&&PSG[t]?T(n):n};
+const PSG={A:'<path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>',B:'<circle cx="8" cy="8" r="4.6"/>',X:'<rect x="3.7" y="3.7" width="8.6" height="8.6" rx=".6"/>',Y:'<path d="M8 3.2l5 8.6H3z"/>'};
+const dpSvg=d=>{const r={UP:[6,1.2,4,5.3],DOWN:[6,9.5,4,5.3],LEFT:[1.2,6,5.3,4],RIGHT:[9.5,6,5.3,4]};return `<svg class="pdg" viewBox="0 0 16 16" aria-hidden="true">${Object.entries(r).map(([k,[x,y,w,h]])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" class="${k===d?"hl":"dim"}"/>`).join("")}<rect x="6" y="6" width="4" height="4" class="dim"/></svg>`};
+function padKey(t){const ps=lay()==="ps",n=padNm(t);
+ if(PSG[t])return `<kbd class="kc pd fc">${ps?`<svg class="pdg" viewBox="0 0 16 16" aria-hidden="true">${PSG[t]}</svg>`:esc(t)}</kbd>`;
+ if(PDIR[t])return `<kbd class="kc pd dp">${dpSvg(t)}</kbd>`;
+ if(t==="LS"||t==="RS")return `<span class="mi"><kbd class="kc pd fc stk"><svg class="pdg" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.4" class="hl"/></svg></kbd><em>${esc(n)}</em></span>`;
+ if(PMOD.includes(t))return `<kbd class="kc pd ${t[1]==="T"?"tg":"sh"}">${esc(n)}</kbd>`;
+ return `<kbd class="kc pd w">${esc(n)}</kbd>`}
 function inputIcon(v,hold){if(!v)return '<kbd class="kc none">?</kbd>';
+ if(isPadV(v))return `<span class="ii pdi" title="${esc(keyTxt(v))}${hold?" ("+T("hold")+")":""}">${v.slice(2).split("+").map(padKey).join('<span class="plus">+</span>')}${hold?`<span class="hb">${holdSvg}${T("hold")}</span>`:""}</span>`;
  const m=MS[v];const lab=m==="4"?"M4":m==="5"?"M5":m==="U"?T("Wheel")+" ↑":m==="D"?T("Wheel")+" ↓":m==="M"?T("Wheel"):"";
  const ic=m?`<span class="mi">${mouseSvg(m)}${lab?`<em>${lab}</em>`:""}</span>`:v.split("+").map(kc).join('<span class="plus">+</span>');
  return `<span class="ii" title="${esc(keyTxt(v))}${hold?" ("+T("hold")+")":""}">${ic}${hold?`<span class="hb">${holdSvg}${T("hold")}</span>`:""}</span>`}
@@ -1658,13 +1724,15 @@ let kbSyncT=0,kbLoaded=false;
 function syncKb(){if(!sb||!user||!member||!kbLoaded)return;clearTimeout(kbSyncT);kbSyncT=setTimeout(async()=>{const {error}=await sb.from("nutzer_tasten").upsert({user_id:user.id,daten:KP,geaendert_am:new Date().toISOString()});if(error)status(T("Key bindings could not be saved to your account: ")+error.message)},800)}
 async function loadKbRemote(){if(!sb||!user)return;const {data,error}=await sb.from("nutzer_tasten").select("daten").eq("user_id",user.id).maybeSingle();
  if(error)return;kbLoaded=true;
- if(data&&okKP(data.daten)){KP=data.daten;ls.set("wwm-kbp",KP);ov=curP().ov;effKb();renderKbp();renderKb()}else syncKb()}
+ if(data&&okKP(data.daten)){const lp=KP.pad,ld=KP.dev;KP=data.daten;if(!okPad(KP.pad)&&okPad(lp)){KP.pad=lp;KP.dev=ld}padFix();ls.set("wwm-kbp",KP);ov=curP().ov;effKb();effPad();renderKbp();renderKb();renderDev()}else syncKb()}
 function renderKbp(){const sel=$("kbp-sel");if(!sel)return;sel.innerHTML=KP.profile.map(p=>`<option value="${esc(p.id)}" ${p.id===curP().id?"selected":""}>${esc(p.name||T("Profile"))}</option>`).join("");$("kbp-name").value=curP().name||"";$("kbp-del").disabled=KP.profile.length<2;$("kbp-del").textContent=T("Delete");delArm=false}
 let delArm=false;
 function useP(id){KP.aktiv=id;ov=curP().ov;effKb();save();renderKbp();renderKb();if(kbo.length)renderOthers()}
+const PAD_ICO='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9a4.5 4.5 0 0 1 4.4 3.6l.9 4.6a2.6 2.6 0 0 1-4.6 2.1L15.6 15H8.4l-1.6 2.3a2.6 2.6 0 0 1-4.6-2.1l.9-4.6A4.5 4.5 0 0 1 7.5 7z"/><path d="M7.5 10v3M6 11.5h3"/><circle cx="16" cy="10.6" r=".6" fill="currentColor"/><circle cx="17.6" cy="12.4" r=".6" fill="currentColor"/></svg>';
 const KBH_ICO='<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 // Dezenter Hinweis auf die eigene Tastaturbelegung (Trainer, Build-Ansicht, Rotations-Editor)
-function kbHint(){const n=ACTS.filter(([a])=>ov[a]&&!NOKB.has(a)).length;
+function kbHint(){if(PAD())return PAD_ICO+`<span>${T("Controller: “{0}”",esc(curG().name||T("Profile")))} · <a href="#tasten">${T("change")}</a></span>`;
+ const n=ACTS.filter(([a])=>ov[a]&&!NOKB.has(a)).length;
  if(n)return KBH_ICO+`<span>${KP.profile.length>1?T("Own bindings “{0}” active",esc(curP().name||T("Profile"))):T("Own bindings active")} · <a href="#tasten">${T("change")}</a></span>`;
  if(ls.get("wwm-kbh-x",0))return "";
  return KBH_ICO+`<span><span class="kbhq">${T("Keys don’t match?")} </span><a href="#tasten">${T("Set your own key bindings")}</a></span><button type="button" class="kbhx" data-kbhx title="${esc(T("Hide hint"))}" aria-label="${esc(T("Hide hint"))}">×</button>`}
@@ -1707,6 +1775,79 @@ const newId=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 $("kbp-new").addEventListener("click",()=>{if(KP.profile.length>=12)return;const id=newId();KP.profile.push({id,name:T("Profile")+" "+(KP.profile.length+1),ov:{}});useP(id);$("kb-msg").textContent=T("New profile with default bindings created.")});
 $("kbp-dup").addEventListener("click",()=>{if(KP.profile.length>=12)return;const id=newId(),c=curP();KP.profile.push({id,name:(c.name||T("Profile"))+" ("+T("copy")+")",ov:JSON.parse(JSON.stringify(c.ov))});useP(id);$("kb-msg").textContent=T("Profile duplicated.")});
 $("kbp-del").addEventListener("click",()=>{if(KP.profile.length<2)return;if(!delArm){delArm=true;$("kbp-del").textContent=T("Really delete?");return}const id=curP().id;KP.profile=KP.profile.filter(p=>p.id!==id);useP(KP.profile[0].id);$("kb-msg").textContent=T("Profile deleted.")});
+
+// Eingabegerät und Controller-Belegung (Einstellungen)
+const padRefresh=()=>{kbNote();document.querySelectorAll(".kbhint").forEach(x=>x.innerHTML=kbHint());window.dispatchEvent(new Event("wwm-input"))};
+function renderDev(){const pd=PAD();document.querySelectorAll("#dev-sel [data-dev]").forEach(b=>{const o=(b.dataset.dev==="pad")===pd;b.classList.toggle("on",o);b.setAttribute("aria-checked",o)});
+ $("kbwrap").classList.toggle("hide",pd);$("padwrap").classList.toggle("hide",!pd);if(pd){renderPkp();renderPkb()}gpWatch()}
+$("dev-sel").addEventListener("click",e=>{const b=e.target.closest("[data-dev]");if(!b)return;KP.dev=b.dataset.dev==="pad"?"pad":"kb";cap=null;save();renderDev();padRefresh()});
+$("lay-sel").addEventListener("click",e=>{const b=e.target.closest("[data-lay]");if(!b)return;KP.pad.lay=b.dataset.lay==="ps"?"ps":"xbox";save();renderPkp();renderPkb();padRefresh()});
+function renderPkp(){$("pkp-sel").innerHTML=KP.pad.profile.map(p=>`<option value="${esc(p.id)}" ${p.id===curG().id?"selected":""}>${esc(p.name||T("Profile"))}</option>`).join("");$("pkp-name").value=curG().name||"";$("pkp-del").disabled=KP.pad.profile.length<2;$("pkp-del").textContent=T("Delete");pdelArm=false;
+ document.querySelectorAll("#lay-sel [data-lay]").forEach(b=>{const o=b.dataset.lay===lay();b.classList.toggle("on",o);b.setAttribute("aria-checked",o)})}
+let pdelArm=false,pcapA=null;
+const pOwn=a=>a in curG().ov&&pnorm(curG().ov[a])!==(PSTDV[a]||"");
+function renderPkb(){const nm=Object.fromEntries(ACTS.map(x=>[x[0],GT(x[1])]));
+ $("pkb").innerHTML=KBG.map(([g,ids])=>`<section class="kbgrp"><div class="kbh pad"><h3>${esc(T(g))}</h3><span>${T("Controller")}</span><span></span></div>${ids.map(a=>{const v=pkb[a];return `<div class="kbr pad${pOwn(a)?" own":""}"><div class="kba"${AH[a]?` title="${esc(T(AH[a]))}"`:""}>${esc(nm[a])}${a==="quick_swap"?`<em class="kbo kbn">${T("no effect")}</em>`:""}${pOwn(a)?`<em class="kbo">${T("changed")}</em>`:""}</div><div class="kbs" data-l="${esc(T("Controller"))}"><div class="slot"><button class="cap" data-pa="${a}">${v?inputIcon(v.in,false):"—"}</button>${v?`<button class="x" data-pclr="${a}" aria-label="${esc(T("Clear"))}">×</button>`:""}</div></div><div class="kbx">${pOwn(a)?`<button class="x rs" data-prs="${a}" title="${esc(T("Reset to default"))}" aria-label="${esc(T("Reset {0} to default",nm[a]))}">↺</button>`:""}</div></div>`}).join("")}</section>`).join("");
+ const n=ACTS.filter(([a])=>pOwn(a)&&!NOKB.has(a)).length;$("pk-n").textContent=n?T("{0} changed",n):T("Suggestion");$("pk-n").classList.toggle("on",!!n);$("pk-reset").disabled=!Object.keys(curG().ov).length;
+ $("pk-note").textContent=T("Profile “{0}”: ",curG().name||T("Profile"))+(n?T(n===1?"own bindings ({0} action changed, rest = suggestion).":"own bindings ({0} actions changed, rest = suggestion).",n):T("suggested controller bindings. Change single actions to match your game."));gpStatus()}
+const psave=()=>{effPad();save();renderPkb();padRefresh()};
+$("pkb").addEventListener("click",e=>{let b=e.target.closest("[data-pa]");if(b){pcapOpen(b.dataset.pa);return}
+ b=e.target.closest("[data-pclr]");if(b){curG().ov[b.dataset.pclr]="";psave();return}
+ b=e.target.closest("[data-prs]");if(b){delete curG().ov[b.dataset.prs];psave()}});
+function usePad(id){KP.pad.aktiv=id;effPad();save();renderPkp();renderPkb();padRefresh()}
+$("pkp-sel").addEventListener("change",e=>usePad(e.target.value));
+$("pkp-name").addEventListener("input",e=>{curG().name=e.target.value.slice(0,40);const o=$("pkp-sel").selectedOptions[0];if(o)o.textContent=curG().name||T("Profile");save();padRefresh();renderPkb()});
+$("pkp-new").addEventListener("click",()=>{if(KP.pad.profile.length>=12)return;const id=newId();KP.pad.profile.push({id,name:T("Controller")+" "+(KP.pad.profile.length+1),ov:{}});usePad(id);$("pk-msg").textContent=T("New profile with suggested bindings created.")});
+$("pkp-dup").addEventListener("click",()=>{if(KP.pad.profile.length>=12)return;const id=newId(),c=curG();KP.pad.profile.push({id,name:(c.name||T("Profile"))+" ("+T("copy")+")",ov:JSON.parse(JSON.stringify(c.ov))});usePad(id);$("pk-msg").textContent=T("Profile duplicated.")});
+$("pkp-del").addEventListener("click",()=>{if(KP.pad.profile.length<2)return;if(!pdelArm){pdelArm=true;$("pkp-del").textContent=T("Really delete?");return}const id=curG().id;KP.pad.profile=KP.pad.profile.filter(p=>p.id!==id);usePad(KP.pad.profile[0].id);$("pk-msg").textContent=T("Profile deleted.")});
+$("pk-reset").addEventListener("click",()=>{curG().ov={};psave();$("pk-msg").textContent=T("All controller bindings of this profile reset to the suggestion.")});
+
+// Erfassen: Controller drücken (Gamepad-API) oder Tasten anklicken. Trigger/Schultertasten = Modifikator, Kombination wird beim Loslassen übernommen.
+let pcSel=[],pcDown=new Set(),pcMain="";
+const pcVal=()=>pnorm([...pcSel,pcMain].join("+"));
+function pcapOpen(a){pcapA=a;pcSel=[];pcMain="";pcDown=new Set();$("pcap-t").textContent=T("{0}: press a button on your controller",GT(AN[a]||a));$("pcap").classList.remove("hide");pcapDraw();gpWatch();setTimeout(()=>$("pcap-x").focus(),0)}
+function pcapClose(){pcapA=null;$("pcap").classList.add("hide");gpWatch()}
+function pcapDraw(){const v=pcVal();
+ $("pcap-g").innerHTML=`<div class="pcap-r">${PMOD.map(t=>`<button type="button" class="pcb${pcSel.includes(t)?" on":""}" data-pb="${t}" aria-pressed="${pcSel.includes(t)}">${padKey(t)}</button>`).join("")}</div><div class="pcap-r">${PADB.filter(t=>!PMOD.includes(t)).map(t=>`<button type="button" class="pcb${pcMain===t?" on":""}" data-pb="${t}" title="${esc(padNm(t))}">${padKey(t)}</button>`).join("")}</div>`;
+ $("pcap-v").innerHTML=v?inputIcon("P:"+v,false):`<span class="small">${T("Nothing chosen yet")}</span>`;$("pcap-ok").disabled=!v}
+function pcapSet(v){if(!pcapA||!v)return;curG().ov[pcapA]=v;pcapClose();psave()}
+$("pcap-g").addEventListener("click",e=>{const b=e.target.closest("[data-pb]");if(!b)return;const t=b.dataset.pb;
+ if(PMOD.includes(t)){pcSel=pcSel.includes(t)?pcSel.filter(x=>x!==t):[...pcSel,t];pcMain="";pcapDraw();return}
+ pcMain=t;pcapSet(pcVal())});
+$("pcap-ok").addEventListener("click",()=>pcapSet(pcVal()));
+$("pcap-x").addEventListener("click",pcapClose);
+$("pcap").addEventListener("click",e=>{if(e.target.id==="pcap")pcapClose()});
+document.addEventListener("keydown",e=>{if(pcapA&&e.key==="Escape"){e.preventDefault();e.stopPropagation();pcapClose()}},true);
+
+// Gamepad-API: ein Abfrage-Takt, nur solange Erfassen offen ist oder der Trainer mit Controller läuft
+let gpRaf=0,gpPrev=[],gpSeen=false;
+const gpPads=()=>{try{return [...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean)}catch(e){return []}};
+const gpState=()=>{const st=new Array(16).fill(false);for(const g of gpPads())g.buttons.slice(0,16).forEach((b,i)=>{if(b&&(b.pressed||b.value>.5))st[i]=true});return st};
+function gpStatus(){const el=$("gp-st");if(!el)return;const n=gpPads().length;el.textContent=n?T("Controller connected"):T("No controller detected (press a button on it once)");el.classList.toggle("on",!!n)}
+function gpWatch(){const need=!!pcapA||(PAD()&&!$("v-trainer").classList.contains("hide"));if(need&&!gpRaf){gpPrev=gpState();gpRaf=requestAnimationFrame(gpTick)}else if(!need&&gpRaf){cancelAnimationFrame(gpRaf);gpRaf=0}}
+function gpTick(){gpRaf=0;const st=gpState();
+ st.forEach((d,i)=>{if(d===gpPrev[i])return;const t=PADB[i];d?gpDown(t,i):gpUp(t,i)});gpPrev=st;
+ const n=gpPads().length>0;if(n!==gpSeen){gpSeen=n;gpStatus()}
+ gpWatch();if(!gpRaf&&(pcapA||(PAD()&&!$("v-trainer").classList.contains("hide"))))gpRaf=requestAnimationFrame(gpTick)}
+addEventListener("gamepadconnected",()=>{gpStatus();gpWatch()});addEventListener("gamepaddisconnected",gpStatus);
+function gpDown(t,i){
+ if(pcapA){pcDown.add(t);if(PMOD.includes(t)){if(!pcSel.includes(t))pcSel.push(t)}else pcMain=t;pcapDraw();return}
+ trPadDown(t,i)}
+function gpUp(t,i){
+ if(pcapA){pcDown.delete(t);if(!pcDown.size&&pcVal())pcapSet(pcVal());return}
+ trPadUp(t,i)}
+// Trainer: Modifikator allein zählt sofort, wenn genau das erwartet wird; sonst wartet er auf die zweite Taste (oder zählt beim Loslassen)
+let gMods=[],gUsed=new Set();
+const expPad=()=>{if(!on||!seq.length)return [];return slots(step(seq[pos]).a).map(z=>z.in)};
+function trPadDown(t,i){
+ if(!on){if(t==="START"&&!$("v-trainer").classList.contains("hide"))start();return}
+ if(PMOD.includes(t)){gMods=PMOD.filter(x=>x===t||gMods.includes(x));const v="P:"+gMods.join("+");if(expPad().includes(v)){gMods.forEach(x=>gUsed.add(x));press(v,"g:"+i)}return}
+ gMods.forEach(x=>gUsed.add(x));press("P:"+pnorm([...gMods,t].join("+")),"g:"+i)}
+function trPadUp(t,i){
+ if(PMOD.includes(t)){if(on&&!gUsed.has(t)){const v="P:"+gMods.join("+");gMods.forEach(x=>gUsed.add(x));press(v,null)}gMods=gMods.filter(x=>x!==t);gUsed.delete(t)}
+ release("g:"+i)}
+addEventListener("wwm-input",gpWatch);
+renderDev();
 
 // Belegungen anderer Mitglieder (RPC tasten_andere; ohne update-9 bleibt der Abschnitt ausgeblendet)
 const normOv=o=>{const st=STD(),r={};for(const [a] of ACTS){if(!o||!o[a])continue;const v={k:cleanSlot(o[a].k),m:cleanSlot(o[a].m)};if(JSON.stringify(v)!==JSON.stringify(st[a]))r[a]=v}return r};
@@ -1846,7 +1987,7 @@ function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:tr
  const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
 function stats(last){$("s-streak").textContent=streak;$("s-best").textContent=best?best.toFixed(2)+" s":"–";$("s-fail").textContent=fails;$("s-last").textContent=last!==undefined?last.toFixed(2)+" s":"–"}
 const hint=()=>{const {a,h}=step(seq[pos]);const s=slots(a);return (s.map(z=>keyTxt(z.in)).join(" "+T("or")+" ")||"?")+(h?" ("+T("hold")+")":"")};
-function start(){if(!seq.length)return;const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML=T("Bind keys first for: ")+miss.map(a=>esc(ANm(a))).join(", ")+`. <a href="#tasten">${T("To key bindings")}</a>`;return}on=true;cdU=0;pos=0;t0=0;held=null;goBtn();drawSteps();$("tr").focus();$("tr-msg").textContent=T("Go: ")+hint()}
+function start(){if(!seq.length)return;gMods=[];gUsed.clear();gpWatch();const miss=[...new Set(seq.map(x=>step(x).a).filter(a=>!slots(a).length))];if(miss.length){$("tr-msg").innerHTML=T("Bind keys first for: ")+miss.map(a=>esc(ANm(a))).join(", ")+`. <a href="#tasten">${T("To key bindings")}</a>`;return}on=true;cdU=0;pos=0;t0=0;held=null;goBtn();drawSteps();$("tr").focus();$("tr-msg").textContent=T("Go: ")+hint()}
 // Start/Beenden-Knopf spiegelt den Zustand; Beenden setzt nur den laufenden Durchgang zurück (Statistik bleibt)
 function goBtn(){const b=$("tr-go");b.textContent=on?T("Stop"):T("Start");b.classList.toggle("pri",!on)}
 function stop(){if(!on)return;on=false;pos=0;t0=0;held=null;cancelAnimationFrame(raf);goBtn();drawSteps();$("tr-msg").textContent=T("Exercise stopped. Press Start to go again.")}
@@ -1869,17 +2010,19 @@ function release(id){if(!on||!held||held.id!==id)return;const d=performance.now(
 const tr=$("tr");
 tr.addEventListener("keydown",e=>{if(!on||cap)return;e.preventDefault();if(e.repeat)return;
  if(e.key==="Escape"&&!slots(step(seq[pos]).a).some(z=>z.in==="ESC")){stop();return}
+ if(PAD())return; // Controller aktiv: Eingaben kommen über die Gamepad-API
  if(MODS[e.key]){const {a}=step(seq[pos]);if(slots(a).some(z=>z.in===MODS[e.key]))press(MODS[e.key],"k:"+e.code);return}
  press(combo(e),"k:"+e.code)});
 tr.addEventListener("keyup",e=>{if(!on)return;e.preventDefault();release("k:"+e.code)});
-tr.addEventListener("mousedown",e=>{if(!on||e.target.closest("#tr-go"))return;e.preventDefault();tr.focus();press(mouseOf(e.button),"m:"+e.button)});
+tr.addEventListener("mousedown",e=>{if(!on||PAD()||e.target.closest("#tr-go"))return;e.preventDefault();tr.focus();press(mouseOf(e.button),"m:"+e.button)});
 tr.addEventListener("mouseup",e=>{if(!on||e.target.closest("#tr-go"))return;e.preventDefault();release("m:"+e.button)});
-tr.addEventListener("wheel",e=>{if(!on)return;e.preventDefault();const n=performance.now();if(n-wheelT<250)return;wheelT=n;press(wheelOf(e),null)},{passive:false});
+tr.addEventListener("wheel",e=>{if(!on||PAD())return;e.preventDefault();const n=performance.now();if(n-wheelT<250)return;wheelT=n;press(wheelOf(e),null)},{passive:false});
 tr.addEventListener("contextmenu",e=>{if(on)e.preventDefault()});
 tr.addEventListener("auxclick",e=>e.preventDefault());
 tr.addEventListener("blur",()=>{if(on&&held)fail(T("Focus lost."))});
 $("tr-sel").addEventListener("change",loadSeq);
 $("tr-go").addEventListener("click",()=>on?stop():start());
+
 
 // Zugang nur für Gildenmitglieder
 const DC='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>';
@@ -2215,7 +2358,7 @@ function dnavUpd(){const n=$("dnav");if(!n||!n.offsetParent)return;const off=n.g
 function totopUpd(){$("totop").classList.toggle("show",scrollY>500)}
 addEventListener("scroll",()=>{totopUpd();dnavUpd()},{passive:true});
 $("totop").onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});$("totop").blur()};
-function route(){
+function route(){setTimeout(gpWatch,0);
  const ok=user&&member;
  $("nav").classList.toggle("hide",!ok);
  $("v-gate").classList.toggle("hide",ok);
