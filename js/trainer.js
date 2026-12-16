@@ -47,20 +47,22 @@ const skI=(w,a)=>{const k=`wsk:${w}:${a}`;return w&&ICONS[k]?`<span class="skd" 
 // sk = Skill-Icon der aktiven Waffe; Switch Weapon zeigt den TAB-Skill der neuen Waffe, Quick Switch keinen.
 // w = aktive Waffe (Zeile links); ohne festgelegte Waffe steht dort „Weapon 1“ bzw. „Weapon 2“.
 function stepCtx(sq=seq,b=trB){const ws=b?(b.waffen||[]).slice(0,2):[];let w=0;const wn=k=>ws[k]||GT("Weapon")+" "+(k+1);
- const out=sq.map(x=>{const {a}=step(x);const cw=wn(w);
+ const out=sq.map(x=>{const r=stepCx(x);if(r)r.n=step(x).n;return r});
+ function stepCx(x){const {a}=step(x);const cw=wn(w);
  const wt=x=>GT(wTyp(x)||x);
  if(a==="swap"||a==="quick_swap"){w=1-w;return {w:cw,sk:a==="swap"?skI(ws[w],"dual"):""}}
  if(a==="dual"&&ws.filter(Boolean).length>1)return {t:ws.map(wt).join(" + "),i:ws.map(wIco).join(""),w:cw,sk:skI(cw,a)};
  if(SKA.has(a))return {w:cw,sk:skI(cw,a)};
  if(a==="bow"||a==="bow_shoot"||a==="bow_aim")return {t:GT("Bow"),i:wSvg("Bow"),w:cw};
  const m=/^mystic_(\d)$/.exec(a);if(m&&b){const ms=(b.ms||[])[+m[1]-1];return ms&&ms.name?{t:GT(ms.name),i:ico("ms:"+ms.name),w:cw}:{w:cw}}
- return {w:cw}});
+ return {w:cw}}
  // Zwei verschiedene Waffen gleichen Typs (z. B. zwei Spears): links den vollen Namen zeigen
  out.full=!!(ws[0]&&ws[1]&&ws[0]!==ws[1]&&wTyp(ws[0])&&wTyp(ws[0])===wTyp(ws[1]));return out}
 // Schritte (globale Indizes) in Zeilen je Waffe: links die Waffe, gilt bis zum nächsten Switch
 const wLab=(w,f)=>`<span class="wlab${f?" full":""}" title="${esc(GT(w))}">${wSvg(wTyp(w))}<b>${esc(GT(f?w:wTyp(w)||w))}</b></span>`;
 function wRows(ids,cx,chip,sep='<span class="arrow">→</span>'){const R=[];for(const i of ids){const w=(cx[i]&&cx[i].w)||"",l=R[R.length-1];if(l&&l.w===w)l.i.push(i);else R.push({w,i:[i]})}
- const st=r=>`<div class="steps">${r.i.map(chip).join(sep)}</div>`;
+ // Manueller Umbruch (:n) beginnt eine neue Zeile innerhalb der Waffenzeile; am Zeilenanfang wirkungslos
+ const st=r=>`<div class="steps">${r.i.map((i,j)=>(j?sep+(cx[i]&&cx[i].n?'<span class="lbr" aria-hidden="true"></span>':""):"")+chip(i)).join("")}</div>`;
  if(!R.some(r=>r.w))return R.map(st).join("");
  return `<div class="wrows">${R.map(r=>`<div class="wrow">${r.w?wLab(r.w,cx&&cx.full):"<span></span>"}${st(r)}</div>`).join("")}</div>`}
 const rng=(a,n)=>Array.from({length:n},(_,j)=>a+j);
