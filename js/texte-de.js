@@ -30,3 +30,4 @@ i18nStatic(document.body);
 // Sprachschalter (Einstellungen → Language)
 document.querySelectorAll("#lang-sel [data-lang]").forEach(b=>{const on=b.dataset.lang===LANG;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);
  b.onclick=()=>{if(b.dataset.lang===LANG)return;try{localStorage.setItem("wwm-lang",b.dataset.lang)}catch(e){}location.reload()}});
+Object.assign(I18N_DE,{"Layout":"Darstellung","Line break":"Zeilenumbruch","Line break before this step":"Zeilenumbruch vor diesem Schritt","Start a new line with this step (display only)":"Mit diesem Schritt eine neue Zeile beginnen (nur Anzeige)","Remove line break before this step":"Zeilenumbruch vor diesem Schritt entfernen","Line break: drag onto a step, or click so the next inserted step starts a new line. Only changes the display.":"Zeilenumbruch: auf einen Schritt ziehen oder anklicken, dann beginnt der nächste eingefügte Schritt eine neue Zeile. Ändert nur die Anzeige."});

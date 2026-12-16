@@ -7,9 +7,10 @@ let authReady=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EMPA=new Set(["martial","special"]);
-const step=x=>{const [a,...f]=String(x).split(":");return {a,h:f.includes("h")&&a!=="martial"&&!a.startsWith("mystic"),c:a==="deflect"&&f.includes("c"),e:EMPA.has(a)&&f.includes("e")}};
+// :n = manueller Zeilenumbruch vor diesem Schritt (nur Anzeige, Trainer ignoriert ihn)
+const step=x=>{const [a,...f]=String(x).split(":");return {a,h:f.includes("h")&&a!=="martial"&&!a.startsWith("mystic"),c:a==="deflect"&&f.includes("c"),e:EMPA.has(a)&&f.includes("e"),n:f.includes("n")}};
 // Schritt wieder als Text: "a", "a:h", "deflect:c", "special:h:e" (e = Empowered, durch vorherigen Buff verändert)
-const mkStep=(a,o)=>a+(o.h?":h":"")+(o.c?":c":"")+(o.e&&EMPA.has(a)?":e":"");
+const mkStep=(a,o)=>a+(o.h?":h":"")+(o.c?":c":"")+(o.e&&EMPA.has(a)?":e":"")+(o.n?":n":"");
 const empSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8c.4 2.3 3.9 3.8 3.9 7.4A3.9 3.9 0 0 1 8 13.2a3.9 3.9 0 0 1-3.9-4c0-1.7.9-2.6 1.6-3.3.1 1.3.7 2 1.4 2.3C7 6 7.3 3.7 8 1.8z"/></svg>';
 const empB=()=>'<span class="emb" title="'+esc(T("Empowered: skill is altered by a previous buff"))+'">'+empSvg+'Empowered</span>';
 // Deflection kann als „Cancel Deflect“ markiert werden (Schritt "deflect:c", gleiche Taste)
