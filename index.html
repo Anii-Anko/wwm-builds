@@ -496,6 +496,15 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 /* Build-Ansicht: Sprungleiste zu den Kästen */
 .dnav{position:sticky;top:var(--hdrh,76px);z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px 0 16px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
 .dnav::-webkit-scrollbar{display:none}
+.dtop{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 6px}.dtop .path{margin:0}.dback{font-size:14px;color:var(--mute);text-decoration:none;white-space:nowrap}.dback:hover{color:var(--ink);text-decoration:underline}
+.dtop .dback+.path{padding-left:14px;border-left:1px solid var(--line2)}
+.dhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}.dhead .d-ttl{margin:0;flex:1 1 auto;min-width:0}
+.dh-r{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-left:auto;padding-bottom:.35em}
+.dh-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.dh-act:empty{display:none}
+.dh-act button,.dh-act .btn{min-height:32px;padding:4px 11px;font-size:13.5px;gap:6px}.dh-act svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dh-meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:flex-end}
+#d-msg{margin:6px 0 0;text-align:right}#d-msg:empty{display:none}
+@media (max-width:700px){.dtop{flex-direction:column;align-items:flex-start;gap:4px}.dtop .dback+.path{padding-left:0;border-left:0}.dh-r,.dh-meta,.dh-act{align-items:flex-start;justify-content:flex-start;margin-left:0}.dh-r{flex-basis:100%;flex-direction:column-reverse;padding-bottom:0}#d-msg{text-align:left}}
 .dnav button{flex:none;font-size:13.5px;min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mute);cursor:pointer;white-space:nowrap}
 :root[data-style=ink] .dnav button{border-radius:3px}
 .dnav button:hover{color:var(--ink);border-color:var(--line2)}
@@ -1264,17 +1273,18 @@ const PROLE={"Bellstrike - Umbra":"DPS Melee Combat","Bellstrike - Splendor":"DP
 const pathB=(p,role)=>{const f=String(p||"").split(" - ")[0];if(p==="Universal"){const u=ico("path:Universal","pu");return `${u?`<span class="pb" style="--pc:#6a6a6a">${u}</span>`:""}${esc(GT(p))}`}if(!PCOL[f])return esc(GT(p||""));const ic=ico("path:"+f,"pf")+ico("path:"+p);return `${ic?`<span class="pb" style="--pc:${PCOL[f]}" title="${esc(GT(PROLE[p]||""))}">${ic}</span>`:""}${esc(GT(p))}${role&&PROLE[p]?` <span class="prole">· ${esc(GT(PROLE[p]))}</span>`:""}`};
 const ico=(k,cls="")=>ICONS[k]?`<span class="ico ${cls}" style="--m:url(${ICONS[k]})" aria-hidden="true"></span>`:"";
 const slotCards=(arr,kind)=>arr.filter(x=>x&&x.name).map(x=>`<div class="sl${kind!=="ms"&&rarOf(x.name)?" rr r-"+rarOf(x.name)[0]:""}"><div class="row" style="justify-content:space-between"><b>${ico(kind+":"+x.name)}${esc(GT(x.name))}${kind==="ms"?enlB(x.name,x.en):rarB(x.name)}${tierB(x.tier)}</b>${badge(x.prio)}</div>${kind!=="ms"?tierList(x.name,x.tier):x.en?enlList(x.name,x.en):""}${x.prio!=="must"&&x.alt?`<div class="meta">${T("Alternative")}: ${esc(GT(x.alt))}${kind==="ms"?"":rarB(x.alt)}${tierB(x.altTier)}</div>${kind!=="ms"&&IWT[x.alt]?tierList(x.alt,x.altTier):""}`:""}</div>`).join("")||`<p class="meta">${T("Nothing entered.")}</p>`;
+const PEN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>',BIN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 function renderDetail(id){
  const b=all().find(x=>x.id===id);
  if(!b){$("v-detail").innerHTML=`<p>${T("Build not found.")} <a href="#builds">${T("To the list")}</a></p>`;return}
  const mine=canEdit(b);
  markSeen(b);
  const link=/^https:\/\//.test(b.link)?b.link:"";
- $("v-detail").innerHTML=`<p><a href="#builds">← ${T("All builds")}</a></p>
- <div class="path">${pathB(b.path,1)}</div><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1>
- <div class="row"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> ${T("Source:")} ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:T("external")}`:`<span class="tag aut">${T("by {0}",esc(b.autor))}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
- <p class="row" style="margin-top:14px">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${T("Open in build planner")} ↗</a>`:""}${mine?`<button id="d-edit">${T("Edit")}</button><button id="d-del">${T("Delete")}</button>`:""}</p>
- <p class="small" id="d-msg"></p>
+ $("v-detail").innerHTML=`<div class="dtop"><a class="dback" href="#builds">← ${T("All builds")}</a><div class="path">${pathB(b.path,1)}</div></div>
+ <div class="dhead"><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1><div class="dh-r">
+ <div class="dh-act">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${T("Open in build planner")} ↗</a>`:""}${mine?`<button type="button" id="d-edit" title="${esc(T("Edit build"))}">${PEN_SVG}<span>${T("Edit")}</span></button><button type="button" id="d-del" class="dng" title="${esc(T("Delete"))}">${BIN_SVG}<span>${T("Delete")}</span></button>`:""}</div>
+ <div class="dh-meta"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> ${T("Source:")} ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:T("external")}`:`<span class="tag aut">${T("by {0}",esc(b.autor))}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></div></div>
+ <p class="small" id="d-msg" aria-live="polite"></p>
  <div class="dnav" id="dnav" role="navigation" aria-label="${esc(T("Jump to section"))}">${[["ma","Martial Art"],["gs","Gear-Sets"],["iw","Inner Ways"],["ms","Mystic Skills"],["st","Stats"],["rot",T("Rotations")],...(b.tipp?[["tip",T("Explanation")]]:[])].map(([k,l])=>`<button type="button" data-ds="${k}">${l}</button>`).join("")}</div>
  <div class="two">
   <div class="card dsec" id="ds-ma"><h3>Martial Art</h3>${b.waffen.filter(Boolean).map((w,i)=>`<div class="sl"><span class="meta">${i?T("Second weapon"):T("Main weapon")}</span>${maI(w)||skI(w,"martial")?`<div class="maw">${maI(w,"mab")||skI(w,"martial")}<b>${esc(GT(w))}</b><span class="meta">${esc(GT(wTyp(w)))}</span></div>`:`<b>${wNm(w)}</b>`}</div>`).join("")}</div>
@@ -1292,7 +1302,7 @@ function renderDetail(id){
  $("d-edit")?.addEventListener("click",()=>{editId=b.id;location.hash="neu"});
  let armed=false;
  $("d-del")?.addEventListener("click",async()=>{
-  if(!armed){armed=true;$("d-del").textContent=T("Really delete?");$("d-msg").textContent=T("Click again to delete permanently.");return}
+  if(!armed){armed=true;$("d-del").querySelector("span").textContent=T("Really delete?");$("d-msg").textContent=T("Click again to delete permanently.");return}
   const {data:del,error}=await sb.from("builds").delete().eq("id",b.id).select("id");
   if(error){$("d-msg").textContent=T("Delete failed: ")+error.message;return}
   if(!del?.length){$("d-msg").textContent=T("Delete not allowed: this is not your build.");return}
