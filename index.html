@@ -863,7 +863,7 @@ const TAGS=["PvE","PvP","Heal","Tank","Support"];
 // [id, Name im Spiel, Standard Tastatur, Standard Maus] (Standardbelegung PC laut game8, keyboardista, ofzenandcomputing)
 const ACTS=[
 ["light","Light Attack",null,"Maus links"],
-["heavy","Heavy Attack/Charged Skill","R",null],
+["heavy","Heavy Attack","R",null],
 ["defense","Defense",null,"Maus rechts"],
 ["dodge","Dodge/Sprint","SHIFT",null],
 ["deflect","Deflection","E",null],
@@ -942,7 +942,9 @@ const mkStep=(a,o)=>a+(o.h?":h":"")+(o.c?":c":"")+(o.e&&EMPA.has(a)?":e":"");
 const empSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8c.4 2.3 3.9 3.8 3.9 7.4A3.9 3.9 0 0 1 8 13.2a3.9 3.9 0 0 1-3.9-4c0-1.7.9-2.6 1.6-3.3.1 1.3.7 2 1.4 2.3C7 6 7.3 3.7 8 1.8z"/></svg>';
 const empB=()=>'<span class="emb" title="'+esc(T("Empowered: skill is altered by a previous buff"))+'">'+empSvg+'Empowered</span>';
 // Deflection kann als „Cancel Deflect“ markiert werden (Schritt "deflect:c", gleiche Taste)
-const stepNm=x=>{const {a,c}=step(x);return c?GT("Cancel Deflect"):ANm(a)};
+// Light/Heavy Attack gehalten (":h") heißt „Light Charge“/„Heavy Charge“ (nur Anzeige, gespeichert bleibt "heavy:h")
+const CHG={light:"Light Charge",heavy:"Heavy Charge"};
+const stepNm=x=>{const {a,c,h}=step(x);return c?GT("Cancel Deflect"):h&&CHG[a]?GT(CHG[a]):ANm(a)};
 const cdSvg='<svg class="hd" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.8 6.5h6.7a3.5 3.5 0 0 1 0 7H7"/></svg>';
 // Rotations-Abschnitte (Opener, Zwischenschritte, Loop): Marker "#Name" (einmalig) bzw. "#@Name" (wird wiederholt) in der flachen Schrittliste; "#!" davor = nur einzeln üben (nicht in „Ganze Rotation“). Ohne Marker = ein unbenannter Abschnitt (ältere Rotationen). Optionale Erklärung zum Abschnitt steht im Marker nach dem ersten Zeilenumbruch ("#@Loop\nText").
 const isMk=x=>String(x).charAt(0)==="#";
