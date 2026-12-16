@@ -18,6 +18,8 @@ Seite: **https://anii-anko.github.io/wwm-builds/**
 - **Anlegen**: Im Build-Formular oder unter *Meine Rotationen* (privat). Aktionen anklicken oder hineinziehen, Abschnitte als *einmalig* (Opener) oder *↻ Loop*.
 - **Üben**: *Üben* bei einer Rotation oder Menü *Trainer*. Tasten der Reihe nach drücken, ein Fehler startet neu. *Halten* heißt mindestens 0,4 Sekunden.
 - **Meine Rotationen**: Umbenennen, duplizieren, trainieren oder in einen eigenen Build übernehmen.
+- **Mystic Skills 1–8**: Pro Rotation festlegen, welcher Skill auf welchem Slot liegt. Beim Übernehmen in einen Build werden sie mitgenommen, bei schon belegten Slots fragt die Seite nach.
+- **Gesamtübung**: Abschnitt mit Haken gehört zur Übung *Ganze Rotation*. Ohne Haken ist er eine Sondersituation und wird im Trainer nur einzeln geübt.
 
 ## Lexikon
 Gear-Sets, Weapons, Inner Ways und Mystic Skills mit Suche und Filter. Oben steht der Daten-Stand. Stimmt etwas nicht mehr, meldet **Wert veraltet?** es direkt im Feedback.

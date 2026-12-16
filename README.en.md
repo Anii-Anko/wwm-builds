@@ -18,6 +18,8 @@ Page: **https://anii-anko.github.io/wwm-builds/**
 - **Create**: In the build form or under *My Rotations* (private). Click or drag actions in, sections run *once* (Opener) or *↻ Loop*.
 - **Practice**: *Practice* on a rotation or the *Trainer* menu. Press the keys in order, a mistake restarts. *Hold* means at least 0.4 seconds.
 - **My Rotations**: Rename, duplicate, train or copy into one of your own builds.
+- **Mystic Skills 1–8**: Set per rotation which skill sits in which slot. They are copied along into a build, if slots are already taken the site asks.
+- **Full run**: A checked section is part of the *Whole rotation* exercise. Unchecked it is a special situation, practiced only on its own in the trainer.
 
 ## Lexicon
 Gear sets, weapons, Inner Ways and Mystic Skills with search and filters. The data version is shown at the top. If something is outdated, **Value outdated?** reports it straight to feedback.
