@@ -13,7 +13,7 @@ Seite: **https://anii-anko.github.io/wwm-builds/**
 - **Neu / Geändert**: Markiert Builds seit deinem letzten Besuch.
 - **Eintragen**: *+ Build eintragen*. Fast alles sind Auswahlfelder, kurze Hinweise stehen direkt im Formular.
 - **Cheatsheet**: Reiter *Cheatsheet* im Build zeigt nur die Eckdaten auf einen Blick. *Bild herunterladen* / *Bild kopieren* für Discord, *Drucken* geht auch.
-- **Link**: *Link kopieren* im Cheatsheet gibt einen direkten Link auf dieses Cheatsheet. Er funktioniert nur für angemeldete Gildenmitglieder; ohne Anmeldung erscheint die Anmeldeseite und danach das Cheatsheet. Für Leute außerhalb der Gilde: *Bild herunterladen* oder *Bild kopieren*.
+- **Link**: Einfach die Adresse aus der Browserzeile schicken (Build oder Cheatsheet). Sie funktioniert nur für angemeldete Gildenmitglieder; ohne Anmeldung erscheint die Anmeldeseite und danach die verlinkte Seite. Für Leute außerhalb der Gilde: *Bild herunterladen* oder *Bild kopieren*.
 - **Video**: Optional ein Link zu YouTube, Vimeo oder einer Videodatei (.mp4, .webm, .ogg) auf eigenem Webspace, nur https. Wird im Build eingebettet, YouTube/Vimeo erst nach Klick.
 - **Ändern**: Nur der Ersteller und Admins können einen Build bearbeiten oder löschen.
 
