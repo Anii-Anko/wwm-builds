@@ -179,24 +179,27 @@ function dkbOpts(b){const me=curP(),r=[{k:"me",l:T("Mine")+(KP.profile.length>1|
  const seen={};return r.filter(x=>{const kk=ovKey(x.ov);if(seen[kk]){if(x.k==="rec")seen[kk].rec=1;return false}seen[kk]=x;return true})}
 function dkbRots(b){const r=$("d-rots");if(!r)return;const o=dkbOpts(b).find(x=>x.k===dkbPv);
  if(o&&dkbPv!=="me"&&!PAD()){const keep=ov;ov=o.ov;effKb();try{r.innerHTML=rotsHtml(b)}finally{ov=keep;effKb()}}else r.innerHTML=rotsHtml(b);
- r.classList.toggle("kbpv",dkbPv!=="me"&&!PAD());bindTr(r)}
-function renderDkb(b){const w=$("d-kb");if(!w)return;if(dkbFor!==b.id){dkbFor=b.id;dkbPv="me";dkbAsk=null;dkbMsg=""}
+ r.classList.toggle("kbpv",dkbPv!=="me"&&!PAD());bindTr(r);dkbFill(b)}
+// Umschalter steckt im Kopf jeder Rotations-Karte, Hinweise/Meldungen in der ersten.
+function dkbFill(b){const r=$("d-rots");if(!r)return;
  const opts=PAD()?[]:dkbOpts(b);if(!opts.some(x=>x.k===dkbPv))dkbPv="me";
  const o=b.kb?normOv(b.kb.ov):null,key=o?JSON.stringify(o):"",own=o&&KP.profile.find(p=>ovKey(p.ov)===key),act=own&&own.id===curP().id,who=b.quelle==="import"?"Import":b.autor||T("Member");
  const pv=dkbPv!=="me";
- w.innerHTML=`<div class="dkb2">${opts.length>1?`<div class="dkb-r"><span class="dkb-l">${T("Show keys as")}</span><div class="seg dkb-s" role="group">${opts.map(x=>`<button type="button" data-pv="${x.k}" class="${x.k===dkbPv?"on":""}" aria-pressed="${x.k===dkbPv}">${esc(x.l)}${x.rec?` <i class="dkb-rec">${T("= recommended")}</i>`:""}</button>`).join("")}</div>${dkbPv==="rec"&&!act?`<button type="button" class="dkb-a" data-dkb="${own?"use":"take"}">${own?T("Use"):T("Adopt as my profile")}</button>`:""}</div>`:""}
- <p class="kbhint">${pv?`<span>${T("Preview only, your active profile stays unchanged.")}</span>`:kbHint()}</p>
+ const sw=opts.length>1?`<span class="dkb-l">${T("Keys")}</span><div class="seg dkb-s" role="group" aria-label="${esc(T("Show keys as"))}">${opts.map(x=>`<button type="button" data-pv="${x.k}" class="${x.k===dkbPv?"on":""}" aria-pressed="${x.k===dkbPv}" title="${esc(x.l)}">${esc(x.l)}${x.rec?` <i class="dkb-rec">${T("= recommended")}</i>`:""}</button>`).join("")}</div>`:"";
+ r.querySelectorAll(".dkb-slot").forEach(x=>x.innerHTML=sw);
+ const inf=r.querySelector(".dkb-info");
+ if(inf)inf.innerHTML=`<p class="kbhint">${pv?`<span>${T("Preview only, your active profile stays unchanged.")}</span>${dkbPv==="rec"&&!act?`<button type="button" class="dkb-a" data-dkb="${own?"use":"take"}">${own?T("Use"):T("Adopt as my profile")}</button>`:""}`:kbHint()}</p>
  ${dkbAsk?`<div class="oth-ask">${T("You already have a profile “{0}” with different bindings.",esc(dkbAsk.name))} <button type="button" data-dkb="rep">${T("Replace")}</button><button type="button" data-dkb="new">${T("As new profile")}</button><button type="button" data-dkb="x">${T("Cancel")}</button></div>`:""}
- ${dkbMsg?`<div class="oth-m" aria-live="polite">${esc(dkbMsg)}</div>`:""}</div>`;
- if(pv)dkbRots(b);
+ ${dkbMsg?`<div class="oth-m" aria-live="polite">${esc(dkbMsg)}</div>`:""}`;
  const e=o&&{key,ov:o,namen:[b.kb.name],autoren:[who]};
- const c={say:t=>{dkbMsg=t;dkbPv="me";renderDetail(b.id)},ask:v=>{dkbAsk=v},redraw:()=>renderDkb(b)};
- w.querySelectorAll("[data-pv]").forEach(x=>x.addEventListener("click",()=>{dkbPv=x.dataset.pv;dkbMsg="";dkbAsk=null;renderDkb(b);if(dkbPv==="me")dkbRots(b)}));
- w.querySelectorAll("[data-dkb]").forEach(x=>x.addEventListener("click",()=>{const k=x.dataset.dkb;dkbMsg="";
+ const c={say:t=>{dkbMsg=t;dkbPv="me";renderDetail(b.id)},ask:v=>{dkbAsk=v},redraw:()=>dkbFill(b)};
+ r.querySelectorAll("[data-pv]").forEach(x=>x.addEventListener("click",()=>{dkbPv=x.dataset.pv;dkbMsg="";dkbAsk=null;dkbRots(b)}));
+ r.querySelectorAll("[data-dkb]").forEach(x=>x.addEventListener("click",()=>{const k=x.dataset.dkb;dkbMsg="";
   if(k==="use"){useP(own.id);c.say(T("You already have these bindings, profile switched."))}
   else if(k==="take")takeKb(e,null,c);
-  else if(k==="x"){dkbAsk=null;renderDkb(b)}
+  else if(k==="x"){dkbAsk=null;dkbFill(b)}
   else takeKb(e,k,c)}))}
+function renderDkb(b){if(dkbFor!==b.id){dkbFor=b.id;dkbPv="me";dkbAsk=null;dkbMsg=""}if(dkbPv!=="me")dkbRots(b);else dkbFill(b)}
 $("kbo-q").addEventListener("input",renderOthers);
 $("kbo-list").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const find=k=>kbo.find(e=>e.key===k);
  if(b.dataset.kbov!=null){kboOpen=kboOpen===b.dataset.kbov?null:b.dataset.kbov;renderOthers()}
