@@ -13,7 +13,7 @@ Gear, Inner Ways und Mystic Skills verlinken auf den [Build-Planer](https://www.
 
 | Datei | Zweck |
 |---|---|
-| `index.html` | Die komplette Website (GitHub Pages) |
+| `index.html`, `css/`, `js/` | Die Website (GitHub Pages), Dateiübersicht in [ENTWICKLUNG.md](ENTWICKLUNG.md) |
 | `supabase/schema.sql` | Tabellen, Datenbankregeln (RLS) und Rechte |
 | `supabase/functions/verify-guild/index.ts` | Prüft nach dem Login, ob die Person auf dem Gilden-Discord ist |
 

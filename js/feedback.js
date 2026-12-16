@@ -1,0 +1,78 @@
+// feedback.js: Feedback: Status, Zähler, Bilder, Liste; Icons laden
+let isAdmin=false;
+const FBST=["neu","in Arbeit","erledigt"];
+// Feedback: gespeicherte Werte (Status/Kategorie) bleiben deutsch, Anzeige übersetzt
+const FBSTL={"neu":"New","in Arbeit":"In progress","erledigt":"Done"},FBKL={"Wunsch":"Request","Bug":"Bug","Daten fehlen/falsch":"Data missing/wrong","Sonstiges":"Other"};
+const fbSt=s=>T(FBSTL[s]||s),fbKat=k=>T(FBKL[k]||k);
+// Zähler offener Tickets (alles außer „erledigt“) am Menüpunkt Feedback
+function fbBadge(n){[$("fb-n"),$("fb-tn")].forEach(b=>{if(!b)return;b.textContent=n>99?"99+":String(n||0);b.classList.toggle("hide",!n);b.title=T(n===1?"{0} open ticket (new or in progress)":"{0} open tickets (new or in progress)",n)})}
+let fbCntAt=0;
+async function fbCount(){if(!sb||!user||!member)return;fbCntAt=Date.now();const {count,error}=await sb.from("feedback").select("id",{count:"exact",head:true}).neq("status","erledigt");if(!error)fbBadge(count||0)}
+setInterval(()=>{if(!document.hidden)fbCount()},180000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-fbCntAt>60000)fbCount()});
+async function loadFeedback(){
+ if(!sb)return;
+ const {data:adm}=await sb.rpc("ist_admin");isAdmin=!!adm;
+ const {data,error}=await sb.from("feedback").select("*").order("erstellt_am",{ascending:false});
+ if(error){$("fb-list").innerHTML=`<p class="meta">${T("Entries could not be loaded: ")}${esc(error.message)}</p>`;return}
+ fbData=data||[];
+ const lk=await sb.from("feedback_likes").select("feedback_id,user_id");
+ fbBadge(fbData.filter(f=>f.status!=="erledigt").length);fbLikes=lk.error?null:lk.data||[];$("fb-so-w").classList.toggle("hide",!fbLikes);
+ fbUrls={};const all=fbData.filter(f=>isAdmin||f.user_id===user?.id).flatMap(f=>f.bilder||[]);if(all.length){const {data:su}=await sb.storage.from(FBB).createSignedUrls(all,3600);(su||[]).forEach(x=>{if(x.signedUrl)fbUrls[x.path]=x.signedUrl})}
+ drawFeedback()}
+// Feedback-Bilder: privater Bucket, nur Admins sehen sie (Signed URLs). Claude holt sie beim Feedback-Lesen ab und löscht sie danach.
+const FBB="feedback-bilder",FBMAX=4,FBSIZE=20*1024*1024,FBTYPES=["image/png","image/jpeg","image/webp"];
+let fbUrls={},fbFiles=[];
+function fbPicsHtml(f){const b=f.bilder||[],mine=isAdmin||f.user_id===user?.id;
+ if(!b.length)return mine&&f.bilder_verarbeitet>0?`<div class="fb-ni">✓ ${T(f.bilder_verarbeitet===1?"{0} image received and processed":"{0} images received and processed",f.bilder_verarbeitet)}</div>`:"";
+ if(!mine)return `<div class="fb-ni">🖼 ${T(b.length===1?"{0} image attached (only visible to the admin)":"{0} images attached (only visible to the admin)",b.length)}</div>`;
+ return `<div class="fb-pics">${b.map(p=>fbUrls[p]?`<a class="fb-pic" href="${esc(fbUrls[p])}" target="_blank" rel="noopener" title="${esc(T("Open image"))}"><img src="${esc(fbUrls[p])}" alt="" loading="lazy"></a>`:`<span class="fb-pic" title="${esc(T("Image no longer available"))}"></span>`).join("")}</div>`}
+// Zu große Bilder im Browser verkleinern statt ablehnen: erst nur neu kodieren (WebP 0.92), dann schrittweise kleiner (max. 4096 px), bis es unter das Limit passt
+async function fbShrink(f){const bm=await createImageBitmap(f);let sc=Math.min(1,4096/Math.max(bm.width,bm.height));
+ for(let i=0;i<8;i++){const c=document.createElement("canvas");c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,"image/webp",.92));if(b&&b.type==="image/webp"&&b.size<=FBSIZE){bm.close?.();return new File([b],(f.name||"screenshot").replace(/\.\w+$/,"")+".webp",{type:"image/webp"})}sc*=.8}
+ bm.close?.();return null}
+async function fbAddFiles(list){let msg="";for(let f of list){if(fbFiles.length>=FBMAX){msg=T("Maximum {0} images.",FBMAX);break}
+  if(!FBTYPES.includes(f.type)){msg=T("Only PNG, JPG or WebP images.");continue}
+  if(f.size>FBSIZE){alertMsg(T("Compressing large image …"));const g=await fbShrink(f).catch(()=>null);if(!g){msg=T("“{0}” could not be compressed below 20 MB.",f.name||"Screenshot");continue}f=g;msg=T("Large image was compressed automatically.")}
+  fbFiles.push({file:f,url:URL.createObjectURL(f)})}
+ alertMsg(msg);fbDrawPv()}
+function fbDrawPv(){$("fb-pv").innerHTML=fbFiles.map((x,i)=>`<span class="fb-pic"><img src="${x.url}" alt=""><button type="button" class="dng" data-i="${i}" title="${esc(T("Remove image"))}" aria-label="${esc(T("Remove image"))}">×</button></span>`).join("");
+ $("fb-pv").querySelectorAll("button").forEach(b=>b.onclick=()=>{const [x]=fbFiles.splice(+b.dataset.i,1);URL.revokeObjectURL(x.url);fbDrawPv()})}
+function fbClearFiles(){fbFiles.forEach(x=>URL.revokeObjectURL(x.url));fbFiles=[];fbDrawPv()}
+$("fb-img").addEventListener("change",e=>{fbAddFiles([...e.target.files]);e.target.value=""});
+$("fb-t").addEventListener("paste",e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==="file"&&i.type.startsWith("image/")).map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();fbAddFiles(fs)}});
+let fbData=[],fbLikes=null,fbDoneOpen=false;
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+const fbCnt=id=>fbLikes?fbLikes.filter(l=>l.feedback_id===id).length:0;
+const fbMine=id=>!!fbLikes&&fbLikes.some(l=>l.feedback_id===id&&l.user_id===user?.id);
+function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk").value,fs=$("fb-fs").value,fa=$("fb-fa").value;
+ const L=fbData.filter(f=>(!fa||f.user_id===user?.id)&&(!fk||f.kategorie===fk)&&(!fs||f.status===fs)&&(!q||(f.text+" "+(f.autor||"")).toLowerCase().includes(q)));
+ const byLk=fbLikes&&$("fb-so").value==="likes";L.sort((a,b)=>(a.status==="erledigt")-(b.status==="erledigt")||(byLk?fbCnt(b.id)-fbCnt(a.id):0)||new Date(b.erstellt_am)-new Date(a.erstellt_am));
+ const likeBtn=f=>{if(!fbLikes)return"";if(f.user_id===user?.id){const n=fbCnt(f.id);return `<span class="fb-like own${n?" got":""}" title="${esc(T("Likes your entry received from other members"))}" aria-label="${esc(T("Likes received: {0}",n))}">${HEART}<span>${n}</span></span>`}const n=fbCnt(f.id),on=fbMine(f.id);return `<button type="button" class="fb-like${on?" on":""}" data-id="${f.id}" aria-pressed="${on}" title="${on?T("Remove like"):T("Like it, please prioritize")}" aria-label="Likes: ${n}">${HEART}<span>${n}</span></button>`};
+ const own=fbLikes?fbData.filter(f=>f.user_id===user?.id):[],got=own.reduce((s,f)=>s+fbCnt(f.id),0);
+ $("fb-sum").classList.toggle("hide",!own.length);if(own.length)$("fb-sum").innerHTML=`${HEART}<span>${got===1?T("Your entries received {0} like from other members.","<b>1</b>"):T("Your entries received {0} likes from other members.",`<b>${got}</b>`)}</span>${fa?"":`<button type="button" class="btn sm" id="fb-sum-me">${T("Show mine")}</button>`}`;
+ if($("fb-sum-me"))$("fb-sum-me").onclick=()=>{$("fb-fa").value="me";drawFeedback()};
+ const card=f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(fbKat(f.kategorie))}</span> <span class="meta">${esc(f.autor||"?")}${f.user_id===user?.id?" ("+T("you")+")":""} · ${new Date(f.erstellt_am).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</span></span><span class="fb-r">${likeBtn(f)}${isAdmin?`<select class="fb-st st-${FBST.indexOf(f.status)}" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,fbSt(x),x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(fbSt(f.status))}</span>`}${isAdmin||f.user_id===user?.id?`<button type="button" class="fb-del dng" data-id="${f.id}" title="${esc(T(isAdmin?"Delete ticket (admin only)":"Delete your entry"))}">${T("Delete")}</button>`:""}</span></div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p>${fbPicsHtml(f)}</div>`;
+ // Erledigte nicht verstecken: eigener aufklappbarer Bereich „Erledigt (n)“ unter den offenen; bei Suche oder Status-Filter „Erledigt“ automatisch offen
+ const LO=L.filter(f=>f.status!=="erledigt"),LD=L.filter(f=>f.status==="erledigt"),dOpen=fbDoneOpen||!!q||fs==="erledigt";
+ const nO=fbData.filter(f=>f.status!=="erledigt").length;$("fb-cnt").textContent=fbData.length?T("{0} entries · {1} open · {2} done",fbData.length,nO,fbData.length-nO):"";
+ $("fb-list").innerHTML=(L.length?LO.map(card).join("")+(LD.length?`<details class="fb-done"${dOpen?" open":""}><summary>${T("Done")} (${LD.length})</summary><div style="display:grid;gap:10px">${LD.map(card).join("")}</div></details>`:""):"")||`<p class="meta">${fbData.length?T("No entries for this filter."):T("No entries yet.")}</p>`;
+ const dd=$("fb-list").querySelector(".fb-done");if(dd)dd.ontoggle=()=>{if(!q&&fs!=="erledigt")fbDoneOpen=dd.open};
+ document.querySelectorAll("button.fb-like").forEach(b=>b.onclick=async()=>{const id=+b.dataset.id;if(!user||b.disabled)return;const on=fbMine(id),bak=fbLikes.slice();
+  const paint=()=>{const m=fbMine(id),n=fbCnt(id);b.classList.toggle("on",m);b.setAttribute("aria-pressed",m);b.title=m?T("Remove like"):T("Like it, please prioritize");b.setAttribute("aria-label","Likes: "+n);b.querySelector("span").textContent=n};
+  fbLikes=on?fbLikes.filter(l=>!(l.feedback_id===id&&l.user_id===user.id)):[...fbLikes,{feedback_id:id,user_id:user.id}];paint();
+  const {error}=on?await sb.from("feedback_likes").delete().eq("feedback_id",id).eq("user_id",user.id):await sb.from("feedback_likes").insert({feedback_id:id});
+  if(error){fbLikes=bak;paint();alertMsg(T("Like failed: ")+error.message)}});
+ // Admin: Ticket löschen mit Rückfrage (zweiter Klick bestätigt)
+ document.querySelectorAll(".fb-del").forEach(b=>b.onclick=async()=>{const id=+b.dataset.id;
+  if(!b.dataset.arm){document.querySelectorAll(".fb-del").forEach(x=>{delete x.dataset.arm;x.textContent=T("Delete")});b.dataset.arm="1";b.textContent=T("Really delete?");alertMsg(T("Click again to delete permanently."));return}
+  b.disabled=true;const pics=(fbData.find(f=>f.id===id)?.bilder)||[];const {data:del,error}=await sb.from("feedback").delete().eq("id",id).select("id");if(!error&&del?.length&&pics.length)await sb.storage.from(FBB).remove(pics);b.disabled=false;delete b.dataset.arm;b.textContent=T("Delete");
+  if(error){alertMsg(T("Delete failed: ")+error.message);return}
+  if(!del?.length){alertMsg(T("Deleting not possible yet: database update 12 (delete feedback) has not been run."));return}
+  fbData=fbData.filter(f=>f.id!==id);if(fbLikes)fbLikes=fbLikes.filter(l=>l.feedback_id!==id);fbBadge(fbData.filter(f=>f.status!=="erledigt").length);drawFeedback();alertMsg(T("Ticket deleted."))});
+ document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value;fbBadge(fbData.filter(f=>f.status!=="erledigt").length);s.className="fb-st st-"+FBST.indexOf(s.value)}});
+}
+["fb-q","fb-fk","fb-fa","fb-fs","fb-so"].forEach(id=>$(id).addEventListener("input",drawFeedback));
+const alertMsg=m=>{$("fb-msg").textContent=m;$("fb-msg2").textContent=m};
+async function loadIcons(){const {data}=await sb.from("icons").select("key,data");ICONS=Object.fromEntries((data||[]).map(r=>[r.key,r.data]));document.querySelectorAll(".isel").forEach(w=>w._sync&&w._sync())}

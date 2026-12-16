@@ -1,0 +1,40 @@
+# Entwicklung: Dateien der Website
+
+Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Veröffentlichen einmal **Strg+F5**.
+
+## Aufbau
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Seitengerüst (HTML aller Ansichten), lädt CSS und JS in fester Reihenfolge |
+| `css/basis.css` | Grundlayout, Themes (Hell/Dunkel, Stile), Komponenten |
+| `css/tusche-gold.css` | Wuxia-Ausbau für den Stil Tusche & Gold |
+| `css/bereiche.css` | Bereiche: Anleitung, Trainer, Inner Ways, Kacheln, Editor, Navigation, Cheatsheet, Controller |
+| `js/basis.js` | Supabase-Zugang, Sprache (`LANG`, `T`, `GT`) |
+| `js/texte-de.js` | Deutsche Texte `I18N_DE`, Spielbegriffe `GAME_DE`, statische Übersetzung, Sprachschalter |
+| `js/tasten.js` | Martial Paths, Aktionen, Standardbelegung, Tastatur- und Controller-Profile |
+| `js/kern.js` | Nutzer/Rechte, Helfer (`$`, `esc`), Schrittformat, Rotations-Abschnitte und -Anzeige, Tasten-/Controller-Symbole |
+| `js/datenbank.js` | Builds laden, Favoriten, Gesehen-Markierung |
+| `js/feedback.js` | Feedback (Status, Zähler, Bilder, Liste), Icons laden |
+| `js/login.js` | Hell/Dunkel, Login, Online-Anzeige, Mitgliedsprüfung, Zugangsseite |
+| `js/spieldaten.js` | Waffen, Sets, Stat-Pools, Substats, Attunement |
+| `js/builds.js` | Build-Liste, Build-Ansicht, Mystic Skills, Path-Abzeichen, Video |
+| `js/cheatsheet.js` | Cheatsheet, Tastenprofil-Auswahl, Bild-Export, alte Teilen-Links |
+| `js/formular.js` | Build-Formular: Inner-Way-Tier, Mystic-Slots, Path |
+| `js/rotation-editor.js` | Rotations-Editor (Aktionsleiste, Abschnitte, Schritte) |
+| `js/meine-rotationen.js` | Private Rotationen: Liste, Editor-Kopf, Speichern, In Build übernehmen |
+| `js/formular-sets-stats.js` | Build-Formular: Attunement, Sets, Stats, Breakpoints/Special, empfohlene Belegung, Speichern |
+| `js/einstellungen.js` | Tastenbelegung, Erfassen, Controller, Gamepad, Belegungen anderer |
+| `js/trainer.js` | Trainer, Waffen-Icons, Schrittzeilen je Waffe |
+| `js/lexikon.js` | Lexikon-Daten (Waffen, Inner Ways, Tiers) und Anzeige |
+| `js/anleitung.js` | Anleitung (README.md als Markdown) |
+| `js/app.js` | Sprungleiste, Nach-oben, Speichern-Button, `route()`, Tabs, Icon-Dropdowns, Start. Lädt zuletzt |
+
+## Regeln
+
+- Alle JS-Dateien sind klassische Scripts (keine Module) und teilen sich einen gemeinsamen globalen Bereich: `const`/`let`/`function` einer Datei sind in allen anderen sichtbar. Namen müssen daher über alle Dateien eindeutig sein.
+- Die Reihenfolge in `index.html` zählt. Code, der **beim Laden** sofort läuft, darf nur Dinge aus derselben oder früheren Dateien benutzen. In Funktionen und Event-Handlern ist alles erlaubt.
+- Was asynchron starten kann (z. B. `onAuthStateChange`), steht in `js/app.js` direkt vor dem Start, weil zwischen zwei Scripts schon Timer laufen können.
+- Neue deutsche Texte: eigene `Object.assign(I18N_DE,{…})`-Zeile in `js/texte-de.js` (weniger Konflikte bei parallelen Änderungen).
+- Neue CSS-Regeln ans Ende der passenden CSS-Datei; die Reihenfolge der Dateien entspricht der früheren Reihenfolge im `<style>`.
+- Neue Datei: `<script src>` bzw. `<link>` an der passenden Stelle in `index.html` eintragen und diese Tabelle ergänzen.
