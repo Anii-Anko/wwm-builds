@@ -10,8 +10,8 @@ function totopUpd(){$("totop").classList.toggle("show",scrollY>500)}
 addEventListener("scroll",()=>{totopUpd();dnavUpd()},{passive:true});
 // Schwebender Speichern-Button im Build-Formular: nutzt den echten Submit (#n-s), spiegelt Status/Meldung
 function fsaveOn(){return !$("v-neu").classList.contains("hide")&&!$("nf").classList.contains("hide")}
-function fsaveUpd(){const on=fsaveOn();let show=false;if(on){const r=$("n-s").getBoundingClientRect();show=r.top>innerHeight-8||r.bottom<0}
- $("fsave").classList.toggle("show",show);$("fsave-b").disabled=$("n-s").disabled;$("fsave-msg").textContent=show?$("n-msg").textContent:"";$("fsave").setAttribute("aria-hidden",show?"false":"true");$("fsave-b").tabIndex=show?0:-1}
+function fsaveUpd(){const on=fsaveOn();let off=false;if(on){const r=$("n-s").getBoundingClientRect();off=r.top>innerHeight-8||r.bottom<0}
+ $("fsave-b").disabled=$("n-s").disabled;$("fsave-msg").textContent=off?$("n-msg").textContent:""}
 function fsaveGo(){if(!fsaveOn()||$("n-s").disabled)return;$("nf").requestSubmit($("n-s"))}
 $("fsave-b").onclick=fsaveGo;
 new MutationObserver(fsaveUpd).observe($("n-msg"),{childList:true,characterData:true,subtree:true});

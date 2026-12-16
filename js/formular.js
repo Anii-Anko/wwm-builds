@@ -21,4 +21,4 @@ const readSlots=k=>[...document.querySelectorAll(`.slotrow[data-k="${k}"]`)].map
  if(k==="ms"){const en=r.querySelector(".seg.enl .on")?.dataset.en;if(en&&enlOf(o.name,en))o.en=en}
  if(k==="iw"){const t=tierOk(r.querySelector(".s-tier")?.value),a=o.alt?tierOk(r.querySelector(".s-altt")?.value):0;if(t&&o.name)o.tier=t;if(a)o.altTier=a}return o});
 function updPath(){const ps=[...new Set([W2P[$("n-w1").value],W2P[$("n-w2").value]].filter(Boolean))];$("n-path").innerHTML=ps.length?`Martial Path: <span class="path">${pathsB(ps,1)}</span>${ps.length>1?`<span class="mxh">${T("Mixed build: each weapon keeps its own Martial Path. Substats of both paths are offered.")}</span>`:""}`:T("Choose two weapons, the Martial Path follows from them.")}
-{const n=$("fnav");if(n&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty("--fnavh",n.offsetHeight+"px")).observe(n)}
+{const n=$("fnav")?.closest(".dbar");if(n&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty("--fnavh",n.offsetHeight+"px")).observe(n)}
