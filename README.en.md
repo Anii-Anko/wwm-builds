@@ -33,6 +33,7 @@ Gear sets, weapons, Inner Ways and Mystic Skills with search and filters. The da
 
 Under **Videos** the guild collects clips and guides. Only the link is stored: YouTube (unlisted works too), Vimeo, Twitch clips and videos, Streamable or a video file (.mp4, .webm, .ogg) on your own webspace, https only. The gallery shows small tiles, a click opens the video large with the comments next to it. YouTube videos and video files get a thumbnail automatically. For Twitch, Vimeo and Streamable you can add a link to your own image (e.g. a screenshot). With “Hide thumbnails” the gallery loads no images from other sites.
 
+- New videos you have not opened yet are counted at the menu item **Videos** and carry the red **New** dot. **Mark all as seen** clears them.
 - A video can be attached to a build, it then appears at the bottom of the build view. There is also “+ Add video” there.
 - You can edit and delete your own videos and delete your own comments. Admins can delete all videos and comments.
 - Some webhosts block playback of their files on other sites. Test your video after adding it.
