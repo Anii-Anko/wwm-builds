@@ -97,22 +97,38 @@ function parseVid(raw){
  else if(h==="youtube.com"||h==="youtube-nocookie.com"||h==="music.youtube.com"){id=p[0]==="watch"||!p.length?u.searchParams.get("v"):["shorts","embed","live","v"].includes(p[0])?p[1]:""}
  if(id!==""){if(!/^[\w-]{11}$/.test(id||""))return null;return {t:"yt",id,start:vidStart(u.searchParams.get("t")||u.searchParams.get("start")),url:u.href}}
  if(h==="vimeo.com"||h==="player.vimeo.com"){const q=h==="vimeo.com"?p:p.slice(1);if(h==="player.vimeo.com"&&p[0]!=="video")return null;const n=q.find(x=>/^\d{5,12}$/.test(x));if(!n)return null;const k=q[q.indexOf(n)+1];const hh=u.searchParams.get("h")||(/^[0-9a-f]{6,20}$/i.test(k||"")?k:"");return {t:"vimeo",id:n,h:/^[0-9a-f]{6,20}$/i.test(hh)?hh:"",url:u.href}}
+ // Twitch: Clips (clips.twitch.tv/SLUG, twitch.tv/KANAL/clip/SLUG) und Videos (twitch.tv/videos/ID); Streamable (streamable.com/CODE)
+ if(h==="clips.twitch.tv"||h==="twitch.tv"){const c=h==="clips.twitch.tv"?(p[0]==="embed"?u.searchParams.get("clip"):p[0]):p[1]==="clip"?p[2]:"";
+  if(c){if(!/^[\w-]{3,120}$/.test(c))return null;return {t:"twc",id:c,url:u.href}}
+  if(h==="twitch.tv"&&p[0]==="videos"){if(!/^\d{3,15}$/.test(p[1]||""))return null;const tt=u.searchParams.get("t")||"";return {t:"twv",id:p[1],start:vidStart(tt),url:u.href}}
+  return null}
+ if(h==="streamable.com"){const c=["e","o","s"].includes(p[0])?p[1]:p[0];if(!/^[a-z0-9]{3,16}$/i.test(c||""))return null;return {t:"stream",id:c,url:u.href}}
  const ext=(/\.(mp4|m4v|webm|ogg|ogv)$/i.exec(u.pathname)||[])[1];
  if(ext)return {t:"file",ext:ext.toLowerCase(),url:u.href};
  return null}
-const vidName=v=>v.t==="yt"?"YouTube":v.t==="vimeo"?"Vimeo":T("Video file");
-function vidSrc(v){return v.t==="yt"?`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1${v.start?"&start="+v.start:""}`:`https://player.vimeo.com/video/${v.id}?autoplay=1&dnt=1${v.h?"&h="+v.h:""}`}
+const VIDN={yt:"YouTube",vimeo:"Vimeo",twc:"Twitch",twv:"Twitch",stream:"Streamable"};
+const vidName=v=>VIDN[v.t]||T("Video file");
+const hms=n=>`${Math.floor(n/3600)}h${Math.floor(n%3600/60)}m${n%60}s`;
+function vidSrc(v){const par="&parent="+encodeURIComponent(location.hostname||"localhost");
+ if(v.t==="yt")return `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1${v.start?"&start="+v.start:""}`;
+ if(v.t==="twc")return `https://clips.twitch.tv/embed?clip=${encodeURIComponent(v.id)}${par}&autoplay=true`;
+ if(v.t==="twv")return `https://player.twitch.tv/?video=${v.id}${par}&autoplay=true${v.start?"&time="+hms(v.start):""}`;
+ if(v.t==="stream")return `https://streamable.com/e/${v.id}?autoplay=1`;
+ return `https://player.vimeo.com/video/${v.id}?autoplay=1&dnt=1${v.h?"&h="+v.h:""}`}
 function vidBox(v){
  if(v.t==="file")return `<div class="vid"><video controls preload="metadata" playsinline src="${esc(v.url)}"></video></div>`;
  return `<div class="vid"><button type="button" class="vid-load" data-vsrc="${esc(vidSrc(v))}" data-vname="${esc(vidName(v))}"><span class="vid-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg></span><b>${T("Load {0} video",vidName(v))}</b><small>${T("Only loaded on click. Data is then sent to {0}.",vidName(v))}</small></button></div>`}
-document.addEventListener("click",e=>{const btn=e.target.closest(".vid-load");if(!btn)return;
+// Iframe erst laden, wenn jemand es will (Knopf in vidBox oder Klick auf eine Galerie-Kachel)
+function vidLoad(btn){
+
  const f=document.createElement("iframe");f.src=btn.dataset.vsrc;f.title=btn.dataset.vname+" "+T("Video");
  f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write; web-share");f.allowFullscreen=true;
  f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox");
- btn.replaceWith(f)});
+ btn.replaceWith(f)}
+document.addEventListener("click",e=>{const btn=e.target.closest(".vid-load");if(btn)vidLoad(btn)});
 function vidForm(){const el=$("n-vid"),h=$("n-vid-h"),pv=$("n-vid-p"),raw=el.value.trim(),v=parseVid(raw),bad=!!raw&&!v;
  el.classList.toggle("bad",bad);h.classList.toggle("err",bad);
- h.textContent=!raw?T("YouTube, Vimeo or a video file (.mp4, .webm, .ogg) on your own webspace. Only https links."):bad?T("Invalid link: only https links to YouTube, Vimeo or video files (.mp4, .webm, .ogg)."):T("Detected: {0}",vidName(v))+(v.start?" · "+T("starts at {0}",Math.floor(v.start/60)+":"+String(v.start%60).padStart(2,"0")):"");
+ h.textContent=!raw?T("YouTube, Vimeo, Twitch, Streamable or a video file (.mp4, .webm, .ogg) on your own webspace. Only https links."):bad?T("Invalid link: only https links to YouTube, Vimeo, Twitch, Streamable or video files (.mp4, .webm, .ogg)."):T("Detected: {0}",vidName(v))+(v.start?" · "+T("starts at {0}",Math.floor(v.start/60)+":"+String(v.start%60).padStart(2,"0")):"");
  const key=v?v.url:"";if(pv.dataset.k!==key){pv.dataset.k=key;pv.innerHTML=v?vidBox(v):""}}
 $("n-vid").addEventListener("input",vidForm);
 const rotsHtml=b=>b.rot.length?b.rot.map((r,i)=>`<div class="card rcard" style="margin-bottom:12px"><div class="row rc-h"><h3 style="margin:0">${esc(r.name)}</h3><div class="rc-r"><div class="dkb-slot"></div><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">${T("Practice")}</a></div></div>${i?"":'<div class="dkb-info"></div>'}<div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join(""):`<p class="meta">${T("No rotation entered.")}</p>`;
@@ -145,7 +161,9 @@ function renderDetail(id){
  <h2 class="dsec" id="ds-rot" style="margin-top:32px">${T("Rotations")}</h2>
  <div id="d-rots">${rotsHtml(b)}</div>
  ${vid?`<h2 class="dsec" id="ds-vid" style="margin-top:32px">${T("Video")}</h2><div class="card">${vidBox(vid)}</div>`:""}
- ${b.tipp?`<h2 class="dsec" id="ds-tip" style="margin-top:32px">${T("Explanation")}</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(b.tipp)}</p></div>`:""}`;
+ ${b.tipp?`<h2 class="dsec" id="ds-tip" style="margin-top:32px">${T("Explanation")}</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(b.tipp)}</p></div>`:""}
+ <div id="d-vg" class="d-vg"></div>`;
+ vgBuildBox(b);
  bindTr(document);
  $("dnav").onclick=e=>{const k=e.target.closest("[data-ds]")?.dataset.ds;if(k)dnavPin=k;if(k)$("ds-"+k)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};dnavUpd();
  if(b.rot.length)renderDkb(b);
