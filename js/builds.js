@@ -142,14 +142,16 @@ function renderDetail(id){
  const link=/^https:\/\//.test(b.link)?b.link:"",vid=parseVid(b.video);
  const dmode=`<div class="seg dmode" role="tablist">${[["",T("Details")],["/cs",T("Cheatsheet")]].map(([k,l])=>`<a role="tab" href="#build-${esc(b.id)}${k}" class="${(mode==="cs")===!!k?"on":""}" aria-selected="${(mode==="cs")===!!k}">${l}</a>`).join("")}</div>`;
  document.body.classList.toggle("csp",mode==="cs");
- if(mode==="cs"){$("v-detail").innerHTML=`<div class="dtop">${dmode}</div>`+csBar(b)+csWith(()=>csHtml(b));bindCs($("v-detail"),b);return}
+ const head=`<div class="dhead"><div class="dh-t"><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1><div class="dh-act">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener" title="${esc(T("Open in build planner"))}"><span>${T("Open in build planner")} </span><b class="pl-s">${T("Planner")} </b>↗</a>`:""}${mine?`<button type="button" id="d-edit" title="${esc(T("Edit build"))}" aria-label="${esc(T("Edit build"))}">${PEN_SVG}</button><button type="button" id="d-del" class="dng" title="${esc(T("Delete"))}" aria-label="${esc(T("Delete"))}">${BIN_SVG}</button>`:""}</div></div>
+ <div class="dh-meta"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> ${T("Source:")} ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:T("external")}`:`<span class="tag aut">${T("by {0}",esc(b.autor))}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></div>
+ <p class="small" id="d-msg" aria-live="polite"></p>`;
+ // Umschalter Details/Cheatsheet steht in beiden Ansichten an derselben Stelle (unter dem Kopf, links)
+ if(mode==="cs"){$("v-detail").innerHTML=head+csBar(b,dmode+'<span class="dsep" aria-hidden="true"></span>')+csWith(()=>csHtml(b));bindCs($("v-detail"),b);bindHead(b);return}
  const ps=bPaths(b),mx=ps.length>1;
  const rv=(g,v)=>v?`<div class="rollv">${GICO[g]}<b>${esc(GT(v))}</b></div>`:"",rl={w:rv("wa",b.roll.waffe),a:rv("ruestung",b.roll.ruestung)},rUsed={};
  const gsHtml=b.sets.map(x=>{const sd=SIDE(x.name),r=!rUsed[sd]&&rl[sd];if(r)rUsed[sd]=1;return `<div class="sl"><div class="row" style="justify-content:space-between"><b>${ico("set:"+x.name)}${esc(GT(x.name))}</b><span class="badge set">${T(x.teile==2?"2-pc":"4-pc")}</span></div><div class="meta">${setInfo(x.name,x.teile)}</div>${r?`<div class="s-att"><span class="meta">${T("Attunement (last value)")}</span>${r}</div>`:""}</div>`}).join("")
   +((rl.w&&!rUsed.w)||(rl.a&&!rUsed.a)?`<div class="sl"><span class="meta">${T("Attunement (last value)")}</span>${rUsed.w?"":rl.w}${rUsed.a?"":rl.a}</div>`:"")||`<p class="meta">${T("Nothing entered.")}</p>`;
- $("v-detail").innerHTML=`<div class="dhead"><div class="dh-t"><h1 class="d-ttl">${esc(b.titel)}${favBtn(b,"lg")}</h1><div class="dh-act">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener" title="${esc(T("Open in build planner"))}"><span>${T("Open in build planner")} </span><b class="pl-s">${T("Planner")} </b>↗</a>`:""}${mine?`<button type="button" id="d-edit" title="${esc(T("Edit build"))}" aria-label="${esc(T("Edit build"))}">${PEN_SVG}</button><button type="button" id="d-del" class="dng" title="${esc(T("Delete"))}" aria-label="${esc(T("Delete"))}">${BIN_SVG}</button>`:""}</div></div>
- <div class="dh-meta"><span class="meta">${b.quelle==="import"?`<span class="tag imp">Import</span> ${T("Source:")} ${/^https:\/\//.test(b.quelle_url)?`<a href="${esc(b.quelle_url)}" target="_blank" rel="noopener">${esc(new URL(b.quelle_url).hostname)}</a>`:T("external")}`:`<span class="tag aut">${T("by {0}",esc(b.autor))}</span>`} · Patch ${esc(b.patch)}</span>${b.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></div>
- <p class="small" id="d-msg" aria-live="polite"></p>
+ $("v-detail").innerHTML=`${head}
  <div class="dbar">${dmode}<span class="dsep" aria-hidden="true"></span><div class="dnav" id="dnav" role="navigation" aria-label="${esc(T("Jump to section"))}">${[["ma","Martial Art"],["gs","Gear-Sets"],["iw","Inner Ways"],["ms","Mystic Skills"],["st","Stats"],["rot",T("Rotations")],...(vid?[["vid",T("Video")]]:[]),...(b.tipp?[["tip",T("Explanation")]]:[])].map(([k,l])=>`<button type="button" data-ds="${k}">${l}</button>`).join("")}</div></div>
  <div class="two">
   <div class="card dsec" id="ds-ma"><h3>Martial Art</h3>${ps.length?`<div class="path">${pathsB(ps,1)}</div>`:""}${b.waffen.filter(Boolean).map((w,i)=>`<div class="sl"><span class="meta">${i?T("Second weapon"):T("Main weapon")}</span>${maI(w)||skI(w,"martial")?`<div class="maw">${maI(w,"mab")||skI(w,"martial")}<b>${esc(GT(w))}</b><span class="meta">${esc(GT(wTyp(w)))}</span></div>`:`<b>${wNm(w)}</b>`}${mx&&W2P[w]?`<div class="path wp">${pathB(W2P[w],1)}</div>`:""}</div>`).join("")}</div>
@@ -167,6 +169,9 @@ function renderDetail(id){
  bindTr(document);
  $("dnav").onclick=e=>{const k=e.target.closest("[data-ds]")?.dataset.ds;if(k)dnavPin=k;if(k)$("ds-"+k)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})};dnavUpd();
  if(b.rot.length)renderDkb(b);
+ bindHead(b);
+}
+function bindHead(b){
  $("d-edit")?.addEventListener("click",()=>{editId=b.id;location.hash="neu"});
  let armed=false;
  $("d-del")?.addEventListener("click",async()=>{
