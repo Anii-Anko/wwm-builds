@@ -172,7 +172,7 @@ ${x.beschreibung?`<p class="vg-ds">${esc(x.beschreibung)}</p>`:""}
 ${vgMine(x)||isAdmin?`<div class="row vg-act">${vgMine(x)?`<a class="btn sm" href="#videos/bearbeiten/${x.id}">${T("Edit")}</a>`:""}<button type="button" class="btn sm dng" id="vg-del" title="${esc(T(vgMine(x)?"Delete your video":"Delete video (admin)"))}">${T("Delete")}</button><span class="small" id="vg-dm" aria-live="polite"></span></div>`:""}
 <h3 class="vg-kh">${T("Comments")} <span id="vg-kn"></span></h3>
 <div id="vg-kl" class="vg-kl"><p class="small">${T("Loading comments …")}</p></div>
-<form id="vg-kf" class="vg-kf"><label for="vg-kt" class="vh">${T("Write a comment")}</label><textarea id="vg-kt" rows="2" maxlength="1000" required placeholder="${esc(T("Write a comment …"))}"></textarea><div class="row"><button type="submit" class="btn pri sm" id="vg-ks">${T("Send")}</button><span class="small" id="vg-km" aria-live="polite"></span></div></form></div>`;
+<form id="vg-kf" class="vg-kf"><label for="vg-kt" class="vh">${T("Write a comment")}</label><textarea id="vg-kt" rows="2" maxlength="1000" required placeholder="${esc(T("Write a comment …"))}"></textarea><div class="row"><button type="submit" class="btn pri sm" id="vg-ks">${T("Send")}</button>${EMO_BTN()}<span class="small" id="vg-km" aria-live="polite"></span></div></form></div>`;
  d.classList.remove("hide");document.body.classList.add("vg-open");
  $("vg-close").focus();
  $("vg-kf").addEventListener("submit",vgKSend);
