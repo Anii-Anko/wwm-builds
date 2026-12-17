@@ -49,8 +49,8 @@ function csKeys(){const v=csKPv(),cur=csKPcur();
  return `<span class="cs-keys"><label for="cs-kp">${T("Keys:")}</label> <select id="cs-kp" class="cs-kp" title="${esc(T("Only changes this view, not your active profile"))}">${kpOpts(v,cur)}</select><span class="cs-kn">${esc(csKPname(v))}</span></span>`}
 const DL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>',CPY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',PRN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="6"/></svg>';
 // Leiste über dem Cheatsheet: Bild, Drucken
-function csBar(b){
- return `<div class="cs-bar"><div class="cs-io"><button type="button" data-cs="png">${DL_SVG}<span>${T("Download image")}</span></button>${navigator.clipboard&&window.ClipboardItem?`<button type="button" data-cs="cimg">${CPY_SVG}<span>${T("Copy image")}</span></button>`:""}<button type="button" data-cs="print">${PRN_SVG}<span>${T("Print")}</span></button></div><p class="small cs-msg" aria-live="polite"></p></div>`}
+function csBar(b,pre=""){
+ return `<div class="cs-bar dbar">${pre}<div class="cs-io"><button type="button" data-cs="png">${DL_SVG}<span>${T("Download image")}</span></button>${navigator.clipboard&&window.ClipboardItem?`<button type="button" data-cs="cimg">${CPY_SVG}<span>${T("Copy image")}</span></button>`:""}<button type="button" data-cs="print">${PRN_SVG}<span>${T("Print")}</span></button></div><p class="small cs-msg" aria-live="polite"></p></div>`}
 // html-to-image erst beim ersten Export laden
 let h2i=null;
 const loadH2I=()=>h2i||(h2i=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js";s.onload=()=>window.htmlToImage?ok(window.htmlToImage):no(new Error("html-to-image"));s.onerror=()=>{h2i=null;no(new Error("html-to-image not reachable"))};document.head.append(s)}));
