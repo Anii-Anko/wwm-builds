@@ -220,9 +220,9 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .vg-w{position:relative;display:flex;min-width:0}.vg-w>a.card.vg-t{flex:1;min-width:0}
 .vg-pre{position:absolute;top:14px;right:14px;z-index:2;min-height:0;height:24px;padding:0 9px;gap:4px;border-radius:999px;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:600;justify-content:center}
 .vg-pre svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.vg-pre span:empty{display:none}
-.vg-pre:hover{background:var(--acc)}.vg-pre.ld svg.spin{animation:vgsp .9s linear infinite}.vg-pre.ok{background:#2f8a4f}
+.vg-pre:hover{background:var(--acc)}.vg-pre.ld svg.vg-spin{animation:vgsp .9s linear infinite}.vg-pre.ok{background:#2f8a4f}
 @keyframes vgsp{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.vg-pre.ld svg.spin{animation:none}}
+@media(prefers-reduced-motion:reduce){.vg-pre.ld svg.vg-spin{animation:none}}
 .vg-sm .vg-pre,.vg-t.sm+.vg-pre{top:12px;right:12px}
 .vg-pp{display:none;width:100%}.vg-pp.on{display:block}
 @media(max-width:560px){.vg-pre{top:11px;right:11px;height:21px;padding:0 7px;font-size:10.5px}.vg-pre svg{width:12px;height:12px}}
