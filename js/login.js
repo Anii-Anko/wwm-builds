@@ -7,7 +7,7 @@ matchMedia("(prefers-color-scheme: light)").addEventListener("change",e=>{let t=
 thmIcon();
 // Login
 const login=()=>{if(!sb)return;try{if(/^#(s\/|build-)/.test(location.hash))sessionStorage.setItem("wwm-next",location.hash)}catch(x){}return sb.auth.signInWithOAuth({provider:"discord",options:{scopes:"identify guilds",redirectTo:location.origin+location.pathname}})};
-const logout=async()=>{await stopOnline();await sb.auth.signOut()};
+const logout=async()=>{await stopOnline();await stopLive();await sb.auth.signOut()};
 // Wer gerade aktiv ist: Supabase Realtime Presence auf einem privaten Kanal (nur Mitglieder, nichts wird gespeichert)
 let onCh=null,onList=[],onErr="",onOk=false;
 async function startOnline(){
@@ -44,7 +44,7 @@ async function checkMember(session){
   const {data:m}=await sb.from("mitglieder").select("discord_name").eq("user_id",user.id).maybeSingle();
   member=!!m;if(m?.discord_name)dname=m.discord_name;
  }
- isAdmin=false;authReady=true;builds=[];favs=null;if(member){const {data:adm}=await sb.rpc("ist_admin");isAdmin=!!adm;await loadBuilds();await loadIcons();startOnline();loadKbRemote();loadPRots()}else{status("");stopOnline()}
+ isAdmin=false;authReady=true;builds=[];favs=null;if(member){const {data:adm}=await sb.rpc("ist_admin");isAdmin=!!adm;await loadBuilds();await loadIcons();startOnline();startLive();loadKbRemote();loadPRots()}else{status("");stopOnline();stopLive()}
  let nx=null;try{nx=member&&sessionStorage.getItem("wwm-next");if(nx)sessionStorage.removeItem("wwm-next")}catch(x){}
  if(nx&&location.hash!==nx)history.replaceState(null,"",nx);
  renderAuth();route();
