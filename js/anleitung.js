@@ -57,5 +57,5 @@ async function renderHelp(){const el=$("hl");
  if(hlSrc==null){hlBusy=hlBusy||hlLoad();const t=await hlBusy;hlBusy=null;if(t==null){el.innerHTML=`<h1>${T("Guide")}</h1><div class="card hl-err"><p>${T("The guide could not be loaded right now.")}</p><a class="btn" href="${HL_GH}" target="_blank" rel="noopener">${T("Open guide on GitHub")} ↗</a></div>`;return}hlSrc=t}
  if(location.hash!=="#anleitung")return;
  el.innerHTML=hlRender(hlSrc)}
-function hlGo(id){const el=document.getElementById("hl-"+id);if(!el)return;scrollTo({top:el.getBoundingClientRect().top+scrollY-document.querySelector("header").offsetHeight-12,behavior:"smooth"})}
+function hlGo(id){const el=document.getElementById("hl-"+id);if(!el)return;const tc=document.querySelector(".hl-toc");scrollTo({top:el.getBoundingClientRect().top+scrollY-document.querySelector("header").offsetHeight-(tc?tc.offsetHeight:0)-12,behavior:"smooth"})}
 $("hl").addEventListener("click",e=>{const a=e.target.closest("a[data-hl]");if(!a)return;e.preventDefault();hlGo(a.dataset.hl)});
