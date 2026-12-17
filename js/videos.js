@@ -31,7 +31,7 @@ function vgThumbHtml(x,v){const th=vgPv?(vgImgOk(x.bild)?x.bild:vgThumb(v)):"";
  const pic=th?`<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:vgPv&&v&&v.t==="file"?`<video preload="metadata" muted playsinline src="${esc(v.url)}#t=1" tabindex="-1"></video>`:"";
  return `<span class="vg-th${pic?" pic":""}">${pic}<span class="vg-pl">${PLAY_SVG}</span><span class="vg-src">${esc(v?vidName(v):T("Link"))}</span></span>`}
 function vgTile(x,small){const v=parseVid(x.url),b=vgBuild(x.build_id),n=vgCnt[x.id]||0;
- const nw=vgNew(x);return `<a class="card vg-t${small?" sm":""}${nw?" nw":""}" href="#videos/${x.id}" data-vg="${x.id}">${nw?`<span class="gs neu vg-nw" title="${esc(T("New video, not viewed yet"))}"><i></i>${T("New")}</span>`:""}${vgThumbHtml(x,v)}<b class="vg-tt">${esc(x.titel)}</b><span class="vg-m"><span>${esc(x.autor||"?")}</span><i>·</i><span>${vgDate(x.erstellt_am)}</span><span class="vg-kc" title="${esc(T(n===1?"{0} comment":"{0} comments",n))}">${TALK_SVG}${n}</span></span>${b&&!small?`<span class="vg-b">${esc(b.titel)}</span>`:""}</a>`}
+ const nw=vgNew(x);return `<div class="vg-w"><a class="card vg-t${small?" sm":""}${nw?" nw":""}" href="#videos/${x.id}" data-vg="${x.id}">${nw?`<span class="gs neu vg-nw" title="${esc(T("New video, not viewed yet"))}"><i></i>${T("New")}</span>`:""}${vgThumbHtml(x,v)}<b class="vg-tt">${esc(x.titel)}</b><span class="vg-m"><span>${esc(x.autor||"?")}</span><i>·</i><span>${vgDate(x.erstellt_am)}</span><span class="vg-kc" title="${esc(T(n===1?"{0} comment":"{0} comments",n))}">${TALK_SVG}${n}</span></span>${b&&!small?`<span class="vg-b">${esc(b.titel)}</span>`:""}</a>${v?vgPreBtn(x.id):""}</div>`}
 function renderVideos(sub){const w=$("v-videos");
  if(!w.dataset.ok){w.dataset.ok=1;w.innerHTML=`<div class="pghead"><h1>${T("Videos")}<small id="vg-cnt"></small></h1><div class="row"><button type="button" id="vg-all" class="hide">${T("Mark all as seen")}</button><a class="btn pri" href="#videos/neu">${T("+ Add video")}</a></div></div>
 <p class="meta vg-intro">${T("Clips and guides from the guild. Videos are only linked (YouTube, Vimeo, Twitch, Streamable or a video file on your own webspace), the site stores nothing but the link. A video only loads when you open it.")}</p>
@@ -94,35 +94,79 @@ async function vgSave(e){e.preventDefault();const url=$("vg-url").value.trim(),t
  const i=vgData.findIndex(v=>v.id===data.id);if(i>=0)vgData[i]=data;else vgData.unshift(data);
  vgEdit=null;$("vg-f").classList.add("hide");$("vg-msg").textContent="";
  history.replaceState(null,"","#videos");vgDraw();$("vg-msg2").textContent=T("Video saved.");vgOpen(data.id,true)}
+// Vorladen und Weiterschauen: Player liegen in einem festen Bereich des Dialogs (#vg-pool) und bleiben dort, auch wenn der Dialog zu ist.
+// Ein Iframe darf nie umgehängt werden (sonst lädt er neu), daher wird nur ein- und ausgeblendet. Max. VG_POOL Player gleichzeitig.
+// Videodatei: preload="auto", der Browser puffert sie. YouTube/Vimeo: Player lädt vor, beim Schließen wird pausiert (Weiterschauen an der Stelle).
+// Twitch/Streamable lassen sich von außen nicht pausieren: angesehen = beim Schließen entfernt, nur vorgeladen = bleibt.
+const vgPool=new Map(),VG_POOL=4;
+const VG_DL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',VG_OK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const vgCtl=v=>v.t==="yt"||v.t==="vimeo"||v.t==="file";
+function vgPreBtn(id){const p=vgPool.get(id),st=p?(p.ok?"ok":"ld"):"";
+ const t=st==="ok"?T("Preloaded, opens right away. Click to discard."):st==="ld"?T("Preloading …"):T("Preload video");
+ return `<button type="button" class="vg-pre${st?" "+st:""}" data-pre="${id}" title="${esc(t)}" aria-label="${esc(t)}">${st==="ok"?VG_OK_SVG:VG_DL_SVG}<span>${p&&p.pct!=null&&!p.ok?p.pct+"%":""}</span></button>`}
+function vgPreUpd(id){document.querySelectorAll(`[data-pre="${id}"]`).forEach(b=>{b.outerHTML=vgPreBtn(id)})}
+function vgBoxInit(){const d=$("vgdlg");if($("vg-pool"))return;
+ d.innerHTML=`<div class="vg-box"><button type="button" class="vg-x" id="vg-close" aria-label="${esc(T("Close"))}" title="${esc(T("Close (Esc)"))}">×</button><div class="vg-main" id="vg-pool"><div class="vid vg-pp vg-nolink"></div></div><div class="vg-side" id="vg-side"></div></div>`;
+ $("vg-close").onclick=()=>vgClose();d.onclick=e=>{if(e.target===d)vgClose()}}
+function vgSrcFor(v,auto){let u=vidSrc(v);if(!auto)u=u.replace(/autoplay=(1|true)/,v.t==="twc"||v.t==="twv"?"autoplay=false":"autoplay=0");
+ if(v.t==="yt")u+="&enablejsapi=1&origin="+encodeURIComponent(location.origin);if(v.t==="vimeo")u+="&api=1";return u}
+function vgPlayer(x,auto){let p=vgPool.get(x.id);if(p)return p;const v=parseVid(x.url);if(!v)return null;vgBoxInit();
+ const w=document.createElement("div");w.className="vid vg-pp";p={id:x.id,v,w,ok:false,pct:null,seen:false,at:Date.now()};
+ if(v.t==="file"){const el=document.createElement("video");el.controls=true;el.playsInline=true;el.preload="auto";
+  const upd=()=>{if(!el.duration||!isFinite(el.duration))return;let e=0;for(let i=0;i<el.buffered.length;i++)e=Math.max(e,el.buffered.end(i));const pct=Math.min(100,Math.round(e/el.duration*100));if(pct!==p.pct){p.pct=pct;if(pct>=99)p.ok=true;vgPreUpd(x.id)}};
+  el.addEventListener("progress",upd);el.addEventListener("canplaythrough",()=>{upd();if(!p.ok&&p.pct==null){p.ok=true;vgPreUpd(x.id)}});el.addEventListener("error",()=>{p.ok=true;vgPreUpd(x.id)});
+  el.src=v.url;if(auto)el.autoplay=true;w.append(el)}
+ else{const f=document.createElement("iframe");f.title=vidName(v)+" "+T("Video");
+  f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write; web-share");f.allowFullscreen=true;
+  f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox");
+  f.addEventListener("load",()=>{p.ok=true;vgPreUpd(x.id);if(v.t==="yt")vgCmd(p,"listening")});f.src=vgSrcFor(v,auto);w.append(f)}
+ $("vg-pool").append(w);vgPool.set(x.id,p);
+ // Älteste nicht sichtbare Player entfernen
+ const L=[...vgPool.values()].filter(q=>q.id!==vgCur?.id&&q.id!==x.id).sort((a,b)=>a.at-b.at);while(vgPool.size>VG_POOL&&L.length)vgDrop(L.shift().id);
+ return p}
+function vgDrop(id){const p=vgPool.get(id);if(!p)return;p.w.remove();vgPool.delete(id);vgPreUpd(id)}
+// Steuerung per postMessage (YouTube IFrame API, Vimeo Player API)
+function vgCmd(p,c){const f=p.w.querySelector("iframe"),el=p.w.querySelector("video");
+ if(el){if(c==="play")el.play().catch(()=>{});if(c==="pause")el.pause();return}
+ if(!f||!f.contentWindow)return;
+ if(p.v.t==="yt")f.contentWindow.postMessage(JSON.stringify(c==="listening"?{event:"listening",id:p.id}:{event:"command",func:c==="play"?"playVideo":"pauseVideo",args:[]}),"https://www.youtube-nocookie.com");
+ if(p.v.t==="vimeo"&&c!=="listening")f.contentWindow.postMessage(JSON.stringify({method:c}),"https://player.vimeo.com")}
+function vgPreload(id){const x=vgData&&vgData.find(v=>v.id===id);if(!x)return;const p=vgPool.get(id);
+ if(p){if(!p.ok)return;if(vgCur?.id!==id){vgDrop(id)}return}
+ vgPlayer(x,false);vgPreUpd(id)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(!b)return;e.preventDefault();e.stopPropagation();vgPreload(+b.dataset.pre)},true);
 // Große Ansicht als Dialog: Video links, rechts Infos und Kommentare (schmal: untereinander)
 function vgOpen(id,push){const x=vgData&&vgData.find(v=>v.id===id);
  if(!x){$("vg-msg2").textContent=T("Video not found. It may have been deleted.");history.replaceState(null,"","#videos");return}
  if(push){vgRet=null;history.pushState(null,"","#videos/"+id)}
- vgCur=x;vgMarkSeen(x);const v=parseVid(x.url),b=vgBuild(x.build_id),d=$("vgdlg");
- d.innerHTML=`<div class="vg-box"><button type="button" class="vg-x" id="vg-close" aria-label="${esc(T("Close"))}" title="${esc(T("Close (Esc)"))}">×</button>
-<div class="vg-main" id="vg-play">${v?vidBox(v):`<div class="vid"><a class="vid-load" href="${esc(/^https:\/\//.test(x.url)?x.url:"#videos")}" target="_blank" rel="noopener"><b>${T("Open video")} ↗</b></a></div>`}</div>
-<div class="vg-side"><h2 id="vgdlg-h">${esc(x.titel)}</h2>
+ vgCur=x;vgMarkSeen(x);const v=parseVid(x.url),b=vgBuild(x.build_id),d=$("vgdlg");vgBoxInit();
+ const old=vgPool.get(x.id),p=v?vgPlayer(x,true):null;if(p)p.at=Date.now();
+ vgPool.forEach(q=>q.w.classList.toggle("on",q===p));
+ const nl=$("vg-pool").querySelector(".vg-nolink");nl.classList.toggle("on",!p);nl.innerHTML=p?"":`<a class="vid-load" href="${esc(/^https:\/\//.test(x.url)?x.url:"#videos")}" target="_blank" rel="noopener"><b>${T("Open video")} ↗</b></a>`;
+ if(old&&p){if(vgCtl(p.v))vgCmd(p,"play")}
+ if(p)p.seen=true;
+ $("vg-side").innerHTML=`<h2 id="vgdlg-h">${esc(x.titel)}</h2>
 <p class="meta vg-by">${T("by {0}",esc(x.autor||"?"))} · ${vgDate(x.erstellt_am)}${v?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${T("Open on {0}",esc(vidName(v)))} ↗</a>`:""}</p>
 ${b?`<a class="tag vg-bl" href="#build-${esc(b.id)}">Build: ${esc(b.titel)}</a>`:""}
 ${x.beschreibung?`<p class="vg-ds">${esc(x.beschreibung)}</p>`:""}
 ${vgMine(x)||isAdmin?`<div class="row vg-act">${vgMine(x)?`<a class="btn sm" href="#videos/bearbeiten/${x.id}">${T("Edit")}</a>`:""}<button type="button" class="btn sm dng" id="vg-del" title="${esc(T(vgMine(x)?"Delete your video":"Delete video (admin)"))}">${T("Delete")}</button><span class="small" id="vg-dm" aria-live="polite"></span></div>`:""}
 <h3 class="vg-kh">${T("Comments")} <span id="vg-kn"></span></h3>
 <div id="vg-kl" class="vg-kl"><p class="small">${T("Loading comments …")}</p></div>
-<form id="vg-kf" class="vg-kf"><label for="vg-kt" class="vh">${T("Write a comment")}</label><textarea id="vg-kt" rows="2" maxlength="1000" required placeholder="${esc(T("Write a comment …"))}"></textarea><div class="row"><button type="submit" class="btn pri sm" id="vg-ks">${T("Send")}</button><span class="small" id="vg-km" aria-live="polite"></span></div></form></div></div>`;
+<form id="vg-kf" class="vg-kf"><label for="vg-kt" class="vh">${T("Write a comment")}</label><textarea id="vg-kt" rows="2" maxlength="1000" required placeholder="${esc(T("Write a comment …"))}"></textarea><div class="row"><button type="submit" class="btn pri sm" id="vg-ks">${T("Send")}</button><span class="small" id="vg-km" aria-live="polite"></span></div></form></div>`;
  d.classList.remove("hide");document.body.classList.add("vg-open");
- const btn=d.querySelector(".vid-load");if(btn&&btn.tagName==="BUTTON")vidLoad(btn);
- $("vg-close").onclick=()=>vgClose();$("vg-close").focus();
- d.onclick=e=>{if(e.target===d)vgClose()};
+ $("vg-close").focus();
  $("vg-kf").addEventListener("submit",vgKSend);
  $("vg-kt").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("vg-kf").requestSubmit()}});
  let armed=false;$("vg-del")?.addEventListener("click",async()=>{const bt=$("vg-del");
   if(!armed){armed=true;bt.textContent=T("Really delete?");$("vg-dm").textContent=T("Click again to delete permanently.");return}
   bt.disabled=true;const {data:del,error}=await sb.from("videos").delete().eq("id",x.id).select("id");bt.disabled=false;
   if(error||!del?.length){$("vg-dm").textContent=T("Delete failed: ")+(error?.message||T("not allowed"));return}
-  vgData=vgData.filter(y=>y.id!==x.id);delete vgCnt[x.id];vgClose();$("vg-msg2").textContent=T("Video deleted.")});
+  vgData=vgData.filter(y=>y.id!==x.id);delete vgCnt[x.id];vgClose();vgDrop(x.id);$("vg-msg2").textContent=T("Video deleted.")});
  vgKLoad(x.id)}
 function vgClose(silent){const d=$("vgdlg");if(!d||d.classList.contains("hide"))return;
- d.classList.add("hide");d.innerHTML="";document.body.classList.remove("vg-open");const id=vgCur?.id;vgCur=null;
+ const id=vgCur?.id,p=vgPool.get(id);
+ if(p){if(vgCtl(p.v))vgCmd(p,"pause");else if(p.seen)vgDrop(id);p&&p.w.classList.remove("on")}
+ d.classList.add("hide");$("vg-side").innerHTML="";document.body.classList.remove("vg-open");vgCur=null;if(id)vgPreUpd(id);
  if(silent)return;
  if(vgRet){const r=vgRet;vgRet=null;location.hash=r;return}
  history.replaceState(null,"","#videos");
