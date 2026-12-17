@@ -15,7 +15,7 @@ async function lvFeedback(full){
  if(!lvVis("feedback")){fbCount();return}
  const L=$("fb-list"),txt={},a=document.activeElement,af=a&&L.contains(a)?a.closest(".fb-kf")?.dataset.id:null,sel=af?[a.selectionStart,a.selectionEnd]:null,y=scrollY;
  L.querySelectorAll(".fb-kf").forEach(f=>{const v=f.querySelector("textarea")?.value;if(v)txt[f.dataset.id]=v});
- if(full)await loadFeedback();else{const [k,l]=await Promise.all([sb.from("feedback_kommentare").select("*").order("erstellt_am",{ascending:true}),sb.from("feedback_likes").select("feedback_id,user_id")]);if(!k.error)fbKom=k.data||[];if(!l.error)fbLikes=l.data||[];drawFeedback()}
+ if(full)await loadFeedback();else{const [k,l]=await Promise.all([sb.from("feedback_kommentare").select("*").order("erstellt_am",{ascending:true}),sb.from("feedback_likes").select("feedback_id,user_id")]);if(!k.error)fbKom=k.data||[];if(!l.error)fbLikes=l.data||[];fbBadge(fbUnread());drawFeedback()}
  L.querySelectorAll(".fb-kf").forEach(f=>{const t=f.querySelector("textarea");if(t&&txt[f.dataset.id])t.value=txt[f.dataset.id]});
  if(af){const t=L.querySelector(`.fb-kf[data-id="${af}"] textarea`);if(t){t.focus({preventScroll:true});try{t.setSelectionRange(...sel)}catch(e){}}}
  scrollTo(0,y)}
