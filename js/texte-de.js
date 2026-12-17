@@ -40,3 +40,4 @@ Object.assign(I18N_DE,{"Preview image (optional)":"Vorschaubild (optional)","Lin
 Object.assign(I18N_DE,{"{0} new video":"{0} neues Video","{0} new videos":"{0} neue Videos","New video, not viewed yet":"Neues Video, noch nicht angesehen","Mark all as seen":"Alle als gesehen markieren"});
 Object.assign(I18N_DE,{"Preloaded, opens right away. Click to discard.":"Vorgeladen, öffnet sofort. Klick verwirft es.","Preloading …":"Lädt vor …","Preload video":"Video vorladen"});
 Object.assign(I18N_DE,{"Preload video so it opens right away":"Video vorladen, damit es sofort startet","Ready":"Bereit","Loading":"Lädt","Preload":"Vorladen"});
+Object.assign(I18N_DE,{"The webhost does not allow loading the whole file, the browser only buffers part of it.":"Der Webhost erlaubt kein komplettes Vorladen, der Browser puffert nur einen Teil."});
