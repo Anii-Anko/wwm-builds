@@ -26,7 +26,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/meine-rotationen.js` | Private Rotationen: Liste, Editor-Kopf, Speichern, In Build übernehmen |
 | `js/formular-sets-stats.js` | Build-Formular: Attunement, Sets, Stats, Breakpoints/Special, empfohlene Belegung, Speichern |
 | `js/einstellungen.js` | Tastenbelegung, Erfassen, Controller, Gamepad, Belegungen anderer |
-| `js/trainer.js` | Trainer, Waffen-Icons, Schrittzeilen je Waffe |
+| `js/trainer.js` | Trainer, Waffen-Icons, Schrittzeilen je Waffe. Oben nur die Schritte (`fitTr` verkleinert sie, bis alles ins Fenster passt), Abschnitts-Erklärungen darunter (`#tr-notes`) |
 | `js/lexikon.js` | Lexikon-Daten (Waffen, Inner Ways, Tiers) und Anzeige |
 | `js/anleitung.js` | Anleitung (README.md als Markdown) |
 | `js/videos.js` | Videogalerie: Kacheln, große Ansicht mit Kommentaren (Dialog), Formular, Videos im Build. Tabellen `videos`/`video_kommentare` aus SQL-Update 30, Vorschaubild (`bild`) aus 31, Gesehen-Markierung `video_gesehen` aus 32 |

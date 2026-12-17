@@ -242,3 +242,7 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .bw-dh{margin:28px 0 12px}.bw-dh small{color:var(--mute);font-size:13px;font-weight:400}
 .n-bw{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 0 16px;border-radius:10px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent)}.n-bw>span{flex:1}
 .n-bw .vg-kd{font-size:20px;line-height:1;padding:2px 8px}
+/* Trainer: oben nur Icons (Erklärtexte stehen darunter in #tr-notes), manuelle Umbrüche aus, damit alles ins Fenster passt */
+#tr-steps .lbr{display:none}
+#tr-steps .rsec{margin-top:10px}#tr-steps .rsec:first-child{margin-top:0}#tr-steps .rsec-bd{padding:10px 14px}#tr-steps .wrows{gap:8px}#tr-steps .wrow>.steps{padding-top:6px}
+#tr-notes h2{margin-top:32px}#tr-notes .trn{margin-top:10px;padding:10px 14px;border:1px solid var(--line2);border-left:3px solid var(--line2);border-radius:10px;background:color-mix(in srgb,var(--card2) 55%,transparent)}#tr-notes .trn.loop{border-left-color:color-mix(in srgb,var(--acc2) 55%,transparent)}#tr-notes .trn>b{display:flex;align-items:center;gap:8px;font-size:15px}#tr-notes .secnote{margin:6px 0 0}
