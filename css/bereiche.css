@@ -140,7 +140,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 .cs-exp{position:fixed;left:-20000px;top:0;width:960px;pointer-events:none}.cs-exp .cs{width:960px;max-width:none;margin:0;box-shadow:none}
 @media(max-width:700px){.cs{padding:14px 12px 10px}.cs-g{grid-template-columns:minmax(0,1fr)}.cs-sec{grid-template-columns:minmax(0,1fr);gap:4px}.cs-io{margin-left:0}.dtop .dmode{margin-left:0}.cs-ws{gap:8px 14px}.cs-w .ico,.cs-w .wi{width:34px;height:34px}}
 @media(max-width:400px){.cs-tl{grid-template-columns:minmax(0,1fr)}}
-@media print{body.csp .cs-kp{display:none!important}body.csp .cs-kn{display:inline!important}body.csp header,body.csp .cs-bar,body.csp .dtop,body.csp .cs-join,body.csp #totop{display:none!important}body.csp main{padding:0}body.csp .cs{box-shadow:none;max-width:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body.csp .cs-kp{display:none!important}body.csp .cs-kn{display:inline!important}body.csp header,body.csp .cs-bar,body.csp .dtop,body.csp .dhead,body.csp #d-msg,body.csp .cs-join,body.csp #totop{display:none!important}body.csp main{padding:0}body.csp .cs{box-shadow:none;max-width:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* Controller-Belegung (Einstellungen, Symbole, Erfassen) */
 .devsel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--line)}.devsel .lxtabs,#lay-sel{margin:0}
 .devl,.kbp-l{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.devh{flex:1 1 260px}
