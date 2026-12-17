@@ -41,6 +41,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <a href="#builds">Builds<span id="b-n" class="navn hide"></span></a>
 <a href="#lexikon">Lexicon</a>
 <a href="#trainer">Trainer</a>
+<a href="#videos">Videos</a>
 <a href="#rotationen">My Rotations</a>
 <a href="#feedback">Feedback<span id="fb-n" class="navn hide" title="Open tickets (new or in progress)"></span></a>
 </nav>
@@ -88,6 +89,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 </div>
 </section>
 <section id="v-detail" class="hide"></section>
+<section id="v-videos" class="hide"></section>
 <section id="v-share" class="hide"></section>
 
 <section id="v-neu" class="hide">
@@ -129,7 +131,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <div class="card fs dsec" id="fs-tip"><h3>Explanation</h3>
 <label for="n-d">Tips and explanations for the build</label><textarea id="n-d" rows="5" placeholder="What matters? When to use which alternative?"></textarea>
 <label for="n-vid" style="margin-top:14px">Video (optional)</label><input id="n-vid" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtube.com/watch?v=… or https://…/video.mp4" aria-describedby="n-vid-h">
-<p class="small" id="n-vid-h" aria-live="polite">YouTube, Vimeo or a video file (.mp4, .webm, .ogg) on your own webspace. Only https links.</p><div id="n-vid-p"></div>
+<p class="small" id="n-vid-h" aria-live="polite">YouTube, Vimeo, Twitch, Streamable or a video file (.mp4, .webm, .ogg) on your own webspace. Only https links.</p><div id="n-vid-p"></div>
 </div>
 
 <div class="row"><button class="pri" type="submit" id="n-s">Save build</button><button type="button" id="n-x" class="hide">Cancel</button><span class="small" id="n-msg"></span></div>
@@ -243,6 +245,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 </section>
 
 </div></main>
+<div id="vgdlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="vgdlg-h"></div>
 <div id="msdlg" class="hide" role="dialog" aria-modal="true" aria-labelledby="msdlg-h"></div>
 <div id="pcap" class="hide" role="dialog" aria-modal="true" aria-label="Capture controller button"><div class="pcap-b"><b id="pcap-t">Press a button on your controller</b><span id="pcap-s">Or click the buttons here. Triggers and bumpers (LT, RT, LB, RB) can be combined with another button.</span><div id="pcap-g"></div><div class="pcap-f"><span id="pcap-v"></span><button type="button" id="pcap-ok" class="pri">Use</button><button type="button" id="pcap-x">Cancel</button></div></div></div>
 <div id="capov" class="hide" role="dialog" aria-label="Capture mouse button"><div><b>Now press a mouse button or scroll</b><span>Left, right, middle, mouse 4/5 or wheel. Esc cancels.</span></div></div>
@@ -268,6 +271,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <script defer src="js/trainer.js"></script>
 <script defer src="js/lexikon.js"></script>
 <script defer src="js/anleitung.js"></script>
+<script defer src="js/videos.js"></script>
 <script defer src="js/app.js"></script>
 </body>
 </html>

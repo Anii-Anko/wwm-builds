@@ -14,7 +14,7 @@ Seite: **https://anii-anko.github.io/wwm-builds/**
 - **Eintragen**: *+ Build eintragen*. Fast alles sind Auswahlfelder, kurze Hinweise stehen direkt im Formular.
 - **Cheatsheet**: Reiter *Cheatsheet* im Build zeigt nur die Eckdaten auf einen Blick. *Bild herunterladen* / *Bild kopieren* für Discord, *Drucken* geht auch.
 - **Link**: Einfach die Adresse aus der Browserzeile schicken (Build oder Cheatsheet). Sie funktioniert nur für angemeldete Gildenmitglieder; ohne Anmeldung erscheint die Anmeldeseite und danach die verlinkte Seite. Für Leute außerhalb der Gilde: *Bild herunterladen* oder *Bild kopieren*.
-- **Video**: Optional ein Link zu YouTube, Vimeo oder einer Videodatei (.mp4, .webm, .ogg) auf eigenem Webspace, nur https. Wird im Build eingebettet, YouTube/Vimeo erst nach Klick.
+- **Video**: Optional ein Link zu YouTube, Vimeo, Twitch, Streamable oder einer Videodatei (.mp4, .webm, .ogg) auf eigenem Webspace, nur https. Wird im Build eingebettet, YouTube/Vimeo erst nach Klick.
 - **Ändern**: Nur der Ersteller und Admins können einen Build bearbeiten oder löschen.
 
 ## Rotationen und Trainer
@@ -28,6 +28,14 @@ Seite: **https://anii-anko.github.io/wwm-builds/**
 
 ## Lexikon
 Gear-Sets, Weapons, Inner Ways und Mystic Skills mit Suche und Filter. Oben steht der Daten-Stand. Stimmt etwas nicht mehr, meldet **Wert veraltet?** es direkt im Feedback.
+
+## Videos
+
+Unter **Videos** sammelt die Gilde Clips und Anleitungen. Gespeichert wird nur der Link: YouTube (auch nicht gelistet), Vimeo, Twitch-Clips und -Videos, Streamable oder eine Videodatei (.mp4, .webm, .ogg) auf eigenem Webspace, nur https. Die Galerie zeigt kleine Kacheln, ein Klick öffnet das Video groß mit den Kommentaren daneben. Vorschaubilder von YouTube lädt die Seite nur, wenn du „Vorschaubilder zeigen“ einschaltest.
+
+- Ein Video kann an einen Build gehängt werden, es erscheint dann unten in der Build-Ansicht. Dort gibt es auch „+ Video hinzufügen“.
+- Eigene Videos kannst du bearbeiten und löschen, eigene Kommentare löschen. Die Betreiberin kann alle Videos und Kommentare löschen.
+- Manche Webhoster blockieren das Abspielen ihrer Dateien auf fremden Seiten. Teste dein Video nach dem Hinzufügen.
 
 ## Feedback
 Zwei Reiter: **Neues Feedback** zum Melden von Wünschen, Bugs und falschen Daten, **Eingereicht** mit allen Einträgen (Zahl = offene). Alle sehen alle Einträge, mit dem **Herz** zeigst du, was dir wichtig ist. Den Status setzt die Betreiberin. Du kannst bis zu 4 **Bilder** anhängen (oder einen Screenshot mit Strg+V einfügen), besonders hilfreich für neue Icons nach Spiel-Updates. Die Bilder siehst nur du und die Betreiberin. Eigene Einträge kannst du selbst löschen.
