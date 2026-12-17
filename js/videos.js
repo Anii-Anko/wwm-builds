@@ -99,7 +99,7 @@ async function vgSave(e){e.preventDefault();const url=$("vg-url").value.trim(),t
 // Videodatei: preload="auto", der Browser puffert sie. YouTube/Vimeo: Player lädt vor, beim Schließen wird pausiert (Weiterschauen an der Stelle).
 // Twitch/Streamable lassen sich von außen nicht pausieren: angesehen = beim Schließen entfernt, nur vorgeladen = bleibt.
 const vgPool=new Map(),VG_POOL=4;
-const VG_SPIN_SVG='<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"/></svg>',VG_OK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const VG_SPIN_SVG='<svg class="vg-spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"/></svg>',VG_OK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const vgCtl=v=>v.t==="yt"||v.t==="vimeo"||v.t==="file";
 function vgPreBtn(id){const p=vgPool.get(id),st=p?(p.ok?"ok":"ld"):"";
  const t=st==="ok"?T("Preloaded, opens right away. Click to discard."):st==="ld"?T("Preloading …"):T("Preload video so it opens right away");
