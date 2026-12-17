@@ -177,10 +177,11 @@ function bindHead(b){
  $("d-edit")?.addEventListener("click",()=>{editId=b.id;location.hash="neu"});
  let armed=false;
  $("d-del")?.addEventListener("click",async()=>{
-  if(!armed){armed=true;$("d-del").querySelector("span").textContent=T("Really delete?");$("d-msg").textContent=T("Click again to delete permanently.");return}
+  const btn=$("d-del");if(btn.disabled)return;
+  if(!armed){armed=true;btn.classList.add("arm");btn.title=T("Really delete?");btn.setAttribute("aria-label",btn.title);$("d-msg").textContent=T("Really delete?")+" "+T("Click again to delete permanently.");return}
+  btn.disabled=true;$("d-msg").textContent=T("One moment")+" …";
   const {data:del,error}=await sb.from("builds").delete().eq("id",b.id).select("id");
-  if(error){$("d-msg").textContent=T("Delete failed: ")+error.message;return}
-  if(!del?.length){$("d-msg").textContent=T("Delete not allowed: this is not your build.");return}
+  if(error||!del?.length){btn.disabled=false;$("d-msg").textContent=error?T("Delete failed: ")+error.message:T("Delete not allowed: this is not your build.");return}
   await loadBuilds();location.hash="builds";
  });
 }
