@@ -227,3 +227,4 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .vg-pp{display:none;width:100%}.vg-pp.on{display:block}
 @media(max-width:560px){.vg-pre{top:11px;right:11px;height:21px;padding:0 7px;font-size:10.5px}.vg-pre svg{width:12px;height:12px}}
 .vg-warm{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#ds-gs{container-type:inline-size}.gs-cols{display:grid;grid-template-columns:1fr}@container (min-width:520px){.gs-cols{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));column-gap:0}.gs-cols>.sl{grid-row:span 3;grid-template-rows:subgrid;align-content:start;border:0;padding:4px 20px}.gs-cols>.sl:first-child{padding-left:0}.gs-cols>.sl:last-child{padding-right:0}.gs-cols>.sl+.sl{border-left:1px solid var(--line)}.gs-cols .s-att{align-self:start}}
