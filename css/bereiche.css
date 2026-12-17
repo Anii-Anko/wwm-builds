@@ -216,3 +216,13 @@ body.vg-open{overflow:hidden}
 #vg-im.bad{outline:2px solid var(--hott);outline-offset:1px}#vg-im-h.err{color:var(--hott)}.vg-im-p:empty{display:none}.vg-im-p{margin-top:6px;font-size:13px;color:var(--hott)}.vg-im-p img{display:block;width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
 a.card.vg-t{position:relative}.vg-t .vg-nw{top:14px;left:14px;right:auto;z-index:1;padding:1px 8px 1px 6px;font-size:11px;line-height:16px}:root[data-style=ink] .vg-t .vg-nw{top:14px;right:auto;left:14px}
 a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
+/* Vorladen: Kachel-Hülle mit Knopf oben rechts auf dem Bild; Player-Pool im Dialog (nur der aktive sichtbar) */
+.vg-w{position:relative;display:flex;min-width:0}.vg-w>a.card.vg-t{flex:1;min-width:0}
+.vg-pre{position:absolute;top:14px;right:14px;z-index:2;min-height:0;height:28px;min-width:28px;padding:0 6px;gap:3px;border-radius:999px;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:600;justify-content:center}
+.vg-pre svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.vg-pre span:empty{display:none}
+.vg-pre:hover{background:var(--acc)}.vg-pre.ld svg{animation:vgpl 1.2s ease-in-out infinite}.vg-pre.ok{background:#2f8a4f}
+@keyframes vgpl{50%{transform:translateY(2px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.vg-pre.ld svg{animation:none}}
+.vg-sm .vg-pre,.vg-t.sm+.vg-pre{top:12px;right:12px}
+.vg-pp{display:none;width:100%}.vg-pp.on{display:block}
+@media(max-width:560px){.vg-pre{top:11px;right:11px;height:24px;min-width:24px}.vg-pre svg{width:13px;height:13px}}
