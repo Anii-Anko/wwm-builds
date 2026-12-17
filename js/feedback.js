@@ -4,10 +4,21 @@ const FBST=["neu","in Arbeit","erledigt"];
 // Feedback: gespeicherte Werte (Status/Kategorie) bleiben deutsch, Anzeige übersetzt
 const FBSTL={"neu":"New","in Arbeit":"In progress","erledigt":"Done"},FBKL={"Wunsch":"Request","Bug":"Bug","Daten fehlen/falsch":"Data missing/wrong","Sonstiges":"Other"};
 const fbSt=s=>T(FBSTL[s]||s),fbKat=k=>T(FBKL[k]||k);
-// Zähler offener Tickets (alles außer „erledigt“) am Menüpunkt Feedback
-function fbBadge(n){[$("fb-n"),$("fb-tn")].forEach(b=>{if(!b)return;b.textContent=n>99?"99+":String(n||0);b.classList.toggle("hide",!n);b.title=T(n===1?"{0} open ticket (new or in progress)":"{0} open tickets (new or in progress)",n)})}
+// Zähler ungelesener Einträge am Menüpunkt Feedback: neue offene Tickets und neue Kommentare anderer seit dem letzten Öffnen der Liste „Eingereicht“.
+// Gelesen-Stand pro Person im Browser (localStorage), als Zeitstempel des neuesten gesehenen Eintrags aus der Datenbank (keine Uhr-Abweichung).
+const fbSeenK=()=>"wwm-fb-seen-"+(user?.id||"");
+const fbSeenGet=()=>{try{return +localStorage.getItem(fbSeenK())||0}catch(e){return 0}};
+function fbBadge(n){[$("fb-n"),$("fb-tn")].forEach(b=>{if(!b)return;b.textContent=n>99?"99+":String(n||0);b.classList.toggle("hide",!n);b.title=T("{0} new",n)+" "+T("since your last visit")})}
+const fbListOpen=()=>!$("v-feedback").classList.contains("hide")&&!$("fb-p-liste").classList.contains("hide");
+// Ungelesen aus geladenen Daten; ist die Liste offen, gilt alles als gelesen
+function fbUnread(){if(!user)return 0;
+ if(fbListOpen()){const m=Math.max(0,...fbData.map(f=>tms(f.erstellt_am)),...(fbKom||[]).map(k=>tms(k.erstellt_am)));if(m>fbSeenGet())try{localStorage.setItem(fbSeenK(),String(m+1))}catch(e){}return 0}
+ const t=fbSeenGet(),ids=new Set(fbData.filter(f=>f.status!=="erledigt"&&f.user_id!==user.id&&tms(f.erstellt_am)>t).map(f=>f.id));
+ (fbKom||[]).forEach(k=>{if(k.user_id!==user.id&&tms(k.erstellt_am)>t)ids.add(k.feedback_id)});return ids.size}
 let fbCntAt=0;
-async function fbCount(){if(!sb||!user||!member)return;fbCntAt=Date.now();const {count,error}=await sb.from("feedback").select("id",{count:"exact",head:true}).neq("status","erledigt");if(!error)fbBadge(count||0)}
+async function fbCount(){if(!sb||!user||!member)return;fbCntAt=Date.now();const ab=new Date(fbSeenGet()).toISOString();
+ const [f,k]=await Promise.all([sb.from("feedback").select("id").neq("status","erledigt").neq("user_id",user.id).gt("erstellt_am",ab),sb.from("feedback_kommentare").select("feedback_id").neq("user_id",user.id).gt("erstellt_am",ab)]);
+ if(f.error)return;const ids=new Set(f.data.map(x=>x.id));if(!k.error)k.data.forEach(x=>ids.add(x.feedback_id));fbBadge(ids.size)}
 setInterval(()=>{if(!document.hidden)fbCount()},180000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-fbCntAt>60000)fbCount()});
 async function loadFeedback(){
@@ -18,9 +29,9 @@ async function loadFeedback(){
  fbData=data||[];
  const [lk,km]=await Promise.all([sb.from("feedback_likes").select("feedback_id,user_id"),sb.from("feedback_kommentare").select("*").order("erstellt_am",{ascending:true})]);
  fbKom=km.error?null:km.data||[];
- fbBadge(fbData.filter(f=>f.status!=="erledigt").length);fbLikes=lk.error?null:lk.data||[];$("fb-so-w").classList.toggle("hide",!fbLikes);
+ fbLikes=lk.error?null:lk.data||[];$("fb-so-w").classList.toggle("hide",!fbLikes);
  fbUrls={};const all=fbData.filter(f=>isAdmin||f.user_id===user?.id).flatMap(f=>f.bilder||[]);if(all.length){const {data:su}=await sb.storage.from(FBB).createSignedUrls(all,3600);(su||[]).forEach(x=>{if(x.signedUrl)fbUrls[x.path]=x.signedUrl})}
- drawFeedback()}
+ fbBadge(fbUnread());drawFeedback()}
 // Feedback-Bilder: privater Bucket, nur Admins sehen sie (Signed URLs). Claude holt sie beim Feedback-Lesen ab und löscht sie danach.
 const FBB="feedback-bilder",FBMAX=4,FBSIZE=20*1024*1024,FBTYPES=["image/png","image/jpeg","image/webp"];
 let fbUrls={},fbFiles=[];
@@ -77,7 +88,7 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
   b.disabled=true;const pics=(fbData.find(f=>f.id===id)?.bilder)||[];const {data:del,error}=await sb.from("feedback").delete().eq("id",id).select("id");if(!error&&del?.length&&pics.length)await sb.storage.from(FBB).remove(pics);b.disabled=false;delete b.dataset.arm;b.textContent=T("Delete");
   if(error){alertMsg(T("Delete failed: ")+error.message);return}
   if(!del?.length){alertMsg(T("Deleting not possible yet: database update 12 (delete feedback) has not been run."));return}
-  fbData=fbData.filter(f=>f.id!==id);if(fbKom)fbKom=fbKom.filter(k=>k.feedback_id!==id);if(fbLikes)fbLikes=fbLikes.filter(l=>l.feedback_id!==id);fbBadge(fbData.filter(f=>f.status!=="erledigt").length);drawFeedback();alertMsg(T("Ticket deleted."))});
+  fbData=fbData.filter(f=>f.id!==id);if(fbKom)fbKom=fbKom.filter(k=>k.feedback_id!==id);if(fbLikes)fbLikes=fbLikes.filter(l=>l.feedback_id!==id);fbBadge(fbUnread());drawFeedback();alertMsg(T("Ticket deleted."))});
  $("fb-list").querySelectorAll(".fb-k").forEach(d=>d.ontoggle=()=>{const id=+d.dataset.id;d.open?fbKOpen.add(id):fbKOpen.delete(id)});
  $("fb-list").querySelectorAll(".fb-kf").forEach(fm=>{const ta=fm.querySelector("textarea"),bt=fm.querySelector("button"),m=fm.querySelector(".fb-km");
   ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();fm.requestSubmit()}};
@@ -90,7 +101,7 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
   b.disabled=true;const id=+b.dataset.id;const {data:del,error}=await sb.from("feedback_kommentare").delete().eq("id",id).select("id");
   if(error||!del?.length){b.disabled=false;m.textContent=T("Delete failed: ")+(error?.message||T("not allowed"));return}
   fbKom=fbKom.filter(k=>k.id!==id);drawFeedback();alertMsg(T("Comment deleted."))});
- document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value;fbBadge(fbData.filter(f=>f.status!=="erledigt").length);s.className="fb-st st-"+FBST.indexOf(s.value)}});
+ document.querySelectorAll(".fb-st").forEach(s=>s.onchange=async()=>{const {error}=await sb.from("feedback").update({status:s.value}).eq("id",+s.dataset.id);if(error)alertMsg(error.message);else{const f=fbData.find(x=>x.id===+s.dataset.id);if(f)f.status=s.value;fbBadge(fbUnread());s.className="fb-st st-"+FBST.indexOf(s.value)}});
 }
 ["fb-q","fb-fk","fb-fa","fb-fs","fb-so"].forEach(id=>$(id).addEventListener("input",drawFeedback));
 const alertMsg=m=>{$("fb-msg").textContent=m;$("fb-msg2").textContent=m};
