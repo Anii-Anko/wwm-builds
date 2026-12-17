@@ -3,7 +3,7 @@
 // Ansichten: #videos (Galerie), #videos/neu bzw. #videos/neu/<build-id> (Formular), #videos/<id> (große Ansicht mit Kommentaren als Dialog)
 let vgData=null,vgCnt={},vgAt=0,vgErr="",vgEdit=null,vgCur=null,vgRet=null,vgKom=[];
 const VG_PV="wwm-vg-pv";
-let vgPv=(()=>{try{return localStorage.getItem(VG_PV)==="1"}catch(e){return false}})();
+let vgPv=(()=>{try{return localStorage.getItem(VG_PV)!=="0"}catch(e){return true}})();
 const vgThumb=v=>v&&v.t==="yt"?`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`:"";
 const vgMine=x=>!!(user&&x&&x.user_id===user.id);
 const vgDate=d=>new Date(d).toLocaleDateString(LOC,{dateStyle:"medium"});
@@ -16,8 +16,9 @@ async function vgLoad(force){if(!sb||!user||!member)return;if(vgData&&!force&&Da
  isAdmin=!!adm.data;
  if(v.error){vgErr=v.error.message;vgData=[];return}
  vgErr="";vgData=v.data||[];vgCnt={};(k.data||[]).forEach(r=>{vgCnt[r.video_id]=(vgCnt[r.video_id]||0)+1});vgAt=Date.now()}
-// Kachel: Vorschaubild nur, wenn man das will (YouTube-Bilder kommen von Google-Servern), sonst ruhige Fläche mit Plattform-Name
-function vgThumbHtml(x,v){const th=vgPv?vgThumb(v):"";
+// Kachel: eigenes Vorschaubild (Link) oder automatisch (YouTube-Bild, Einzelbild der Videodatei). Abschaltbar, dann ruhige Fläche mit Plattform-Name
+const vgImgOk=u=>/^https:\/\/\S+$/i.test(u||"")&&u.length<=500;
+function vgThumbHtml(x,v){const th=vgPv?(vgImgOk(x.bild)?x.bild:vgThumb(v)):"";
  const pic=th?`<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:vgPv&&v&&v.t==="file"?`<video preload="metadata" muted playsinline src="${esc(v.url)}#t=1" tabindex="-1"></video>`:"";
  return `<span class="vg-th${pic?" pic":""}">${pic}<span class="vg-pl">${PLAY_SVG}</span><span class="vg-src">${esc(v?vidName(v):T("Link"))}</span></span>`}
 function vgTile(x,small){const v=parseVid(x.url),b=vgBuild(x.build_id),n=vgCnt[x.id]||0;
@@ -29,15 +30,16 @@ function renderVideos(sub){const w=$("v-videos");
 <div><label for="vg-url">${T("Video link")}</label><input id="vg-url" type="url" inputmode="url" spellcheck="false" maxlength="500" required placeholder="https://youtu.be/… · https://clips.twitch.tv/… · https://…/video.mp4" aria-describedby="vg-url-h"><p class="small" id="vg-url-h" aria-live="polite"></p></div>
 <div class="two"><div><label for="vg-ti">${T("Title")}</label><input id="vg-ti" maxlength="100" required placeholder="${esc(T("e.g. Umbrella burst rotation in the raid"))}"></div>
 <div><label for="vg-bd">${T("Build (optional)")}</label><select id="vg-bd"></select></div></div>
+<div><label for="vg-im">${T("Preview image (optional)")}</label><input id="vg-im" type="url" inputmode="url" spellcheck="false" maxlength="500" placeholder="https://…/bild.jpg" aria-describedby="vg-im-h"><p class="small" id="vg-im-h">${T("Link to an image (https), e.g. a screenshot. Without it YouTube videos and video files get a preview automatically, Twitch, Vimeo and Streamable show a placeholder.")}</p><div id="vg-im-p" class="vg-im-p"></div></div>
 <div><label for="vg-ds">${T("Description (optional)")}</label><textarea id="vg-ds" rows="3" maxlength="1000" placeholder="${esc(T("What does the video show?"))}"></textarea></div>
 <div class="row"><button class="pri" type="submit" id="vg-s"></button><button type="button" id="vg-x">${T("Cancel")}</button><span class="small" id="vg-msg" aria-live="polite"></span></div></form>
 <div class="lxbar bbar vg-bar"><div class="filters"><div class="lxq"><label for="vg-q" class="vh">${T("Search")}</label><input id="vg-q" type="search" placeholder="${esc(T("Title, author, build …"))}"></div><div><label for="vg-fb" class="vh">Build</label><select id="vg-fb"></select></div><div><label for="vg-fa" class="vh">${T("From")}</label><select id="vg-fa"><option value="">${T("Everyone")}</option><option value="me">${T("Only mine")}</option></select></div></div>
-<button type="button" class="btn sm vg-pvb" id="vg-pv" aria-pressed="false" title="${esc(T("Thumbnails of YouTube videos are loaded from YouTube (Google) servers."))}"></button></div>
+<button type="button" class="btn sm vg-pvb" id="vg-pv" aria-pressed="false" title="${esc(T("Thumbnails are loaded from the video sites (e.g. YouTube) or from the linked image."))}"></button></div>
 <p class="small" id="vg-msg2" aria-live="polite"></p>
 <div class="vg-grid" id="vg-list"></div>`;
   $("vg-q").addEventListener("input",vgDraw);$("vg-fb").addEventListener("input",vgDraw);$("vg-fa").addEventListener("input",vgDraw);
   $("vg-pv").onclick=()=>{vgPv=!vgPv;try{localStorage.setItem(VG_PV,vgPv?"1":"0")}catch(e){}vgDraw()};
-  $("vg-url").addEventListener("input",vgUrlHint);
+  $("vg-url").addEventListener("input",vgUrlHint);$("vg-im").addEventListener("input",vgImHint);
   $("vg-x").onclick=()=>{location.hash="#videos"};
   $("vg-f").addEventListener("submit",vgSave);
   $("vg-list").addEventListener("click",vgTileClick)}
@@ -52,7 +54,7 @@ function vgDraw(){if(!vgData)return;const q=$("vg-q").value.trim().toLowerCase()
  $("vg-fb").closest("div").classList.toggle("hide",!withB.length);
  const L=vgData.filter(x=>(!fb||x.build_id===fb)&&(!fa||vgMine(x))&&(!q||(x.titel+" "+x.autor+" "+x.beschreibung+" "+(vgBuild(x.build_id)?.titel||"")).toLowerCase().includes(q)));
  const n=vgData.length;$("vg-cnt").textContent=n?(L.length<n?T("{0} of {1} videos",L.length,n):T(n===1?"{0} video":"{0} videos",n)):"";
- const pv=$("vg-pv");pv.setAttribute("aria-pressed",vgPv);pv.classList.toggle("on",vgPv);pv.textContent=vgPv?T("Thumbnails on"):T("Show thumbnails");
+ const pv=$("vg-pv");pv.setAttribute("aria-pressed",vgPv);pv.classList.toggle("on",vgPv);pv.textContent=vgPv?T("Hide thumbnails"):T("Show thumbnails");
  $("vg-list").innerHTML=vgErr?`<p class="meta">${T("Videos could not be loaded: ")}${esc(vgErr)}</p>`:L.length?L.map(x=>vgTile(x)).join(""):`<div class="card empty"><p class="meta">${n?T("No videos for this filter."):T("No videos yet. Add the first one!")}</p>${n?"":`<a class="btn pri" href="#videos/neu">${T("+ Add video")}</a>`}</div>`}
 function vgTileClick(e){const a=e.target.closest("[data-vg]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();vgOpen(+a.dataset.vg,true)}
 // Formular: neu (optional mit Build vorbelegt) oder eigenes Video bearbeiten
@@ -60,18 +62,21 @@ function vgForm(id,bid){const x=id?vgData.find(v=>v.id===id):null;
  if(id&&(!x||!vgMine(x))){$("vg-msg2").textContent=T("You can only edit your own videos.");return}
  vgEdit=x?x.id:null;const f=$("vg-f");f.classList.remove("hide");
  $("vg-fh").textContent=x?T("Edit video"):T("Add video");$("vg-s").textContent=x?T("Save"):T("Add video");$("vg-msg").textContent="";
- $("vg-url").value=x?.url||"";$("vg-ti").value=x?.titel||"";$("vg-ds").value=x?.beschreibung||"";
+ $("vg-url").value=x?.url||"";$("vg-ti").value=x?.titel||"";$("vg-ds").value=x?.beschreibung||"";$("vg-im").value=x?.bild||"";vgImHint();
  const sel=x?x.build_id:(bid&&vgBuild(bid)?bid:"");
  $("vg-bd").innerHTML=`<option value="">${T("No build")}</option>`+all().slice().sort((a,b)=>a.titel.localeCompare(b.titel)).map(b=>`<option value="${esc(b.id)}"${b.id===sel?" selected":""}>${esc(b.titel)}${b.quelle==="import"?"":" · "+esc(b.autor)}</option>`).join("");
  vgUrlHint();setTimeout(()=>{f.scrollIntoView({block:"nearest"});$(x?"vg-ti":"vg-url").focus()},0)}
+function vgImHint(){const el=$("vg-im"),raw=el.value.trim(),ok=!raw||vgImgOk(raw);el.classList.toggle("bad",!ok);$("vg-im-h").classList.toggle("err",!ok);
+ const p=$("vg-im-p");if(p.dataset.k!==raw){p.dataset.k=raw;p.innerHTML=raw&&ok?`<img src="${esc(raw)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=T('Image could not be loaded. Check the link.')">`:""}}
 function vgUrlHint(){const el=$("vg-url"),h=$("vg-url-h"),raw=el.value.trim(),v=parseVid(raw),bad=!!raw&&!v;
  el.classList.toggle("bad",bad);h.classList.toggle("err",bad);
  h.textContent=!raw?T("YouTube (also unlisted), Vimeo, Twitch clip or video, Streamable, or a video file (.mp4, .webm, .ogg) on your own webspace. Only https links."):bad?T("Invalid link: only https links to YouTube, Vimeo, Twitch, Streamable or video files (.mp4, .webm, .ogg)."):T("Detected: {0}",vidName(v))+(v.t==="file"?" · "+T("Some webhosts block playback on other sites. Test the video after adding it."):"")}
-async function vgSave(e){e.preventDefault();const url=$("vg-url").value.trim(),titel=$("vg-ti").value.trim(),beschreibung=$("vg-ds").value.trim(),build_id=$("vg-bd").value||null;
+async function vgSave(e){e.preventDefault();const url=$("vg-url").value.trim(),titel=$("vg-ti").value.trim(),beschreibung=$("vg-ds").value.trim(),build_id=$("vg-bd").value||null,bild=$("vg-im").value.trim();
  if(!parseVid(url)){$("vg-msg").textContent=T("The video link is invalid. Please fix it.");$("vg-url").focus();return}
  if(!titel){$("vg-ti").focus();return}
+ if(bild&&!vgImgOk(bild)){$("vg-msg").textContent=T("The preview image link is invalid. Please fix or clear it.");$("vg-im").focus();return}
  $("vg-s").disabled=true;$("vg-msg").textContent=T("Saving …");
- const row={url,titel,beschreibung,build_id};
+ const row={url,titel,beschreibung,build_id,bild};
  const {data,error}=vgEdit?await sb.from("videos").update(row).eq("id",vgEdit).select().maybeSingle():await sb.from("videos").insert(row).select().single();
  $("vg-s").disabled=false;
  if(error||!data){$("vg-msg").textContent=T("Saving failed: ")+(error?.message||T("not allowed"));return}
