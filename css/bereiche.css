@@ -228,3 +228,12 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 @media(max-width:560px){.vg-pre{top:11px;right:11px;height:21px;padding:0 7px;font-size:10.5px}.vg-pre svg{width:12px;height:12px}}
 .vg-warm{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 #ds-gs{container-type:inline-size}.gs-cols{display:grid;grid-template-columns:1fr}@container (min-width:520px){.gs-cols{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));column-gap:0}.gs-cols>.sl{grid-row:span 3;grid-template-rows:subgrid;align-content:start;border:0;padding:4px 20px}.gs-cols>.sl:first-child{padding-left:0}.gs-cols>.sl:last-child{padding-right:0}.gs-cols>.sl+.sl{border-left:1px solid var(--line)}.gs-cols .s-att{align-self:start}}
+/* Build-Wünsche (wuensche.js) */
+.bw{margin:0 0 22px}.bw-box{padding:14px 18px}
+.bw-box summary{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.bw-box summary small{color:var(--mute);font-size:13px}.bw-sub{margin-left:auto}
+.bw-f{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:12px;margin-top:14px;align-items:start}.bw-f .row{grid-column:1/-1}
+@media(max-width:620px){.bw-f{grid-template-columns:1fr}}
+.bw-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}
+.bw-i{padding:10px 12px;border-radius:10px;background:var(--sunk);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}.bw-i.own{border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
+.bw-h{display:flex;align-items:center;gap:8px}.bw-h .path{font-size:14px;font-weight:600}
+.bw-i p{margin:0;white-space:pre-line;font-size:14px;overflow-wrap:anywhere}

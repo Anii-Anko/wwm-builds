@@ -56,7 +56,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <section id="v-gate" class="gate"></section>
 
 <section id="v-builds" class="hide">
-<div class="pghead"><h1>Builds<small id="b-cnt"></small></h1><div class="row"><button id="gs-all" class="hide" type="button">Mark all as read</button><a class="btn pri" href="#neu">+ Add build</a></div></div>
+<div class="pghead"><h1>Builds<small id="b-cnt"></small></h1><div class="row"><button id="gs-all" class="hide" type="button">Mark all as read</button><button type="button" class="btn" id="bw-add">+ Add wish</button><a class="btn pri" href="#neu">+ Add build</a></div></div>
 <div class="lxbar bbar">
 <div class="seg lxtabs bfav hide" id="b-tabs" role="tablist" aria-label="Builds"><button type="button" role="tab" data-fv="0" class="on" aria-selected="true">All builds</button><button type="button" role="tab" data-fv="1" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Favorites<span id="fav-n"></span></button></div>
 <div class="filters">
@@ -66,6 +66,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <div><label for="fs" class="vh">Source</label><select id="fs"><option value="">All sources</option><option value="import">Import</option><option value="spieler">Players</option></select></div>
 </div>
 </div>
+<div id="bw" class="bw hide"></div>
 <div class="grid" id="list"></div>
 </section>
 <section id="v-feedback" class="hide">
@@ -262,6 +263,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <script defer src="js/login.js"></script>
 <script defer src="js/spieldaten.js"></script>
 <script defer src="js/builds.js"></script>
+<script defer src="js/wuensche.js"></script>
 <script defer src="js/cheatsheet.js"></script>
 <script defer src="js/formular.js"></script>
 <script defer src="js/rotation-editor.js"></script>
