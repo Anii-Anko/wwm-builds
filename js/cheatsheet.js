@@ -54,9 +54,16 @@ function csBar(b,pre=""){
 // html-to-image erst beim ersten Export laden
 let h2i=null;
 const loadH2I=()=>h2i||(h2i=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js";s.onload=()=>window.htmlToImage?ok(window.htmlToImage):no(new Error("html-to-image"));s.onerror=()=>{h2i=null;no(new Error("html-to-image not reachable"))};document.head.append(s)}));
+// Google-Fonts fürs Bild selbst einbetten (html-to-image kann die fremden Stylesheets nicht lesen, sonst Ersatzschrift und Text rutscht aus den Boxen)
+let csFE=null;
+const csFonts=()=>csFE||(csFE=(async()=>{const toData=u=>fetch(u).then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)}));
+ const css=await Promise.all([...document.querySelectorAll('link[rel=stylesheet][href^="https://fonts.googleapis.com/"]')].map(l=>fetch(l.href).then(r=>r.text()).catch(()=>"")));
+ const blocks=css.join("\n").split(/(?=\/\*[^*]*\*\/\s*@font-face)|(?=@font-face)/).filter(b=>b.includes("@font-face")&&(!/^\/\*/.test(b.trim())||/^\/\*\s*(latin|latin-ext)\s*\*\//.test(b.trim())));
+ const out=await Promise.all(blocks.map(async b=>{const m=/url\((https:[^)]+)\)/.exec(b);if(!m)return b;try{return b.replace(m[1],await toData(m[1]))}catch{return ""}}));
+ return out.join("\n")})().catch(()=>{csFE=null;return ""}));
 // Bild in fester Breite (960 px, 2x) im aktuellen Hell/Dunkel-Look
 async function csBlob(el){const lib=await loadH2I();const box=document.createElement("div");box.className="cs-exp";const c=el.cloneNode(true);box.append(c);document.body.append(box);
- try{c.querySelectorAll("svg, svg *").forEach(n=>{const cs=getComputedStyle(n);for(const k of ["fill","stroke","stroke-width","opacity","color"])n.style.setProperty(k,cs.getPropertyValue(k))});await document.fonts.ready;const bg=getComputedStyle(document.body).backgroundColor;const o={pixelRatio:2,backgroundColor:bg,width:c.offsetWidth,height:c.offsetHeight};await lib.toBlob(c,o);return await lib.toBlob(c,o)}finally{box.remove()}}
+ try{c.querySelectorAll("svg, svg *").forEach(n=>{const cs=getComputedStyle(n);for(const k of ["fill","stroke","stroke-width","opacity","color"])n.style.setProperty(k,cs.getPropertyValue(k))});await document.fonts.ready;const bg=getComputedStyle(document.body).backgroundColor;const o={pixelRatio:2,backgroundColor:bg,width:c.offsetWidth,height:c.offsetHeight};const fe=await csFonts();if(fe)o.fontEmbedCSS=fe;await lib.toBlob(c,o);return await lib.toBlob(c,o)}finally{box.remove()}}
 const csFile=b=>(String(b.titel||"build").replace(/[^\w\-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"build")+"-cheatsheet.png";
 function bindCs(root,b){const msg=t=>{const m=root.querySelector(".cs-msg");if(m)m.textContent=t};
  const kp=root.querySelector(".cs-kp");if(kp)kp.onchange=()=>{csKP=kp.value;root.querySelector(".cs").outerHTML=csWith(()=>csHtml(b));bindCs(root,b);root.querySelector(".cs-kp")?.focus()};
