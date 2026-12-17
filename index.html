@@ -58,8 +58,8 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <section id="v-builds" class="hide">
 <div class="pghead"><h1>Builds<small id="b-cnt"></small></h1><div class="row"><button id="gs-all" class="hide" type="button">Mark all as read</button><button type="button" class="btn" id="bw-add">+ Add wish</button><a class="btn pri" href="#neu">+ Add build</a></div></div>
 <div class="lxbar bbar">
-<div class="seg lxtabs bfav hide" id="b-tabs" role="tablist" aria-label="Builds"><button type="button" role="tab" data-fv="0" class="on" aria-selected="true">All builds</button><button type="button" role="tab" data-fv="1" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Favorites<span id="fav-n"></span></button></div>
-<div class="filters">
+<div class="seg lxtabs bfav hide" id="b-tabs" role="tablist" aria-label="Builds"><button type="button" role="tab" data-fv="0" class="on" aria-selected="true">All builds</button><button type="button" role="tab" data-fv="1" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Favorites<span id="fav-n"></span></button><button type="button" role="tab" data-fv="w" aria-selected="false">Wishes<span id="bw-n"></span></button></div>
+<div class="filters" id="b-filters">
 <div class="lxq"><label for="q" class="vh">Search</label><input id="q" type="search" placeholder="Title, author, weapon …"></div>
 <div><label for="fp" class="vh">Martial Path</label><select id="fp"></select></div>
 <div><label for="ft" class="vh">Tag</label><select id="ft"></select></div>
@@ -95,6 +95,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 
 <section id="v-neu" class="hide">
 <h1 id="n-h">Add build</h1>
+<div id="n-bw" class="n-bw hide"></div>
 <div id="n-gate" class="card"></div>
 <form class="form hide" id="nf">
 <div class="dbar fbar"><div class="dnav" id="fnav" role="navigation" aria-label="Jump to section"><button type="button" data-ds="gd">Basics</button><button type="button" data-ds="ma">Martial Art</button><button type="button" data-ds="iw">Inner Ways</button><button type="button" data-ds="ms">Mystic Skills</button><button type="button" data-ds="gs">Gear-Sets</button><button type="button" data-ds="st">Stats</button><button type="button" data-ds="kb">Key bindings</button><button type="button" data-ds="rot">Rotations</button><button type="button" data-ds="tip">Explanation</button></div><div id="fsave"><span id="fsave-msg" role="status" aria-live="polite"></span><button type="button" class="pri" id="fsave-b" title="Save build (Ctrl+S)" aria-label="Save build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="6" rx="1"/></svg><span>Save build</span></button></div></div>

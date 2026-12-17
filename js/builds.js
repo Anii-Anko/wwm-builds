@@ -3,6 +3,8 @@
 $("fp").innerHTML=`<option value="">${T("All Martial Paths")}</option>`+PATHS.map(p=>opt(p)).join("");
 $("ft").innerHTML=`<option value="">${T("All tags")}</option>`+TAGS.map(t=>opt(t)).join("");
 function renderList(){
+ bwTabUpd();if(wishTab){renderWishes();return}
+ bwLoad().then(bwCnt);
  const q=$("q").value.toLowerCase(),p=$("fp").value,t=$("ft").value,s=$("fs").value;
  const fv=favTab&&favs;
  const r=all().filter(b=>(!fv||favs.has(b.id))&&(!p||bPaths(b).includes(p))&&(!s||(s==="import")===(b.quelle==="import"))&&(!t||b.tags.includes(t))&&(!q||(b.titel+" "+b.autor+" "+bPaths(b).join(" ")+" "+b.waffen.join(" ")).toLowerCase().includes(q)));
