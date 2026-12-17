@@ -226,3 +226,4 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .vg-sm .vg-pre,.vg-t.sm+.vg-pre{top:12px;right:12px}
 .vg-pp{display:none;width:100%}.vg-pp.on{display:block}
 @media(max-width:560px){.vg-pre{top:11px;right:11px;height:21px;padding:0 7px;font-size:10.5px}.vg-pre svg{width:12px;height:12px}}
+.vg-warm{position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none}

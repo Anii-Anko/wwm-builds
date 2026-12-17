@@ -102,7 +102,7 @@ const vgPool=new Map(),VG_POOL=4;
 const VG_SPIN_SVG='<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"/></svg>',VG_OK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const vgCtl=v=>v.t==="yt"||v.t==="vimeo"||v.t==="file";
 function vgPreBtn(id){const p=vgPool.get(id),st=p?(p.ok?"ok":"ld"):"";
- const t=st==="ok"?T("Preloaded, opens right away. Click to discard."):st==="ld"?(p.cors?T("The webhost does not allow loading the whole file, the browser only buffers part of it."):T("Preloading …")):T("Preload video so it opens right away");
+ const t=st==="ok"?T("Preloaded, opens right away. Click to discard."):st==="ld"?T("Preloading …"):T("Preload video so it opens right away");
  const lab=st==="ok"?T("Ready"):st==="ld"?(p.pct!=null?p.pct+"%":T("Loading")):T("Preload");
  return `<button type="button" class="vg-pre${st?" "+st:""}" data-pre="${id}" title="${esc(t)}" aria-label="${esc(t)}">${st==="ok"?VG_OK_SVG:st==="ld"?VG_SPIN_SVG:""}<span>${esc(lab)}</span></button>`}
 function vgPreUpd(id){document.querySelectorAll(`[data-pre="${id}"]`).forEach(b=>{b.outerHTML=vgPreBtn(id)})}
@@ -115,7 +115,7 @@ function vgPlayer(x,auto){let p=vgPool.get(x.id);if(p)return p;const v=parseVid(
  const w=document.createElement("div");w.className="vid vg-pp";p={id:x.id,v,w,ok:false,pct:null,seen:false,at:Date.now()};
  if(v.t==="file"){const el=document.createElement("video");el.controls=true;el.playsInline=true;el.preload=auto?"auto":"metadata";
   // Browser puffern pausierte Videos nur ein Stück (Chrome z. B. ein paar MB). Fürs Vorladen daher die ganze Datei holen (braucht CORS beim Webhost), sonst preload="auto" als Notlösung
-  const upd=()=>{if(p.blob!=null||!el.duration||!isFinite(el.duration))return;let e=0;for(let i=0;i<el.buffered.length;i++)e=Math.max(e,el.buffered.end(i));const pct=Math.min(100,Math.round(e/el.duration*100));if(pct!==p.pct){p.pct=pct;if(pct>=99)p.ok=true;vgPreUpd(x.id)}};
+  const upd=()=>{if(p.blob!=null||p.cors||!el.duration||!isFinite(el.duration))return;let e=0;for(let i=0;i<el.buffered.length;i++)e=Math.max(e,el.buffered.end(i));const pct=Math.min(100,Math.round(e/el.duration*100));if(pct!==p.pct){p.pct=pct;if(pct>=99)p.ok=true;vgPreUpd(x.id)}};
   el.addEventListener("progress",upd);el.addEventListener("error",()=>{if(p.blob==null){p.ok=true;vgPreUpd(x.id)}});
   el.src=v.url;if(auto)el.autoplay=true;w.append(el);
   if(!auto)vgFetchFile(p,el)}
@@ -134,8 +134,17 @@ async function vgFetchFile(p,el){const ac=new AbortController();p.ac=ac;p.blob="
   const url=URL.createObjectURL(new Blob(parts,{type:r.headers.get("content-type")||"video/mp4"}));p.blob=url;
   const t=el.currentTime,pl=!el.paused;el.preload="auto";el.src=url;if(t)el.currentTime=t;if(pl)el.play().catch(()=>{});
   p.ok=true;p.pct=100;vgPreUpd(p.id)}
- catch(e){if(ac.signal.aborted)return;p.blob=null;p.cors=true;el.preload="auto";el.addEventListener("canplaythrough",()=>{if(!p.ok){p.ok=true;vgPreUpd(p.id)}});el.load();vgPreUpd(p.id)}}
-function vgDrop(id){const p=vgPool.get(id);if(!p)return;p.ac?.abort();if(p.blob)URL.revokeObjectURL(p.blob);p.w.remove();vgPool.delete(id);vgPreUpd(id)}
+ catch(e){if(ac.signal.aborted)return;p.blob=null;p.cors=true;vgWarm(p,el)}}
+// Ohne CORS: ein zweites, unsichtbares und stummes Video spielt die Datei im Schnelldurchlauf (16x) einmal durch.
+// Der Browser legt die geladenen Stücke in seinen HTTP-Cache, das sichtbare Video holt sie danach von dort. Klappt bei Hostern, die Caching erlauben (fast alle statischen Dateien).
+function vgWarm(p,el){const wv=document.createElement("video");wv.muted=true;wv.playsInline=true;wv.preload="auto";wv.setAttribute("aria-hidden","true");wv.className="vg-warm";p.warm=wv;
+ const fin=()=>{if(p.ok)return;p.ok=true;p.pct=100;wv.pause();wv.removeAttribute("src");wv.load();wv.remove();p.warm=null;el.preload="auto";vgPreUpd(p.id)};
+ const upd=()=>{if(!wv.duration||!isFinite(wv.duration))return;let e=wv.currentTime;for(let i=0;i<wv.buffered.length;i++)e=Math.max(e,wv.buffered.end(i));const pct=Math.min(99,Math.floor(e/wv.duration*100));if(pct!==p.pct){p.pct=pct;vgPreUpd(p.id)}if(e>=wv.duration-.3)fin()};
+ wv.addEventListener("loadedmetadata",()=>{wv.playbackRate=16;wv.play().catch(()=>{el.preload="auto";el.load()})});
+ ["progress","timeupdate"].forEach(t=>wv.addEventListener(t,upd));wv.addEventListener("ended",fin);
+ wv.addEventListener("error",()=>{if(!p.ok){p.ok=true;wv.remove();p.warm=null;el.preload="auto";el.load();vgPreUpd(p.id)}});
+ wv.src=p.v.url;document.body.append(wv)}
+function vgDrop(id){const p=vgPool.get(id);if(!p)return;p.ac?.abort();if(p.warm){p.warm.pause();p.warm.remove()}if(p.blob)URL.revokeObjectURL(p.blob);p.w.remove();vgPool.delete(id);vgPreUpd(id)}
 // Steuerung per postMessage (YouTube IFrame API, Vimeo Player API)
 function vgCmd(p,c){const f=p.w.querySelector("iframe"),el=p.w.querySelector("video");
  if(el){if(c==="play")el.play().catch(()=>{});if(c==="pause")el.pause();return}
