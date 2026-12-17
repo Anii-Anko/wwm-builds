@@ -18,7 +18,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/feedback.js` | Feedback (Status, Zähler, Bilder, Liste), Icons laden |
 | `js/login.js` | Hell/Dunkel, Login, Online-Anzeige, Mitgliedsprüfung, Zugangsseite |
 | `js/spieldaten.js` | Waffen, Sets, Stat-Pools, Substats, Attunement |
-| `js/builds.js` | Build-Liste, Build-Ansicht, Mystic Skills, Path-Abzeichen, Video |
+| `js/builds.js` | Build-Liste, Build-Ansicht, Mystic Skills, Path-Abzeichen, Video-Links (`parseVid`: YouTube, Vimeo, Twitch, Streamable, Dateien) |
 | `js/cheatsheet.js` | Cheatsheet, Tastenprofil-Auswahl, Bild-Export, alte Teilen-Links |
 | `js/formular.js` | Build-Formular: Inner-Way-Tier, Mystic-Slots, Path |
 | `js/rotation-editor.js` | Rotations-Editor (Aktionsleiste, Abschnitte, Schritte) |
@@ -28,6 +28,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/trainer.js` | Trainer, Waffen-Icons, Schrittzeilen je Waffe |
 | `js/lexikon.js` | Lexikon-Daten (Waffen, Inner Ways, Tiers) und Anzeige |
 | `js/anleitung.js` | Anleitung (README.md als Markdown) |
+| `js/videos.js` | Videogalerie: Kacheln, große Ansicht mit Kommentaren (Dialog), Formular, Videos im Build. Tabellen `videos`/`video_kommentare` aus SQL-Update 30 |
 | `js/app.js` | Sprungleiste, Nach-oben, Speichern-Button, `route()`, Tabs, Icon-Dropdowns, Start. Lädt zuletzt |
 | `img/` | Favicon, App-Symbole (风-Siegel) und Link-Vorschaubild `vorschau.png` (1200×630), eingebunden im `<head>` von `index.html` |
 

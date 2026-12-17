@@ -27,20 +27,22 @@ function route(){setTimeout(gpWatch,0);
  const shm=/^#s\/([0-9a-f]{32})$/.exec(location.hash);
  $("v-share").classList.toggle("hide",!(shm&&ok));
  {document.body.classList.remove("csp");if(document.title!=="Moonflower Builds · WWM")document.title="Moonflower Builds · WWM"}
- if(shm&&ok){$("nav").classList.remove("hide");$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");renderShare(shm[1]);return}
+ if(shm&&ok){$("nav").classList.remove("hide");$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderShare(shm[1]);return}
  $("nav").classList.toggle("hide",!ok);
  $("v-gate").classList.toggle("hide",ok);
  $("v-anleitung").classList.toggle("hide",location.hash!=="#anleitung");
  $("help-b0").classList.toggle("on",location.hash==="#anleitung");$("help-b")?.classList.toggle("on",location.hash==="#anleitung");
- if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");renderHelp();return}
- if(!ok){["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
+ if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderHelp();return}
+ if(!ok){vgClose(true);["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
  const h=location.hash.slice(1)||"builds";
- const v=h.startsWith("build-")?"detail":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":h.startsWith("feedback/")?"feedback":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen"].includes(h)?h:"builds";
- ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+ const v=h.startsWith("build-")?"detail":h==="videos"||h.startsWith("videos/")?"videos":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":h.startsWith("feedback/")?"feedback":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos"].includes(h)?h:"builds";
+ ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
  $("set-b")?.classList.toggle("on",v==="einstellungen");
  cap=null;on=false;held=null;goBtn();$("capov").classList.add("hide");
  if(v!=="neu"&&v!=="detail")editId=null;
+ if(v!=="videos")vgClose(true);
+ if(v==="videos")renderVideos(h.slice(7));
  if(v==="builds")renderList();
  if(v==="detail")renderDetail(h.slice(6));
  if(v==="neu"){renderForm();dnavPin="";setTimeout(dnavUpd,0)}

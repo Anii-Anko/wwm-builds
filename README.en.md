@@ -14,7 +14,7 @@ Page: **https://anii-anko.github.io/wwm-builds/**
 - **Add**: *+ Add build*. Almost everything is a selection, short hints are right in the form.
 - **Cheatsheet**: The *Cheatsheet* tab of a build shows only the key data at a glance. *Download image* / *Copy image* for Discord, *Print* works too.
 - **Link**: Just send the address from the browser bar (build or cheatsheet). It only works for signed-in guild members; without signing in, the sign-in page appears and then the linked page. For people outside the guild: *Download image* or *Copy image*.
-- **Video**: Optional link to YouTube, Vimeo or a video file (.mp4, .webm, .ogg) on your own webspace, https only. Embedded in the build, YouTube/Vimeo only load on click.
+- **Video**: Optional link to YouTube, Vimeo, Twitch, Streamable or a video file (.mp4, .webm, .ogg) on your own webspace, https only. Embedded in the build, YouTube/Vimeo only load on click.
 - **Edit**: Only the creator and admins can edit or delete a build.
 
 ## Rotations and trainer
@@ -28,6 +28,14 @@ Page: **https://anii-anko.github.io/wwm-builds/**
 
 ## Lexicon
 Gear sets, weapons, Inner Ways and Mystic Skills with search and filters. The data version is shown at the top. If something is outdated, **Value outdated?** reports it straight to feedback.
+
+## Videos
+
+Under **Videos** the guild collects clips and guides. Only the link is stored: YouTube (unlisted works too), Vimeo, Twitch clips and videos, Streamable or a video file (.mp4, .webm, .ogg) on your own webspace, https only. The gallery shows small tiles, a click opens the video large with the comments next to it. YouTube thumbnails are only loaded when you turn on “Show thumbnails”.
+
+- A video can be attached to a build, it then appears at the bottom of the build view. There is also “+ Add video” there.
+- You can edit and delete your own videos and delete your own comments. Admins can delete all videos and comments.
+- Some webhosts block playback of their files on other sites. Test your video after adding it.
 
 ## Feedback
 Two tabs: **New feedback** to report requests, bugs and wrong data, **Submitted** with all entries (number = open ones). Everyone sees all entries, use the **heart** to show what matters to you. The site admin sets the status. You can attach up to 4 **images** (or paste a screenshot with Ctrl+V), especially helpful for new icons after game updates. Only you and the admin see the images. You can delete your own entries.
