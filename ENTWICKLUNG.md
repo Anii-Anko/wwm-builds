@@ -28,7 +28,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/trainer.js` | Trainer, Waffen-Icons, Schrittzeilen je Waffe |
 | `js/lexikon.js` | Lexikon-Daten (Waffen, Inner Ways, Tiers) und Anzeige |
 | `js/anleitung.js` | Anleitung (README.md als Markdown) |
-| `js/videos.js` | Videogalerie: Kacheln, große Ansicht mit Kommentaren (Dialog), Formular, Videos im Build. Tabellen `videos`/`video_kommentare` aus SQL-Update 30 |
+| `js/videos.js` | Videogalerie: Kacheln, große Ansicht mit Kommentaren (Dialog), Formular, Videos im Build. Tabellen `videos`/`video_kommentare` aus SQL-Update 30, Vorschaubild (`bild`) aus 31, Gesehen-Markierung `video_gesehen` aus 32 |
 | `js/app.js` | Sprungleiste, Nach-oben, Speichern-Button, `route()`, Tabs, Icon-Dropdowns, Start. Lädt zuletzt |
 | `img/` | Favicon, App-Symbole (风-Siegel) und Link-Vorschaubild `vorschau.png` (1200×630), eingebunden im `<head>` von `index.html` |
 

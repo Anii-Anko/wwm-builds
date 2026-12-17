@@ -51,6 +51,7 @@ function route(){setTimeout(gpWatch,0);
  if(v==="trainer"){renderTrKp();trW(fillSel)();gpWatch()}
  if(v==="lexikon"){lexFilters();renderLex()}
  if(v==="feedback"){showFbTab(h.slice(9));alertMsg("");loadFeedback()}else fbCount()
+ if(v!=="videos")vgLoad()
 }
 // Einstellungen: Untertabs (#einstellungen/<tab>; #einstellungen und #tasten = eigene Belegung). Neuer Tab = Button in #set-tabs + Panel #set-<tab>
 let setTab="tasten";
