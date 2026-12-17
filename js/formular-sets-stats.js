@@ -105,6 +105,7 @@ function renderForm(){
  $("n-x").classList.toggle("hide",!b);
  $("n-msg").textContent="";
  if(formFor!==editId||!$("n-w1").options.length){fillForm(b);formFor=editId}
+ bwPrefill();
 }
 $("n-x").addEventListener("click",()=>{const id=editId;editId=null;formFor=undefined;location.hash=id?"build-"+id:"builds"});
 $("nf").addEventListener("submit",async e=>{
@@ -121,5 +122,6 @@ $("nf").addEventListener("submit",async e=>{
  const {data,error}=await q;
  $("n-s").disabled=false;
  if(error){$("n-msg").textContent=T("Saving failed: ")+error.message;return}
+ if(!editId&&bwFor)await bwFulfill(data.id);
  editId=null;formFor=undefined;await loadBuilds();location.hash="build-"+data.id;
 });
