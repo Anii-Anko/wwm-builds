@@ -19,8 +19,8 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/login.js` | Hell/Dunkel, Login, Online-Anzeige, Mitgliedsprüfung, Zugangsseite |
 | `js/spieldaten.js` | Waffen, Sets, Stat-Pools, Substats, Attunement |
 | `js/builds.js` | Build-Liste, Build-Ansicht, Mystic Skills, Path-Abzeichen, Video-Links (`parseVid`: YouTube, Vimeo, Twitch, Streamable, Dateien) |
-| `js/wuensche.js` | Build-Wünsche: Tab „Wünsche“ auf der Builds-Seite (Martial Path + optionaler Kommentar), Klick öffnet das Build-Formular mit passenden Waffen, beim Speichern wird der Wunsch erfüllt. Tabelle `build_wuensche` aus SQL-Update 34/35 |
-| `js/live.js` | Live-Updates: Realtime-Kanal `live` (postgres_changes auf `builds`, `build_wuensche`, `feedback`, `feedback_kommentare`, SQL-Update 36). Bei Änderungen werden Liste, Wünsche, offene Build-Ansicht und Feedback neu geladen; offene Formulare und angefangene Kommentare bleiben erhalten |
+| `js/live.js` | Live-Updates: Realtime-Kanal `live` (postgres_changes auf `builds`, `build_wuensche`, `build_wunsch_herzen`, `feedback`, `feedback_kommentare`, `feedback_likes`, SQL-Update 36). Bei Änderungen werden Liste, Wünsche, offene Build-Ansicht und Feedback neu geladen; offene Formulare und angefangene Kommentare bleiben erhalten |
+| `js/wuensche.js` | Build-Wünsche: Tab „Wünsche“ auf der Builds-Seite (Martial Path + optionaler Kommentar), Klick öffnet das Build-Formular mit passenden Waffen, beim Speichern wird der Wunsch erfüllt. Tabelle `build_wuensche` aus SQL-Update 34/35. Herzchen („Will ich auch“, wie Feedback-Likes, nicht für eigene Wünsche, sortiert offene Wünsche) in `build_wunsch_herzen` aus Update 36 |
 | `js/cheatsheet.js` | Cheatsheet, Tastenprofil-Auswahl, Bild-Export, alte Teilen-Links |
 | `js/formular.js` | Build-Formular: Inner-Way-Tier, Mystic-Slots, Path |
 | `js/rotation-editor.js` | Rotations-Editor (Aktionsleiste, Abschnitte, Schritte) |
@@ -33,6 +33,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/videos.js` | Videogalerie: Kacheln, große Ansicht mit Kommentaren (Dialog), Formular, Videos im Build. Tabellen `videos`/`video_kommentare` aus SQL-Update 30, Vorschaubild (`bild`) aus 31, Gesehen-Markierung `video_gesehen` aus 32 |
 | `js/app.js` | Sprungleiste, Nach-oben, Speichern-Button, `route()`, Tabs, Icon-Dropdowns, Start. Lädt zuletzt |
 | `img/` | Favicon, App-Symbole (风-Siegel) und Link-Vorschaubild `vorschau.png` (1200×630), eingebunden im `<head>` von `index.html` |
+| `img/anleitung/de`, `img/anleitung/en` | Screenshots der Anleitung (WebP, 1280 px breit, Beispieldaten ohne echte Mitglieder). Eingebunden in README.md / README.en.md als eigene Zeile `![Bildunterschrift](img/anleitung/de/x.webp)` |
 
 ## Regeln
 
