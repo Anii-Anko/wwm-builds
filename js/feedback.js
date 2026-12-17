@@ -8,7 +8,11 @@ const fbSt=s=>T(FBSTL[s]||s),fbKat=k=>T(FBKL[k]||k);
 // Gelesen-Stand pro Person im Browser (localStorage), als Zeitstempel des neuesten gesehenen Eintrags aus der Datenbank (keine Uhr-Abweichung).
 const fbSeenK=()=>"wwm-fb-seen-"+(user?.id||"");
 const fbSeenGet=()=>{try{return +localStorage.getItem(fbSeenK())||0}catch(e){return 0}};
-function fbBadge(n){[$("fb-n"),$("fb-tn")].forEach(b=>{if(!b)return;b.textContent=n>99?"99+":String(n||0);b.classList.toggle("hide",!n);b.title=T("{0} new",n)+" "+T("since your last visit")})}
+// Einstellung „Zahl neben Feedback anzeigen“ (Einstellungen → Benachrichtigungen), pro Browser
+const FBZ_LS="wwm-fb-zahl",fbZahlAn=()=>{try{return localStorage.getItem(FBZ_LS)!=="0"}catch(e){return true}};
+let fbLastN=0;
+$("fb-zahl").checked=fbZahlAn();$("fb-zahl").addEventListener("change",e=>{try{localStorage.setItem(FBZ_LS,e.target.checked?"1":"0")}catch(x){}fbBadge(fbLastN)});
+function fbBadge(n){fbLastN=n;if(!fbZahlAn())n=0;[$("fb-n"),$("fb-tn")].forEach(b=>{if(!b)return;b.textContent=n>99?"99+":String(n||0);b.classList.toggle("hide",!n);b.title=T("{0} new",n)+" "+T("since your last visit")})}
 const fbListOpen=()=>!$("v-feedback").classList.contains("hide")&&!$("fb-p-liste").classList.contains("hide");
 // Ungelesen aus geladenen Daten; ist die Liste offen, gilt alles als gelesen
 function fbUnread(){if(!user)return 0;
