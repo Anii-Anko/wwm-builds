@@ -254,3 +254,4 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .emo-p button{width:34px;height:34px;border:0;border-radius:8px;background:none;font-size:20px;line-height:1;cursor:pointer;padding:0}
 .emo-p button:hover,.emo-p button:focus-visible{background:var(--sunk);outline:1px solid var(--acc)}
 @media (max-width:420px){.emo-p{grid-template-columns:repeat(6,34px)}}
+.bw-h .bw-hz{margin-left:auto;min-height:30px;padding:3px 10px}.bw-h .bw-hz+.bw-d{margin-left:0}.bw-i.done .bw-hz{opacity:.85}
