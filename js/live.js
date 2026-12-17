@@ -1,4 +1,4 @@
-// live.js: Builds, Wünsche, Feedback, Kommentare und Herzchen live aktualisieren (Supabase Realtime, postgres_changes auf dem privaten Kanal "live", SQL-Update 36)
+// live.js: Builds, Wünsche, Feedback, Kommentare und Herzchen live aktualisieren (Supabase Realtime, postgres_changes auf dem privaten Kanal "live", SQL-Update 37)
 // Bei jeder Änderung wird kurz gewartet und dann neu geladen; offene Formulare werden nicht angefasst.
 let lvCh=null,lvT={},lvJoined=false;
 const lvVis=v=>!$("v-"+v).classList.contains("hide");
