@@ -41,6 +41,7 @@ function route(){setTimeout(gpWatch,0);
  $("set-b")?.classList.toggle("on",v==="einstellungen");
  cap=null;on=false;held=null;goBtn();$("capov").classList.add("hide");
  if(v!=="neu"&&v!=="detail")editId=null;
+ if(v!=="neu")bwFor=null;
  if(v!=="videos")vgClose(true);
  if(v==="videos")renderVideos(h.slice(7));
  if(v==="builds"){renderList();renderWishes()}

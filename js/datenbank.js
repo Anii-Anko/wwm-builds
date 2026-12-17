@@ -9,7 +9,7 @@ async function loadBuilds(){
  await Promise.all([loadSeen(),loadFavs()]);
 }
 // Favoriten-Sterne pro Person (Tabelle build_sterne aus update-21; fehlt sie, bleibt alles ausgeblendet)
-let favs=null,favTab=sessionStorage.getItem("wwm-fav-tab")==="1";
+let favs=null,favTab=sessionStorage.getItem("wwm-fav-tab")==="1",wishTab=sessionStorage.getItem("wwm-fav-tab")==="w";if(wishTab)favTab=false;
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
 async function loadFavs(){
  if(!sb||!user||!member){favs=null;favUi();return}
@@ -20,9 +20,9 @@ async function loadFavs(){
 const favT=on=>on?T("Remove from favorites"):T("Mark as favorite");
 const favBtn=(b,cls="")=>{if(!favs)return "";const on=favs.has(b.id);return `<span class="fav${on?" on":""}${cls?" "+cls:""}" role="button" tabindex="0" data-fav="${esc(b.id)}" aria-pressed="${on}" aria-label="${favT(on)}" title="${favT(on)}">${STAR}</span>`};
 function favUi(){
- $("b-tabs").classList.toggle("hide",!favs);if(!favs)favTab=false;
+ $("b-tabs").classList.remove("hide");$("b-tabs").querySelector('[data-fv="1"]').classList.toggle("hide",!favs);if(!favs)favTab=false;
  const n=favs?builds.filter(b=>favs.has(b.id)).length:0;$("fav-n").textContent=n?String(n):"";
- document.querySelectorAll("#b-tabs button").forEach(x=>{const on=(x.dataset.fv==="1")===favTab;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
+ document.querySelectorAll("#b-tabs button").forEach(x=>{const on=x.dataset.fv===(wishTab?"w":favTab?"1":"0");x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});
  document.querySelectorAll("[data-fav]").forEach(el=>{const on=!!favs?.has(el.dataset.fav);el.classList.toggle("on",on);el.setAttribute("aria-pressed",on);el.title=favT(on);el.setAttribute("aria-label",favT(on))});
 }
 async function toggleFav(id){
@@ -34,7 +34,7 @@ async function toggleFav(id){
 }
 document.addEventListener("click",e=>{const el=e.target.closest("[data-fav]");if(!el)return;e.preventDefault();e.stopPropagation();toggleFav(el.dataset.fav)},true);
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const el=e.target.closest?.("[data-fav]");if(!el)return;e.preventDefault();e.stopPropagation();toggleFav(el.dataset.fav)},true);
-document.querySelectorAll("#b-tabs button").forEach(x=>x.onclick=()=>{favTab=x.dataset.fv==="1";sessionStorage.setItem("wwm-fav-tab",favTab?"1":"0");favUi();renderList()});
+document.querySelectorAll("#b-tabs button").forEach(x=>x.onclick=()=>{favTab=x.dataset.fv==="1";wishTab=x.dataset.fv==="w";sessionStorage.setItem("wwm-fav-tab",x.dataset.fv);favUi();renderList()});
 // Gesehen-Markierung pro Person (Tabellen aus update-11; fehlen sie, bleibt alles ausgeblendet)
 // gsAb = Stichtag (davor gilt alles als gelesen), gsMap = build_id -> letztes Ansehen. Eigene Builds zählen nie.
 let gsAb=null,gsMap={};
