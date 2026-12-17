@@ -31,7 +31,7 @@ Gear-Sets, Weapons, Inner Ways und Mystic Skills mit Suche und Filter. Oben steh
 
 ## Videos
 
-Unter **Videos** sammelt die Gilde Clips und Anleitungen. Gespeichert wird nur der Link: YouTube (auch nicht gelistet), Vimeo, Twitch-Clips und -Videos, Streamable oder eine Videodatei (.mp4, .webm, .ogg) auf eigenem Webspace, nur https. Die Galerie zeigt kleine Kacheln, ein Klick öffnet das Video groß mit den Kommentaren daneben. Vorschaubilder von YouTube lädt die Seite nur, wenn du „Vorschaubilder zeigen“ einschaltest.
+Unter **Videos** sammelt die Gilde Clips und Anleitungen. Gespeichert wird nur der Link: YouTube (auch nicht gelistet), Vimeo, Twitch-Clips und -Videos, Streamable oder eine Videodatei (.mp4, .webm, .ogg) auf eigenem Webspace, nur https. Die Galerie zeigt kleine Kacheln, ein Klick öffnet das Video groß mit den Kommentaren daneben. YouTube-Videos und Videodateien bekommen automatisch ein Vorschaubild, für Twitch, Vimeo und Streamable kannst du beim Hinzufügen einen Link zu einem eigenen Bild angeben (z. B. ein Screenshot). Mit „Vorschaubilder aus“ lädt die Galerie keine Bilder von fremden Seiten.
 
 - Ein Video kann an einen Build gehängt werden, es erscheint dann unten in der Build-Ansicht. Dort gibt es auch „+ Video hinzufügen“.
 - Eigene Videos kannst du bearbeiten und löschen, eigene Kommentare löschen. Die Betreiberin kann alle Videos und Kommentare löschen.
