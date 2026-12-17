@@ -43,7 +43,7 @@ function route(){setTimeout(gpWatch,0);
  if(v!=="neu"&&v!=="detail")editId=null;
  if(v!=="videos")vgClose(true);
  if(v==="videos")renderVideos(h.slice(7));
- if(v==="builds")renderList();
+ if(v==="builds"){renderList();renderWishes()}
  if(v==="detail")renderDetail(h.slice(6));
  if(v==="neu"){renderForm();dnavPin="";setTimeout(dnavUpd,0)}
  if(v==="einstellungen"){showSetTab(h.startsWith("einstellungen/")?h.slice(14):"tasten");renderKbp();renderKb();loadOthers()}
