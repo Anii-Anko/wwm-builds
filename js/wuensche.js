@@ -1,14 +1,21 @@
 // wuensche.js: Build-Wünsche, eigener Tab „Wünsche“ auf der Builds-Seite. Wer einen Build für einen Martial Path vermisst, wünscht ihn sich (Pfad + optionaler Kommentar).
 // Klick auf einen Wunsch öffnet das Build-Formular mit passenden Waffen; beim Speichern wird der Wunsch mit dem neuen Build verknüpft (erfüllt).
-// Tabelle build_wuensche (SQL-Update 34, build_id aus 35). Lesen/Anlegen/Erfüllen: Mitglieder. Löschen: eigene Wünsche, Admins alle (auch per RLS erzwungen).
-let bwData=null,bwAt=0,bwErr="",bwForm=false,bwFor=null;
+// Tabelle build_wuensche (SQL-Update 34, build_id aus 35), Herzchen in build_wunsch_herzen (36). Lesen/Anlegen/Erfüllen: Mitglieder. Löschen: eigene Wünsche, Admins alle (auch per RLS erzwungen).
+let bwData=null,bwAt=0,bwErr="",bwForm=false,bwFor=null,bwHz=null;
 const bwMine=x=>!!(user&&x&&x.user_id===user.id);
 async function bwLoad(force){if(!sb||!user||!member)return;if(bwData&&!force&&Date.now()-bwAt<60000)return;
- const {data,error}=await sb.from("build_wuensche").select("*").order("erstellt_am",{ascending:false});
+ const [{data,error},hz]=await Promise.all([sb.from("build_wuensche").select("*").order("erstellt_am",{ascending:false}),sb.from("build_wunsch_herzen").select("wunsch_id,user_id")]);
  if(error){bwErr=error.message;bwData=[];return}
+ bwHz=hz.error?null:hz.data||[];
  bwErr="";bwData=data||[];bwAt=Date.now();bwCnt()}
 // Zähler im Tab: nur offene Wünsche
 function bwCnt(){const el=$("bw-n");if(!el)return;const n=bwData?bwData.filter(x=>!bwDone(x)).length:0;el.textContent=n?String(n):""}
+// Herzchen (SQL-Update 36): andere Mitglieder markieren, dass sie den Wunsch auch wollen. Fehlt die Tabelle, bleiben sie aus.
+const bwHn=id=>bwHz?bwHz.filter(h=>h.wunsch_id===id).length:0;
+const bwHm=id=>!!bwHz&&!!user&&bwHz.some(h=>h.wunsch_id===id&&h.user_id===user.id);
+function bwHeart(x,done){if(!bwHz)return"";const n=bwHn(x.id);
+ if(bwMine(x)||done)return n||!done?`<span class="fb-like own bw-hz${n?" got":""}" title="${esc(T(done?"Members who also wanted this build":"Members who also want your wish"))}" aria-label="${esc(T("Also wanted by: {0}",n))}">${HEART}<span>${n}</span></span>`:"";
+ const on=bwHm(x.id);return `<button type="button" class="fb-like bw-hz${on?" on":""}" data-hz="${x.id}" aria-pressed="${on}" title="${esc(T(on?"Remove heart":"I want this build too"))}" aria-label="${esc(T("Also wanted by: {0}",n))}">${HEART}<span>${n}</span></button>`}
 const bwDone=x=>!!(x.build_id&&all().some(b=>b.id===x.build_id));
 // Tab umschalten: Filter und Build-Liste aus, Wunschliste an
 function bwTabUpd(){$("bw").classList.toggle("hide",!wishTab);$("b-filters").classList.toggle("hide",wishTab);$("list").classList.toggle("hide",wishTab)}
@@ -18,13 +25,13 @@ async function renderWishes(force){const w=$("bw");if(!w)return;
  await bwLoad(force);if(wishTab)bwDraw()}
 function bwCard(x){const done=bwDone(x),b=done&&all().find(y=>y.id===x.build_id),f=String(x.pfad).split(" - ")[0];
  return `<div class="card bw-i${bwMine(x)?" own":""}${done?" done":""}${PCOL[f]?" pt":""}"${PCOL[f]?` style="--pc:${PCOL[f]}"`:""}${done?"":` role="button" tabindex="0" data-bw="${x.id}" title="${esc(T("Create a build for this wish"))}"`}>
-<div class="bw-h"><span class="path">${pathB(x.pfad)}</span>${bwMine(x)||isAdmin?`<button type="button" class="vg-kd bw-d" data-id="${x.id}" title="${esc(T(bwMine(x)?"Delete your wish":"Delete wish (admin)"))}" aria-label="${esc(T("Delete wish"))}">${BIN_SVG}</button>`:""}</div>
+<div class="bw-h"><span class="path">${pathB(x.pfad)}</span>${bwHeart(x,done)}${bwMine(x)||isAdmin?`<button type="button" class="vg-kd bw-d" data-id="${x.id}" title="${esc(T(bwMine(x)?"Delete your wish":"Delete wish (admin)"))}" aria-label="${esc(T("Delete wish"))}">${BIN_SVG}</button>`:""}</div>
 ${x.kommentar?`<p>${esc(x.kommentar)}</p>`:""}
 <span class="small">${T("Wished by {0}",esc(x.autor||"?"))} · ${new Date(x.erstellt_am).toLocaleDateString(LOC,{dateStyle:"medium"})}</span>
 ${done?`<a class="bw-ok" href="#build-${esc(b.id)}">✓ ${T("Fulfilled")}: ${esc(b.titel)}</a>`:`<span class="bw-go">${T("Create build")} →</span>`}</div>`}
 function bwDraw(){const w=$("bw");if(!w||!bwData)return;
- const open=bwData.filter(x=>!bwDone(x)),done=bwData.filter(bwDone);
- w.innerHTML=`<div class="bw-top"><p class="meta">${T("Missing a build? Wish for one. Click a wish to create the build for it.")}</p></div>
+ const open=bwData.filter(x=>!bwDone(x)).sort((a,b)=>bwHn(b.id)-bwHn(a.id)||new Date(b.erstellt_am)-new Date(a.erstellt_am)),done=bwData.filter(bwDone);
+ w.innerHTML=`<div class="bw-top"><p class="meta">${T("Missing a build? Wish for one. Click a wish to create the build for it.")}${bwHz?" "+T("Want one too? Click the heart, the most wanted are on top."):""}</p></div>
 ${bwForm?`<form class="card bw-f" id="bw-f" autocomplete="off"><div><label for="bw-p">${T("Martial Path")}</label><select id="bw-p" required><option value="">${T("Choose …")}</option>${PATHS.map(p=>opt(p)).join("")}</select></div>
 <div class="bw-fk"><label for="bw-k">${T("Comment (optional)")}</label><textarea id="bw-k" rows="2" maxlength="500" placeholder="${esc(T("e.g. for PvP, with Dear Sword, for beginners …"))}"></textarea></div>
 <div class="row"><button type="submit" class="btn pri sm" id="bw-s">${T("Add wish")}</button><button type="button" class="btn sm" id="bw-x">${T("Cancel")}</button><span class="small" id="bw-m" aria-live="polite"></span></div></form>`:""}
@@ -35,12 +42,17 @@ ${done.length?`<h3 class="bw-dh">${T("Fulfilled")} <small>${done.length}</small>
  bwCnt();
  if(bwForm){$("bw-f").addEventListener("submit",bwSend);$("bw-x").onclick=()=>{bwForm=false;bwDraw()};
   $("bw-k").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("bw-f").requestSubmit()}})}
- w.querySelectorAll("[data-bw]").forEach(c=>{const go=e=>{if(e.target.closest(".bw-d,a"))return;bwStart(+c.dataset.bw)};c.onclick=go;c.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===c){e.preventDefault();go(e)}}});
+ w.querySelectorAll("[data-bw]").forEach(c=>{const go=e=>{if(e.target.closest(".bw-d,.bw-hz,a"))return;bwStart(+c.dataset.bw)};c.onclick=go;c.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===c){e.preventDefault();go(e)}}});
+ w.querySelectorAll("button.bw-hz").forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=+b.dataset.hz;if(!user||b.disabled||!bwHz)return;const on=bwHm(id),bak=bwHz.slice();
+  const paint=()=>{const m=bwHm(id),n=bwHn(id);b.classList.toggle("on",m);b.setAttribute("aria-pressed",m);b.title=T(m?"Remove heart":"I want this build too");b.setAttribute("aria-label",T("Also wanted by: {0}",n));b.querySelector("span").textContent=n};
+  bwHz=on?bwHz.filter(h=>!(h.wunsch_id===id&&h.user_id===user.id)):[...bwHz,{wunsch_id:id,user_id:user.id}];paint();b.disabled=true;
+  const {error}=on?await sb.from("build_wunsch_herzen").delete().eq("wunsch_id",id).eq("user_id",user.id):await sb.from("build_wunsch_herzen").insert({wunsch_id:id});
+  b.disabled=false;if(error){bwHz=bak;paint();$("bw-m2").textContent=T("Heart failed: ")+error.message}});
  w.querySelectorAll(".bw-d").forEach(b=>b.onclick=async e=>{e.stopPropagation();
   if(!b.dataset.arm){w.querySelectorAll(".bw-d").forEach(y=>{delete y.dataset.arm;y.classList.remove("arm")});b.dataset.arm=1;b.classList.add("arm");$("bw-m2").textContent=T("Click the bin again to delete the wish.");return}
   b.disabled=true;const id=+b.dataset.id;const {data:del,error}=await sb.from("build_wuensche").delete().eq("id",id).select("id");
   if(error||!del?.length){b.disabled=false;$("bw-m2").textContent=T("Delete failed: ")+(error?.message||T("not allowed"));return}
-  bwData=bwData.filter(x=>x.id!==id);bwDraw();$("bw-m2").textContent=T("Wish deleted.")})}
+  bwData=bwData.filter(x=>x.id!==id);if(bwHz)bwHz=bwHz.filter(h=>h.wunsch_id!==id);bwDraw();$("bw-m2").textContent=T("Wish deleted.")})}
 async function bwSend(e){e.preventDefault();const p=$("bw-p").value,k=$("bw-k").value.trim();
  if(!p){$("bw-m").textContent=T("Please choose a Martial Path.");return}
  $("bw-s").disabled=true;$("bw-m").textContent="";
