@@ -99,11 +99,12 @@ async function vgSave(e){e.preventDefault();const url=$("vg-url").value.trim(),t
 // Videodatei: preload="auto", der Browser puffert sie. YouTube/Vimeo: Player lädt vor, beim Schließen wird pausiert (Weiterschauen an der Stelle).
 // Twitch/Streamable lassen sich von außen nicht pausieren: angesehen = beim Schließen entfernt, nur vorgeladen = bleibt.
 const vgPool=new Map(),VG_POOL=4;
-const VG_DL_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',VG_OK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const VG_SPIN_SVG='<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" opacity=".3"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>',VG_OK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const vgCtl=v=>v.t==="yt"||v.t==="vimeo"||v.t==="file";
 function vgPreBtn(id){const p=vgPool.get(id),st=p?(p.ok?"ok":"ld"):"";
- const t=st==="ok"?T("Preloaded, opens right away. Click to discard."):st==="ld"?T("Preloading …"):T("Preload video");
- return `<button type="button" class="vg-pre${st?" "+st:""}" data-pre="${id}" title="${esc(t)}" aria-label="${esc(t)}">${st==="ok"?VG_OK_SVG:VG_DL_SVG}<span>${p&&p.pct!=null&&!p.ok?p.pct+"%":""}</span></button>`}
+ const t=st==="ok"?T("Preloaded, opens right away. Click to discard."):st==="ld"?T("Preloading …"):T("Preload video so it opens right away");
+ const lab=st==="ok"?T("Ready"):st==="ld"?(p.pct!=null?p.pct+"%":T("Loading")):T("Preload");
+ return `<button type="button" class="vg-pre${st?" "+st:""}" data-pre="${id}" title="${esc(t)}" aria-label="${esc(t)}">${st==="ok"?VG_OK_SVG:st==="ld"?VG_SPIN_SVG:""}<span>${esc(lab)}</span></button>`}
 function vgPreUpd(id){document.querySelectorAll(`[data-pre="${id}"]`).forEach(b=>{b.outerHTML=vgPreBtn(id)})}
 function vgBoxInit(){const d=$("vgdlg");if($("vg-pool"))return;
  d.innerHTML=`<div class="vg-box"><button type="button" class="vg-x" id="vg-close" aria-label="${esc(T("Close"))}" title="${esc(T("Close (Esc)"))}">×</button><div class="vg-main" id="vg-pool"><div class="vid vg-pp vg-nolink"></div></div><div class="vg-side" id="vg-side"></div></div>`;
