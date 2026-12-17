@@ -1,4 +1,4 @@
-// live.js: Builds und Wünsche live aktualisieren (Supabase Realtime, postgres_changes auf dem privaten Kanal "live", SQL-Update 36)
+// live.js: Builds, Wünsche, Feedback und Feedback-Kommentare live aktualisieren (Supabase Realtime, postgres_changes auf dem privaten Kanal "live", SQL-Update 36)
 // Bei jeder Änderung wird kurz gewartet und dann neu geladen; offene Formulare werden nicht angefasst.
 let lvCh=null,lvT={},lvJoined=false;
 const lvVis=v=>!$("v-"+v).classList.contains("hide");
@@ -10,6 +10,15 @@ async function lvBuilds(id){
  if(lvVis("detail")&&h.startsWith("build-")&&(!id||h.slice(6).split("/")[0]===id)){renderDetail(h.slice(6));scrollTo(0,y)}
 }
 async function lvWishes(){await bwLoad(true);bwCnt();if(lvVis("builds")&&wishTab&&!bwForm)bwDraw()}
+// Feedback neu zeichnen, ohne angefangene Kommentare oder den Fokus zu verlieren
+async function lvFeedback(full){
+ if(!lvVis("feedback")){fbCount();return}
+ const L=$("fb-list"),txt={},a=document.activeElement,af=a&&L.contains(a)?a.closest(".fb-kf")?.dataset.id:null,sel=af?[a.selectionStart,a.selectionEnd]:null,y=scrollY;
+ L.querySelectorAll(".fb-kf").forEach(f=>{const v=f.querySelector("textarea")?.value;if(v)txt[f.dataset.id]=v});
+ if(full)await loadFeedback();else{const {data,error}=await sb.from("feedback_kommentare").select("*").order("erstellt_am",{ascending:true});if(error)return;fbKom=data||[];drawFeedback()}
+ L.querySelectorAll(".fb-kf").forEach(f=>{const t=f.querySelector("textarea");if(t&&txt[f.dataset.id])t.value=txt[f.dataset.id]});
+ if(af){const t=L.querySelector(`.fb-kf[data-id="${af}"] textarea`);if(t){t.focus({preventScroll:true});try{t.setSelectionRange(...sel)}catch(e){}}}
+ scrollTo(0,y)}
 async function startLive(){
  if(lvCh||!sb||!user||!member)return;
  try{await sb.realtime.setAuth()}catch(e){}
@@ -17,9 +26,11 @@ async function startLive(){
  lvCh=sb.channel("live",{config:{private:true}})
   .on("postgres_changes",{event:"*",schema:"public",table:"builds"},p=>{const id=p.new?.id||p.old?.id;lvLater("b",()=>lvBuilds(id))})
   .on("postgres_changes",{event:"*",schema:"public",table:"build_wuensche"},()=>lvLater("w",lvWishes))
+  .on("postgres_changes",{event:"*",schema:"public",table:"feedback"},()=>{clearTimeout(lvT.k);lvLater("f",()=>lvFeedback(true))})
+  .on("postgres_changes",{event:"*",schema:"public",table:"feedback_kommentare"},()=>lvLater("k",()=>lvFeedback(false)))
   .subscribe((s,err)=>{
    // Nach einer Verbindungsunterbrechung verpasste Änderungen nachladen
-   if(s==="SUBSCRIBED"){if(lvJoined){lvLater("b",()=>lvBuilds());lvLater("w",lvWishes)}lvJoined=true}
+   if(s==="SUBSCRIBED"){if(lvJoined){lvLater("b",()=>lvBuilds());lvLater("w",lvWishes);lvLater("f",()=>lvFeedback(true))}lvJoined=true}
    else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT")console.warn("Live-Updates:",s,err)});
 }
 async function stopLive(){if(lvCh){try{await sb.removeChannel(lvCh)}catch(e){}lvCh=null}}
