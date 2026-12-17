@@ -243,7 +243,7 @@ document.querySelectorAll("#lx-tabs button").forEach(b=>b.onclick=()=>{lexTab=b.
 ["lx-q","lx-f","lx-r","lx-wt"].forEach(id=>$(id).addEventListener("input",renderLex));
 $("lx-st").textContent=T("Data as of: patch {0} · checked on {1}",DATENSTAND.patch,new Date(DATENSTAND.geprueft+"T12:00").toLocaleDateString(LOC));
 $("lx-out").addEventListener("keydown",e=>{const r=e.target.closest?.(".lxr");if(r&&e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();lexJump(r.dataset.go,r.dataset.n)}});
-$("lx-out").addEventListener("click",e=>{const r=e.target.closest(".lxr");if(r){if(!e.target.closest(".lxu,a")&&!getSelection().toString())lexJump(r.dataset.go,r.dataset.n);return}
+$("lx-out").addEventListener("click",e=>{const r=e.target.closest(".lxr");if(r){const sel=getSelection();if(!e.target.closest(".lxu summary,.lxu ul,a")&&(sel.isCollapsed||!r.contains(sel.anchorNode)))lexJump(r.dataset.go,r.dataset.n);return}
  const b=e.target.closest(".lxold");if(!b){if(e.target.closest("summary,.lxt ol,.lxu,a,button,input,select")||getSelection().toString())return;const dt=e.target.closest("article.lx")?.querySelector("details.lxt");if(dt)dt.open=!dt.open;return}
  $("fb-k").value="Daten fehlen/falsch";
  $("fb-t").value=T("Value outdated: {0} “{1}” (data as of patch {2}). What is no longer correct? ",b.dataset.typ,b.dataset.n,DATENSTAND.patch);
