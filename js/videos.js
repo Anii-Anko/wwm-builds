@@ -1,7 +1,7 @@
 // videos.js: Videogalerie. Videos liegen woanders (YouTube, Vimeo, Twitch, Streamable oder Videodatei auf eigenem Webspace), gespeichert wird nur der Link.
 // Tabellen videos und video_kommentare (SQL-Update 30). Löschen: eigene Einträge, Admins alle (auch per RLS erzwungen). Optional an einen Build gehängt (build_id).
 // Ansichten: #videos (Galerie), #videos/neu bzw. #videos/neu/<build-id> (Formular), #videos/<id> (große Ansicht mit Kommentaren als Dialog)
-let vgData=null,vgCnt={},vgAt=0,vgErr="",vgEdit=null,vgCur=null,vgRet=null,vgKom=[];
+let vgData=null,vgSeen=null,vgCnt={},vgAt=0,vgErr="",vgEdit=null,vgCur=null,vgRet=null,vgKom=[];
 const VG_PV="wwm-vg-pv";
 let vgPv=(()=>{try{return localStorage.getItem(VG_PV)!=="0"}catch(e){return true}})();
 const vgThumb=v=>v&&v.t==="yt"?`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`:"";
@@ -12,19 +12,28 @@ const vgBuild=id=>id?all().find(b=>b.id===id):null;
 const PLAY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>';
 const TALK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
 async function vgLoad(force){if(!sb||!user||!member)return;if(vgData&&!force&&Date.now()-vgAt<60000)return;
- const [adm,v,k]=await Promise.all([sb.rpc("ist_admin"),sb.from("videos").select("*").order("erstellt_am",{ascending:false}),sb.from("video_kommentare").select("video_id")]);
+ const [adm,v,k,g]=await Promise.all([sb.rpc("ist_admin"),sb.from("videos").select("*").order("erstellt_am",{ascending:false}),sb.from("video_kommentare").select("video_id"),sb.from("video_gesehen").select("video_id")]);
+ vgSeen=g.error?null:new Set(g.data.map(r=>r.video_id));
  isAdmin=!!adm.data;
  if(v.error){vgErr=v.error.message;vgData=[];return}
- vgErr="";vgData=v.data||[];vgCnt={};(k.data||[]).forEach(r=>{vgCnt[r.video_id]=(vgCnt[r.video_id]||0)+1});vgAt=Date.now()}
+ vgErr="";vgData=v.data||[];vgCnt={};(k.data||[]).forEach(r=>{vgCnt[r.video_id]=(vgCnt[r.video_id]||0)+1});vgAt=Date.now();vgBadge()}
+// Gesehen-Markierung (Tabelle video_gesehen, SQL-Update 32): ungesehen = keine Zeile. Eigene Videos trägt der Server beim Anlegen als gesehen ein.
+const vgNew=x=>!!(vgSeen&&x&&!vgSeen.has(x.id));
+function vgBadge(){const el=$("vg-n");if(!el)return;const n=vgData?vgData.filter(vgNew).length:0;
+ el.textContent=n>99?"99+":String(n);el.classList.toggle("hide",!n);el.title=T(n===1?"{0} new video":"{0} new videos",n);
+ $("vg-all")?.classList.toggle("hide",!n)}
+function vgMarkSeen(x){if(!vgNew(x))return;vgSeen.add(x.id);vgBadge();
+ sb.from("video_gesehen").insert({video_id:x.id}).then(({error})=>{if(error&&error.code!=="23505")console.warn("video_gesehen:",error.message)})}
+setInterval(()=>{if(!document.hidden&&user&&member)vgLoad(true)},180000);
 // Kachel: eigenes Vorschaubild (Link) oder automatisch (YouTube-Bild, Einzelbild der Videodatei). Abschaltbar, dann ruhige Fläche mit Plattform-Name
 const vgImgOk=u=>/^https:\/\/\S+$/i.test(u||"")&&u.length<=500;
 function vgThumbHtml(x,v){const th=vgPv?(vgImgOk(x.bild)?x.bild:vgThumb(v)):"";
  const pic=th?`<img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:vgPv&&v&&v.t==="file"?`<video preload="metadata" muted playsinline src="${esc(v.url)}#t=1" tabindex="-1"></video>`:"";
  return `<span class="vg-th${pic?" pic":""}">${pic}<span class="vg-pl">${PLAY_SVG}</span><span class="vg-src">${esc(v?vidName(v):T("Link"))}</span></span>`}
 function vgTile(x,small){const v=parseVid(x.url),b=vgBuild(x.build_id),n=vgCnt[x.id]||0;
- return `<a class="card vg-t${small?" sm":""}" href="#videos/${x.id}" data-vg="${x.id}">${vgThumbHtml(x,v)}<b class="vg-tt">${esc(x.titel)}</b><span class="vg-m"><span>${esc(x.autor||"?")}</span><i>·</i><span>${vgDate(x.erstellt_am)}</span><span class="vg-kc" title="${esc(T(n===1?"{0} comment":"{0} comments",n))}">${TALK_SVG}${n}</span></span>${b&&!small?`<span class="vg-b">${esc(b.titel)}</span>`:""}</a>`}
+ const nw=vgNew(x);return `<a class="card vg-t${small?" sm":""}${nw?" nw":""}" href="#videos/${x.id}" data-vg="${x.id}">${nw?`<span class="gs neu vg-nw" title="${esc(T("New video, not viewed yet"))}"><i></i>${T("New")}</span>`:""}${vgThumbHtml(x,v)}<b class="vg-tt">${esc(x.titel)}</b><span class="vg-m"><span>${esc(x.autor||"?")}</span><i>·</i><span>${vgDate(x.erstellt_am)}</span><span class="vg-kc" title="${esc(T(n===1?"{0} comment":"{0} comments",n))}">${TALK_SVG}${n}</span></span>${b&&!small?`<span class="vg-b">${esc(b.titel)}</span>`:""}</a>`}
 function renderVideos(sub){const w=$("v-videos");
- if(!w.dataset.ok){w.dataset.ok=1;w.innerHTML=`<div class="pghead"><h1>${T("Videos")}<small id="vg-cnt"></small></h1><div class="row"><a class="btn pri" href="#videos/neu">${T("+ Add video")}</a></div></div>
+ if(!w.dataset.ok){w.dataset.ok=1;w.innerHTML=`<div class="pghead"><h1>${T("Videos")}<small id="vg-cnt"></small></h1><div class="row"><button type="button" id="vg-all" class="hide">${T("Mark all as seen")}</button><a class="btn pri" href="#videos/neu">${T("+ Add video")}</a></div></div>
 <p class="meta vg-intro">${T("Clips and guides from the guild. Videos are only linked (YouTube, Vimeo, Twitch, Streamable or a video file on your own webspace), the site stores nothing but the link. A video only loads when you open it.")}</p>
 <form class="card vg-form hide" id="vg-f" autocomplete="off"><h3 id="vg-fh"></h3>
 <div><label for="vg-url">${T("Video link")}</label><input id="vg-url" type="url" inputmode="url" spellcheck="false" maxlength="500" required placeholder="https://youtu.be/… · https://clips.twitch.tv/… · https://…/video.mp4" aria-describedby="vg-url-h"><p class="small" id="vg-url-h" aria-live="polite"></p></div>
@@ -39,6 +48,8 @@ function renderVideos(sub){const w=$("v-videos");
 <div class="vg-grid" id="vg-list"></div>`;
   $("vg-q").addEventListener("input",vgDraw);$("vg-fb").addEventListener("input",vgDraw);$("vg-fa").addEventListener("input",vgDraw);
   $("vg-pv").onclick=()=>{vgPv=!vgPv;try{localStorage.setItem(VG_PV,vgPv?"1":"0")}catch(e){}vgDraw()};
+  $("vg-all").onclick=async()=>{const bt=$("vg-all");bt.disabled=true;const {error}=await sb.rpc("alle_videos_gesehen");bt.disabled=false;
+   if(error){$("vg-msg2").textContent=T("Marking failed: ")+error.message;return}vgData.forEach(x=>vgSeen?.add(x.id));vgBadge();vgDraw()};
   $("vg-url").addEventListener("input",vgUrlHint);$("vg-im").addEventListener("input",vgImHint);
   $("vg-x").onclick=()=>{location.hash="#videos"};
   $("vg-f").addEventListener("submit",vgSave);
@@ -48,7 +59,7 @@ function renderVideos(sub){const w=$("v-videos");
  if(!op)vgClose(true);
  const go=()=>{vgDraw();if(nf)vgForm(null,nf[1]);if(ed)vgForm(+ed[1]);if(op)vgOpen(+op[1],false)};
  if(vgData){go();vgLoad().then(()=>{if(!$("v-videos").classList.contains("hide"))vgDraw()})}else{$("vg-list").innerHTML=`<p class="meta">${T("Loading videos …")}</p>`;vgLoad().then(go)}}
-function vgDraw(){if(!vgData)return;const q=$("vg-q").value.trim().toLowerCase(),fb=$("vg-fb").value,fa=$("vg-fa").value;
+function vgDraw(){if(!vgData)return;vgBadge();const q=$("vg-q").value.trim().toLowerCase(),fb=$("vg-fb").value,fa=$("vg-fa").value;
  const withB=[...new Set(vgData.map(x=>x.build_id).filter(Boolean))].map(vgBuild).filter(Boolean).sort((a,b)=>a.titel.localeCompare(b.titel));
  $("vg-fb").innerHTML=`<option value="">${T("All builds")}</option>`+withB.map(b=>`<option value="${esc(b.id)}"${b.id===fb?" selected":""}>${esc(b.titel)}</option>`).join("");
  $("vg-fb").closest("div").classList.toggle("hide",!withB.length);
@@ -87,7 +98,7 @@ async function vgSave(e){e.preventDefault();const url=$("vg-url").value.trim(),t
 function vgOpen(id,push){const x=vgData&&vgData.find(v=>v.id===id);
  if(!x){$("vg-msg2").textContent=T("Video not found. It may have been deleted.");history.replaceState(null,"","#videos");return}
  if(push){vgRet=null;history.pushState(null,"","#videos/"+id)}
- vgCur=x;const v=parseVid(x.url),b=vgBuild(x.build_id),d=$("vgdlg");
+ vgCur=x;vgMarkSeen(x);const v=parseVid(x.url),b=vgBuild(x.build_id),d=$("vgdlg");
  d.innerHTML=`<div class="vg-box"><button type="button" class="vg-x" id="vg-close" aria-label="${esc(T("Close"))}" title="${esc(T("Close (Esc)"))}">×</button>
 <div class="vg-main" id="vg-play">${v?vidBox(v):`<div class="vid"><a class="vid-load" href="${esc(/^https:\/\//.test(x.url)?x.url:"#videos")}" target="_blank" rel="noopener"><b>${T("Open video")} ↗</b></a></div>`}</div>
 <div class="vg-side"><h2 id="vgdlg-h">${esc(x.titel)}</h2>
