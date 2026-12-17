@@ -20,6 +20,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/spieldaten.js` | Waffen, Sets, Stat-Pools, Substats, Attunement |
 | `js/builds.js` | Build-Liste, Build-Ansicht, Mystic Skills, Path-Abzeichen, Video-Links (`parseVid`: YouTube, Vimeo, Twitch, Streamable, Dateien) |
 | `js/wuensche.js` | Build-Wünsche: Tab „Wünsche“ auf der Builds-Seite (Martial Path + optionaler Kommentar), Klick öffnet das Build-Formular mit passenden Waffen, beim Speichern wird der Wunsch erfüllt. Tabelle `build_wuensche` aus SQL-Update 34/35 |
+| `js/live.js` | Live-Updates: Realtime-Kanal `live` (postgres_changes auf `builds` und `build_wuensche`, SQL-Update 36). Bei Änderungen werden Liste, Wünsche und die offene Build-Ansicht neu geladen, offene Formulare bleiben unberührt |
 | `js/cheatsheet.js` | Cheatsheet, Tastenprofil-Auswahl, Bild-Export, alte Teilen-Links |
 | `js/formular.js` | Build-Formular: Inner-Way-Tier, Mystic-Slots, Path |
 | `js/rotation-editor.js` | Rotations-Editor (Aktionsleiste, Abschnitte, Schritte) |
