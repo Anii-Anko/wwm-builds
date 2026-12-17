@@ -55,7 +55,7 @@ function renderVideos(sub){const w=$("v-videos");
   $("vg-f").addEventListener("submit",vgSave);
   $("vg-list").addEventListener("click",vgTileClick)}
  const nf=/^neu(?:\/([\w-]+))?$/.exec(sub||""),ed=/^bearbeiten\/(\d+)$/.exec(sub||""),op=/^(\d+)$/.exec(sub||"");
- if(!nf&&!ed)$("vg-f").classList.add("hide");
+ if(!nf&&!ed)vgFormOn(false);
  if(!op)vgClose(true);
  const go=()=>{if(nf)vgForm(null,nf[1]);if(ed)vgForm(+ed[1]);vgDraw();if(op)vgOpen(+op[1],false)};
  if(vgData){go();vgLoad().then(()=>{if(!$("v-videos").classList.contains("hide"))vgDraw()})}else{$("vg-list").innerHTML=`<p class="meta">${T("Loading videos …")}</p>`;vgLoad().then(go)}}
@@ -66,12 +66,14 @@ function vgDraw(){if(!vgData)return;vgBadge();const q=$("vg-q").value.trim().toL
  const L=vgData.filter(x=>(!fb||x.build_id===fb)&&(!fa||vgMine(x))&&(!q||(x.titel+" "+x.autor+" "+x.beschreibung+" "+(vgBuild(x.build_id)?.titel||"")).toLowerCase().includes(q)));
  const n=vgData.length;$("vg-cnt").textContent=n?(L.length<n?T("{0} of {1} videos",L.length,n):T(n===1?"{0} video":"{0} videos",n)):"";
  const pv=$("vg-pv");pv.setAttribute("aria-pressed",vgPv);pv.classList.toggle("on",vgPv);pv.textContent=vgPv?T("Hide thumbnails"):T("Show thumbnails");
- $("vg-list").innerHTML=vgErr?`<p class="meta">${T("Videos could not be loaded: ")}${esc(vgErr)}</p>`:L.length?L.map(x=>vgTile(x)).join(""):!n&&!$("vg-f").classList.contains("hide")?"":`<div class="card empty"><p class="meta">${n?T("No videos for this filter."):T("No videos yet. Add the first one!")}</p>${n?"":`<a class="btn pri" href="#videos/neu">${T("+ Add video")}</a>`}</div>`}
+ $("vg-list").innerHTML=vgErr?`<p class="meta">${T("Videos could not be loaded: ")}${esc(vgErr)}</p>`:L.length?L.map(x=>vgTile(x)).join(""):`<div class="card empty"><p class="meta">${n?T("No videos for this filter."):T("No videos yet. Add the first one!")}</p>${n?"":`<a class="btn pri" href="#videos/neu">${T("+ Add video")}</a>`}</div>`}
 function vgTileClick(e){const a=e.target.closest("[data-vg]");if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();vgOpen(+a.dataset.vg,true)}
+// Formular offen: nur das Formular zeigen, Suche/Filter/Liste und Kopf-Buttons ausblenden (CSS .vg-fo)
+function vgFormOn(on){$("vg-f").classList.toggle("hide",!on);$("v-videos").classList.toggle("vg-fo",on)}
 // Formular: neu (optional mit Build vorbelegt) oder eigenes Video bearbeiten
 function vgForm(id,bid){const x=id?vgData.find(v=>v.id===id):null;
  if(id&&(!x||!vgMine(x))){$("vg-msg2").textContent=T("You can only edit your own videos.");return}
- vgEdit=x?x.id:null;const f=$("vg-f");f.classList.remove("hide");$("vg-msg2").textContent="";
+ vgEdit=x?x.id:null;const f=$("vg-f");vgFormOn(true);$("vg-msg2").textContent="";
  $("vg-fh").textContent=x?T("Edit video"):T("Add video");$("vg-s").textContent=x?T("Save"):T("Add video");$("vg-msg").textContent="";
  $("vg-url").value=x?.url||"";$("vg-ti").value=x?.titel||"";$("vg-ds").value=x?.beschreibung||"";$("vg-im").value=x?.bild||"";vgImHint();
  const sel=x?x.build_id:(bid&&vgBuild(bid)?bid:"");
@@ -92,7 +94,7 @@ async function vgSave(e){e.preventDefault();const url=$("vg-url").value.trim(),t
  $("vg-s").disabled=false;
  if(error||!data){$("vg-msg").textContent=T("Saving failed: ")+(error?.message||T("not allowed"));return}
  const i=vgData.findIndex(v=>v.id===data.id);if(i>=0)vgData[i]=data;else vgData.unshift(data);
- vgEdit=null;$("vg-f").classList.add("hide");$("vg-msg").textContent="";
+ vgEdit=null;vgFormOn(false);$("vg-msg").textContent="";
  history.replaceState(null,"","#videos");vgDraw();$("vg-msg2").textContent=T("Video saved.");vgOpen(data.id,true)}
 // Vorladen und Weiterschauen: Player liegen in einem festen Bereich des Dialogs (#vg-pool) und bleiben dort, auch wenn der Dialog zu ist.
 // Ein Iframe darf nie umgehängt werden (sonst lädt er neu), daher wird nur ein- und ausgeblendet. Max. VG_POOL Player gleichzeitig.

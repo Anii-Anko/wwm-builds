@@ -171,6 +171,7 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 .vg-intro{max-width:80ch;margin:0 0 16px}
 .vg-bar{justify-content:space-between}.vg-pvb.on{border-color:var(--acc);color:var(--acc)}
 #vg-msg2:empty{display:none}#vg-msg2{margin:-10px 0 12px}
+.vg-fo .vg-bar,.vg-fo #vg-msg2,.vg-fo #vg-list,.vg-fo .pghead .row{display:none}
 .vg-form{display:grid;gap:12px;max-width:820px;margin:0 0 22px}.vg-form h3{margin:0}.vg-form .small{margin:4px 0 0}
 #vg-url.bad{outline:2px solid var(--hott);outline-offset:1px}#vg-url-h.err{color:var(--hott)}
 .vg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
