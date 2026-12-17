@@ -249,8 +249,7 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 #tr-notes h2{margin-top:32px}#tr-notes .trn{margin-top:10px;padding:10px 14px;border:1px solid var(--line2);border-left:3px solid var(--line2);border-radius:10px;background:color-mix(in srgb,var(--card2) 55%,transparent)}#tr-notes .trn.loop{border-left-color:color-mix(in srgb,var(--acc2) 55%,transparent)}#tr-notes .trn>b{display:flex;align-items:center;gap:8px;font-size:15px}#tr-notes .secnote{margin:6px 0 0}
 /* Emoji-Auswahl (Kommentare) */
 .emo-w{position:relative;display:inline-flex}.emo-b{font-size:17px;line-height:1}
-.emo-p{position:absolute;z-index:60;top:calc(100% + 6px);left:0;display:grid;grid-template-columns:repeat(8,34px);gap:2px;padding:6px;background:var(--pop);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.emo-p.up{top:auto;bottom:calc(100% + 6px)}
+.emo-p{position:fixed;z-index:90;display:grid;grid-template-columns:repeat(8,34px);gap:2px;padding:6px;background:var(--pop);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .emo-p button{width:34px;height:34px;border:0;border-radius:8px;background:none;font-size:20px;line-height:1;cursor:pointer;padding:0}
 .emo-p button:hover,.emo-p button:focus-visible{background:var(--sunk);outline:1px solid var(--acc)}
 @media (max-width:420px){.emo-p{grid-template-columns:repeat(6,34px)}}
