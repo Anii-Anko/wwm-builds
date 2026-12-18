@@ -35,7 +35,7 @@ async function mpOpen(id,name){
  await mpLoad();if(!el.classList.contains("hide")&&el.dataset.id===id)mpDraw(id,name)}
 function mpDraw(id,name){
  const el=$("mpdlg"),s=mpGet(id),nm=s?.name||name||T("Member"),me=user&&id===user.id;el.dataset.id=id;
- const st=s?[["builds","Builds"],["feedbacks","Feedback"],["erledigt","Feedback done"],["kommentare","Comments"],["videos","Videos"],["wuensche_erfuellt","Wishes fulfilled"],["herzen","Hearts received"]]
+ const st=s?[["builds","Builds"],["feedbacks","Feedback"],["kommentare","Comments"],["videos","Videos"],["wuensche_erfuellt","Wishes fulfilled"],["herzen","Hearts received"]]
   .map(([k,l])=>`<div class="mp-s${s[k]?"":" z"}"><b>${s[k]||0}</b><span>${esc(T(l))}</span></div>`).join(""):"";
  const got=mpEarned(s),gk=new Set(got.map(b=>b.k)),grp=new Set(got.filter(b=>b.grp).map(b=>b.grp));
  // Eigenes Profil: noch offene Abzeichen blass als Anregung (bei gestuften nur die nächste Stufe)
