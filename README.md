@@ -89,6 +89,9 @@ Zwei Reiter: **Neues Feedback** zum Melden von Wünschen, Bugs und falschen Date
 - **Bilder**: Bis zu 4 anhängen (oder einen Screenshot mit Strg+V einfügen), besonders hilfreich für neue Icons nach Spiel-Updates. Die Bilder sehen nur du und die Betreiberin.
 - **Status** (*Neu*, *In Arbeit*, *Erledigt*) setzt die Betreiberin. Eigene Einträge kannst du selbst löschen.
 
+## Mitglieder-Profile
+Klick auf einen Namen (bei Builds, Feedback, Kommentaren, Videos, Wünschen oder in der Onlineliste) öffnet ein kleines Profil: Mitglied seit, wie viele Builds, Feedbacks, Kommentare und Videos jemand beigetragen hat, erfüllte Wünsche und bekommene Herzen. Dazu gibt es Abzeichen als Dankeschön, z. B. 🛠️ Erster Build, 🧩 Mitgestalter (Feedback wurde umgesetzt) oder 🎁 Wunscherfüller. Das schönste steht klein neben dem Namen. Im eigenen Profil siehst du unter **Noch offen**, welche Abzeichen es noch gibt. Es gibt keine Punkte und keine Rangliste.
+
 ## Einstellungen
 Zahnrad oben rechts. Hell/Dunkel schaltest du daneben um, der grüne Punkt zeigt, wie viele Mitglieder gerade auf der Seite sind.
 

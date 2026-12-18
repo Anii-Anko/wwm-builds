@@ -2,7 +2,8 @@
 // Bei jeder Änderung wird kurz gewartet und dann neu geladen; offene Formulare werden nicht angefasst.
 let lvCh=null,lvT={},lvJoined=false;
 const lvVis=v=>!$("v-"+v).classList.contains("hide");
-function lvLater(k,fn){clearTimeout(lvT[k]);lvT[k]=setTimeout(fn,400)}
+// Jede Änderung frischt auch die Zahlen/Abzeichen der Mini-Profile auf (profil.js)
+function lvLater(k,fn){clearTimeout(lvT[k]);lvT[k]=setTimeout(fn,400);if(k!=="p"){clearTimeout(lvT.p);lvT.p=setTimeout(()=>mpLoad(true),1500)}}
 async function lvBuilds(id){
  const y=scrollY;await loadBuilds();bwCnt();
  if(lvVis("builds")&&wishTab&&!bwForm)bwDraw();
