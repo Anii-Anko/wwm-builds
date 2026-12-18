@@ -89,6 +89,9 @@ Two tabs: **New feedback** to report requests, bugs and wrong data, **Submitted*
 - **Images**: Attach up to 4 (or paste a screenshot with Ctrl+V), especially helpful for new icons after game updates. Only you and the admin see them.
 - **Status** (*New*, *In progress*, *Done*) is set by the admin. You can delete your own entries.
 
+## Member profiles
+Click a name (on builds, feedback, comments, videos, wishes or in the online list) to open a small profile: member since, how many builds, feedback entries, comments and videos someone contributed, wishes fulfilled and hearts received. Badges say thank you, e.g. 🛠️ First build, 🧩 Co-creator (feedback was done) or 🎁 Wish granter. The nicest one is shown small next to the name. On your own profile, **Still open** lists the badges you can still earn. There are no points and no leaderboard.
+
 ## Settings
 Gear icon top right. Light/dark is the toggle next to it, the green dot shows how many members are on the site right now.
 
