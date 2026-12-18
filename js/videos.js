@@ -168,7 +168,7 @@ function vgOpen(id,push){const x=vgData&&vgData.find(v=>v.id===id);
  if(old&&p){if(vgCtl(p.v))vgCmd(p,"play")}
  if(p)p.seen=true;
  $("vg-side").innerHTML=`<h2 id="vgdlg-h">${esc(x.titel)}</h2>
-<p class="meta vg-by">${T("by {0}",esc(x.autor||"?"))} · ${vgDate(x.erstellt_am)}${v?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${T("Open on {0}",esc(vidName(v)))} ↗</a>`:""}</p>
+<p class="meta vg-by">${T("by {0}",mpN(x.user_id,x.autor))} · ${vgDate(x.erstellt_am)}${v?` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${T("Open on {0}",esc(vidName(v)))} ↗</a>`:""}</p>
 ${b?`<a class="tag vg-bl" href="#build-${esc(b.id)}">Build: ${esc(b.titel)}</a>`:""}
 ${x.beschreibung?`<p class="vg-ds">${esc(x.beschreibung)}</p>`:""}
 ${vgMine(x)||isAdmin?`<div class="row vg-act">${vgMine(x)?`<a class="btn sm" href="#videos/bearbeiten/${x.id}">${T("Edit")}</a>`:""}<button type="button" class="btn sm dng" id="vg-del" title="${esc(T(vgMine(x)?"Delete your video":"Delete video (admin)"))}">${T("Delete")}</button><span class="small" id="vg-dm" aria-live="polite"></span></div>`:""}
@@ -201,7 +201,7 @@ async function vgKLoad(id){const {data,error}=await sb.from("video_kommentare").
  if(error){$("vg-kl").innerHTML=`<p class="small">${T("Comments could not be loaded: ")}${esc(error.message)}</p>`;return}
  vgKom=data||[];vgCnt[id]=vgKom.length;vgKDraw()}
 function vgKDraw(){$("vg-kn").textContent=vgKom.length?`(${vgKom.length})`:"";
- $("vg-kl").innerHTML=vgKom.length?vgKom.map(k=>`<div class="vg-k${vgMine(k)?" own":""}"><div class="vg-kt"><b>${esc(k.autor||"?")}</b><span class="small">${vgTime(k.erstellt_am)}</span>${vgMine(k)||isAdmin?`<button type="button" class="vg-kd" data-id="${k.id}" title="${esc(T(vgMine(k)?"Delete your comment":"Delete comment (admin)"))}" aria-label="${esc(T("Delete comment"))}">${BIN_SVG}</button>`:""}</div><p>${esc(k.text)}</p></div>`).join(""):`<p class="small">${T("No comments yet.")}</p>`;
+ $("vg-kl").innerHTML=vgKom.length?vgKom.map(k=>`<div class="vg-k${vgMine(k)?" own":""}"><div class="vg-kt"><b>${mpN(k.user_id,k.autor)}</b><span class="small">${vgTime(k.erstellt_am)}</span>${vgMine(k)||isAdmin?`<button type="button" class="vg-kd" data-id="${k.id}" title="${esc(T(vgMine(k)?"Delete your comment":"Delete comment (admin)"))}" aria-label="${esc(T("Delete comment"))}">${BIN_SVG}</button>`:""}</div><p>${esc(k.text)}</p></div>`).join(""):`<p class="small">${T("No comments yet.")}</p>`;
  $("vg-kl").querySelectorAll(".vg-kd").forEach(b=>b.onclick=async()=>{
   if(!b.dataset.arm){$("vg-kl").querySelectorAll(".vg-kd").forEach(y=>{delete y.dataset.arm;y.classList.remove("arm")});b.dataset.arm=1;b.classList.add("arm");$("vg-km").textContent=T("Click the bin again to delete the comment.");return}
   b.disabled=true;const id=+b.dataset.id;const {data:del,error}=await sb.from("video_kommentare").delete().eq("id",id).select("id");

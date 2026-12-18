@@ -27,7 +27,7 @@ function bwCard(x){const done=bwDone(x),b=done&&all().find(y=>y.id===x.build_id)
  return `<div class="card bw-i${bwMine(x)?" own":""}${done?" done":""}${PCOL[f]?" pt":""}"${PCOL[f]?` style="--pc:${PCOL[f]}"`:""}${done?"":` role="button" tabindex="0" data-bw="${x.id}" title="${esc(T("Create a build for this wish"))}"`}>
 <div class="bw-h"><span class="path">${pathB(x.pfad)}</span>${bwHeart(x,done)}${bwMine(x)||isAdmin?`<button type="button" class="vg-kd bw-d" data-id="${x.id}" title="${esc(T(bwMine(x)?"Delete your wish":"Delete wish (admin)"))}" aria-label="${esc(T("Delete wish"))}">${BIN_SVG}</button>`:""}</div>
 ${x.kommentar?`<p>${esc(x.kommentar)}</p>`:""}
-<span class="small">${T("Wished by {0}",esc(x.autor||"?"))} · ${new Date(x.erstellt_am).toLocaleDateString(LOC,{dateStyle:"medium"})}</span>
+<span class="small">${T("Wished by {0}",mpN(x.user_id,x.autor))} · ${new Date(x.erstellt_am).toLocaleDateString(LOC,{dateStyle:"medium"})}</span>
 ${done?`<a class="bw-ok" href="#build-${esc(b.id)}">✓ ${T("Fulfilled")}: ${esc(b.titel)}</a>`:`<span class="bw-go">${T("Create build")} →</span>`}</div>`}
 function bwDraw(){const w=$("bw");if(!w||!bwData)return;
  const open=bwData.filter(x=>!bwDone(x)).sort((a,b)=>bwHn(b.id)-bwHn(a.id)||new Date(b.erstellt_am)-new Date(a.erstellt_am)),done=bwData.filter(bwDone);
