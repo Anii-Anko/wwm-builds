@@ -43,7 +43,6 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <a href="#trainer">Trainer</a>
 <a href="#videos">Videos<span id="vg-n" class="navn hide"></span></a>
 <a href="#raids">Raids</a>
-<a href="#rotationen">My Rotations</a>
 <a href="#feedback">Feedback<span id="fb-n" class="navn hide" title=""></span></a>
 <a href="#news">News<span id="nw-n" class="navn hide" title=""></span></a>
 </nav>
@@ -218,7 +217,8 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 </section>
 
 <section id="v-rotationen" class="hide">
-<h1>My Rotations</h1>
+<h1>Rotation Trainer</h1>
+<div class="seg lxtabs trtabs" role="tablist" aria-label="Trainer"><button type="button" role="tab" data-tt="ueben" aria-selected="false">Practice</button><button type="button" role="tab" data-tt="rotationen" class="on" aria-selected="true">My Rotations</button></div>
 <p>Only you can see your private rotations. You can practice them in the trainer or copy them into one of your own builds.</p>
 <div class="card fs pr-card"><div class="pr-bar" id="pr-bar"></div><p class="small" id="pr-msg" aria-live="polite"></p><div id="pr-list"></div><div id="pr-ed" class="hide">
 <div class="pr-f"><label class="pr-lb" for="pr-name"><span class="pr-no">1</span>Name</label><input id="pr-name" maxlength="80" placeholder="Name, e.g. Boss Single Target" aria-label="Rotation name"></div>
@@ -227,6 +227,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 
 <section id="v-trainer" class="hide">
 <h1>Rotation Trainer</h1>
+<div class="seg lxtabs trtabs" role="tablist" aria-label="Trainer"><button type="button" role="tab" data-tt="ueben" class="on" aria-selected="true">Practice</button><button type="button" role="tab" data-tt="rotationen" aria-selected="false">My Rotations</button></div>
 <div class="filters" id="tr-f">
 <div class="tr-fr"><label for="tr-sel">Rotation</label><select id="tr-sel"></select></div>
 <div id="tr-absw" class="tr-fs hide"><label for="tr-abs">Section</label><select id="tr-abs"></select></div>

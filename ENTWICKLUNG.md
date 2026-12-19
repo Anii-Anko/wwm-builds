@@ -25,7 +25,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/cheatsheet.js` | Cheatsheet, Tastenprofil-Auswahl, Bild-Export, alte Teilen-Links |
 | `js/formular.js` | Build-Formular: Inner-Way-Tier, Mystic-Slots, Path |
 | `js/rotation-editor.js` | Rotations-Editor (Aktionsleiste, Abschnitte, Schritte) |
-| `js/meine-rotationen.js` | Private Rotationen: Liste, Editor-Kopf, Speichern, In Build übernehmen |
+| `js/meine-rotationen.js` | Private Rotationen (Reiter „Meine Rotationen“ im Trainer, `#trainer/rotationen`; alter Link `#rotationen` leitet um): Liste, Editor-Kopf, Speichern, In Build übernehmen |
 | `js/formular-sets-stats.js` | Build-Formular: Attunement, Sets, Stats, Breakpoints/Special, empfohlene Belegung, Speichern |
 | `js/einstellungen.js` | Tastenbelegung, Erfassen, Controller, Gamepad, Belegungen anderer |
 | `js/trainer.js` | Trainer, Waffen-Icons, Schrittzeilen je Waffe. Oben nur die Schritte (`fitTr` verkleinert sie, bis alles ins Fenster passt), Abschnitts-Erklärungen darunter (`#tr-notes`) |
