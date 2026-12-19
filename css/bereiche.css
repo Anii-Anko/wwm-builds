@@ -359,3 +359,10 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .rd-grp.rd-tank{grid-column:1;grid-row:1}.rd-grp.rd-heal{grid-column:1;grid-row:2}.rd-grp.rd-dps{grid-column:2;grid-row:1/span 2}
 @media(max-width:900px){.rd-grid{grid-template-columns:minmax(0,1fr)}.rd-grp.rd-tank,.rd-grp.rd-heal,.rd-grp.rd-dps{grid-column:1;grid-row:auto}}
 @media(max-width:600px){.rd-grp.rd-dps .rd-sl{grid-template-columns:minmax(0,1fr)}}
+/* Freier Platz zum Anklicken, Path-Auswahl direkt im Platz */
+button.rd-s.rd-open{width:100%;justify-content:space-between;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.rd-open .rd-add{font-size:12.5px;font-weight:600;color:var(--rc,var(--acc));opacity:0;transition:opacity .15s}
+.rd-open:hover,.rd-open:focus-visible{border-style:solid;border-color:var(--rc,var(--acc));background:color-mix(in srgb,var(--rc,var(--acc)) 10%,var(--card))}.rd-open:hover .rd-add,.rd-open:focus-visible .rd-add{opacity:1}
+@media (hover:none){.rd-open .rd-add{opacity:1}}
+.rd-pick{border-style:solid;border-color:var(--rc,var(--acc));flex-wrap:nowrap;gap:6px;padding:4px}.rd-pick select{flex:1 1 auto;min-width:0;min-height:30px;padding:2px 26px 2px 8px;font-size:13px}.rd-pick .btn{flex:none}.rd-pick .rd-x{margin-left:0;flex:none}
+.rd-me .rd-pick{display:inline-flex;min-width:280px}
