@@ -36,6 +36,7 @@ Dir fehlt ein Build für einen Martial Path? Mit **+ Wunsch eintragen** wünschs
 ![Der Reiter Wünsche mit offenen und erfüllten Wünschen](img/anleitung/de/wuensche.webp)
 
 - **Erfüllen**: Klick auf einen Wunsch öffnet das Build-Formular mit den passenden Waffen. Beim Speichern wird der Wunsch mit dem neuen Build verknüpft und rutscht nach unten zu *Erfüllt*.
+- **Reservieren**: Mit **🔨 Ich baue das** reservierst du einen offenen Wunsch für dich, alle sehen dann „… baut das“. **Freigeben** hebt die Reservierung wieder auf (eigene, Admins alle). Erfüllen kann den Wunsch trotzdem jeder.
 - **Löschen**: Eigene Wünsche über den Mülleimer (zweimal klicken), Admins können alle löschen.
 
 ## Rotationen
