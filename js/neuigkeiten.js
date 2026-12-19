@@ -4,8 +4,8 @@
 // Zähler in der Navigation: Einträge anderer seit dem letzten Besuch der Seite (localStorage wwm-nw-seen).
 let nwData=null,nwGh=[],nwAt=0,nwErr="",nwF="",nwMax=60,nwPrev=0;
 const NW_SEEN="wwm-nw-seen",NW_GH="wwm-nw-gh",NW_REPO="Anii-Anko/wwm-builds";
-const NW_ART=[["","All"],["build","Builds"],["feedback","Feedback"],["video","Videos"],["wunsch","Wishes"],["kommentar","Comments"],["seite","Site updates"]];
-const NW_TAG={build:"Build",feedback:"Feedback",video:"Video",wunsch:"Wish",kommentar:"Comment",seite:"Site"};
+const NW_ART=[["","All"],["build","Builds"],["feedback","Feedback"],["video","Videos"],["wunsch","Wishes"],["raid","Raids"],["guide","Guides"],["kommentar","Comments"],["seite","Site updates"]];
+const NW_TAG={build:"Build",feedback:"Feedback",video:"Video",wunsch:"Wish",raid:"Raid",guide:"Raid guide",kommentar:"Comment",seite:"Site"};
 function nwSeen(){try{const v=+localStorage.getItem(NW_SEEN);if(v)return v;const s=Date.now()-3*864e5;localStorage.setItem(NW_SEEN,s);return s}catch(e){return Date.now()}}
 // Seiten-Updates: gemergte PRs in den Branch website
 async function nwLoadGh(){try{const c=JSON.parse(localStorage.getItem(NW_GH)||"null");if(c&&Date.now()-c.t<18e5){nwGh=c.d;return}}catch(e){}
@@ -36,7 +36,10 @@ function nwLine(x){const w=mpN(x.user_id,x.wer||"?"),del=x.aktion==="geloescht";
  if(x.art==="video"){const l=del?nwQ(x.titel):`<a href="#videos/${esc(x.ref)}">${nwQ(x.titel)}</a>`;return [T(del?"{0} removed the video {1}":"{0} shared the video {1}",w,l),""]}
  if(x.art==="wunsch"){if(x.aktion==="erfuellt")return [T("{0} fulfilled the wish for {1}: {2}",w,pa(x.titel),bl(x.ref,x.info)),""];
   return [T("{0} wished for a build for {1}",w,`<a href="#builds" data-nw-wish="1">${pa(x.titel)}</a>`),nwSnip(x.info)]}
+ if(x.art==="raid"){const t=x.info&&!isNaN(new Date(x.info))?rdWhen(x.info):"";return [T("{0} planned a raid: {1}",w,`<a href="#raids/raid/${esc(x.ref)}">${nwQ(x.titel)}</a>`)+(t?` <span class="small">${esc(t)}</span>`:""),""]}
+ if(x.art==="guide")return [T(x.aktion==="geaendert"?"{0} updated the raid guide {1}":"{0} wrote the raid guide {1}",w,`<a href="#raids/guide/${esc(x.ref)}">${nwQ(x.titel)}</a>`),""];
  if(x.art==="kommentar"){const r=String(x.ref||"");
+  if(r[0]==="g")return [T("{0} commented on the raid guide {1}",w,`<a href="#raids/guide/${esc(r.slice(1))}">${nwQ(x.titel)}</a>`),nwSnip(x.info)];
   if(r[0]==="v")return [T("{0} commented on the video {1}",w,`<a href="#videos/${esc(r.slice(1))}">${nwQ(x.titel)}</a>`),nwSnip(x.info)];
   return [T("{0} commented on a {1}",w,`<a href="#feedback/liste">${T("feedback")}</a>`)+(x.titel?` <span class="small">${nwQ(x.titel.length>60?x.titel.slice(0,60)+"…":x.titel)}</span>`:""),nwSnip(x.info)]}
  return [esc(x.titel),""]}
@@ -56,7 +59,7 @@ function nwDraw(){const L=$("nw-list");if(!L)return;
  L.innerHTML=h;mpFill()}
 async function renderNews(){const v=$("v-news");
  if(!v.dataset.ok){v.dataset.ok=1;
-  v.innerHTML=`<div class="pghead"><h1>${T("News")}</h1></div><p class="meta">${T("What is happening on the site: new and updated builds, feedback, videos, wishes, comments and site updates.")}</p>
+  v.innerHTML=`<div class="pghead"><h1>${T("News")}</h1></div><p class="meta">${T("What is happening on the site: new and updated builds, feedback, videos, wishes, raids, guides, comments and site updates.")}</p>
 <div class="seg nw-f" id="nw-f" role="toolbar" aria-label="${esc(T("Filter"))}">${NW_ART.map(([k,l])=>`<button type="button" data-nf="${k}" aria-pressed="false">${esc(T(l))}</button>`).join("")}</div>
 <div id="nw-list" class="nw-list"></div>`;
   v.addEventListener("click",e=>{const f=e.target.closest("[data-nf]");if(f){nwF=f.dataset.nf;nwMax=60;nwDraw();return}

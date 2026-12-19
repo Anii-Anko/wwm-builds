@@ -27,16 +27,16 @@ function route(){setTimeout(gpWatch,0);
  const shm=/^#s\/([0-9a-f]{32})$/.exec(location.hash);
  $("v-share").classList.toggle("hide",!(shm&&ok));
  {document.body.classList.remove("csp");if(document.title!=="Moonflower Builds · WWM")document.title="Moonflower Builds · WWM"}
- if(shm&&ok){$("nav").classList.remove("hide");$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderShare(shm[1]);return}
+ if(shm&&ok){$("nav").classList.remove("hide");$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderShare(shm[1]);return}
  $("nav").classList.toggle("hide",!ok);
  $("v-gate").classList.toggle("hide",ok);
  $("v-anleitung").classList.toggle("hide",location.hash!=="#anleitung");
  $("help-b0").classList.toggle("on",location.hash==="#anleitung");$("help-b")?.classList.toggle("on",location.hash==="#anleitung");
- if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderHelp();return}
- if(!ok){vgClose(true);["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
+ if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderHelp();return}
+ if(!ok){vgClose(true);["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
  const h=location.hash.slice(1)||"builds";
- const v=h.startsWith("build-")?"detail":h==="videos"||h.startsWith("videos/")?"videos":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":h.startsWith("feedback/")?"feedback":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news"].includes(h)?h:"builds";
- ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+ const v=h.startsWith("build-")?"detail":h==="videos"||h.startsWith("videos/")?"videos":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":h.startsWith("feedback/")?"feedback":h==="raids"||h.startsWith("raids/")?"raids":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].includes(h)?h:"builds";
+ ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
  $("set-b")?.classList.toggle("on",v==="einstellungen");
  cap=null;on=false;held=null;goBtn();$("capov").classList.add("hide");
@@ -47,13 +47,14 @@ function route(){setTimeout(gpWatch,0);
  if(v==="builds"){renderList();renderWishes()}
  if(v==="detail")renderDetail(h.slice(6));
  if(v==="neu"){renderForm();dnavPin="";setTimeout(dnavUpd,0)}
- if(v==="einstellungen"){showSetTab(h.startsWith("einstellungen/")?h.slice(14):"tasten");renderKbp();renderKb();loadOthers()}
+ if(v==="einstellungen"){showSetTab(h.startsWith("einstellungen/")?h.slice(14):"tasten");rdRolesDraw();renderKbp();renderKb();loadOthers()}
  if(v==="rotationen")drawPRots();
  if(v==="trainer"){renderTrKp();trW(fillSel)();gpWatch()}
  if(v==="lexikon"){lexFilters();renderLex()}
  if(v==="feedback"){showFbTab(h.slice(9));alertMsg("");loadFeedback()}else fbCount()
  if(v!=="videos")vgLoad()
  if(v==="news")renderNews();else nwLoad()
+ if(v==="raids")renderRaids(h.slice(6));
 }
 // Einstellungen: Untertabs (#einstellungen/<tab>; #einstellungen und #tasten = eigene Belegung). Neuer Tab = Button in #set-tabs + Panel #set-<tab>
 let setTab="tasten";
