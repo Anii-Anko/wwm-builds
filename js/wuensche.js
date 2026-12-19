@@ -34,7 +34,7 @@ const bwCm=x=>!!(user&&x.claim_user===user.id);
 function bwClaim(x){if(!("claim_user" in x))return"";
  if(!x.claim_user)return `<div class="bw-c"><button type="button" class="btn sm bw-cb" data-cl="${x.id}" data-on="1" title="${esc(T("Reserve this wish so others know you are building it"))}">🔨 ${T("I'll build this")}</button></div>`;
  const me=bwCm(x),rel=me||isAdmin?`<button type="button" class="btn sm bw-cb" data-cl="${x.id}" data-on="0" title="${esc(T(me?"Release your reservation":"Release reservation (admin)"))}">${T("Release")}</button>`:"";
- return `<div class="bw-c claimed${me?" me":""}"><span>🔨 ${me?T("You are building this"):T("{0} is building this",mpN(x.claim_user,x.claim_name))}${x.claim_am?` <span class="small">· ${T("since {0}",new Date(x.claim_am).toLocaleDateString(LOC,{dateStyle:"medium"}))}</span>`:""}</span>${rel}</div>`}
+ return `<div class="bw-c claimed${me?" me":""}"${x.claim_am?` title="${esc(T("since {0}",new Date(x.claim_am).toLocaleDateString(LOC,{dateStyle:"medium"})))}"`:""}><span class="bw-ct">🔨 ${me?T("You are building this"):T("{0} is building this",mpN(x.claim_user,x.claim_name))}</span>${rel}</div>`}
 function bwDraw(){const w=$("bw");if(!w||!bwData)return;
  const open=bwData.filter(x=>!bwDone(x)).sort((a,b)=>bwHn(b.id)-bwHn(a.id)||new Date(b.erstellt_am)-new Date(a.erstellt_am)),done=bwData.filter(bwDone);
  w.innerHTML=`<div class="bw-top"><p class="meta">${T("Missing a build? Wish for one. Click a wish to create the build for it.")}${bwHz?" "+T("Want one too? Click the heart, the most wanted are on top."):""}</p></div>
