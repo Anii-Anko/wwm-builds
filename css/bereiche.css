@@ -288,10 +288,10 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .nw-b{min-width:0;line-height:1.45;overflow-wrap:anywhere}
 .nw-s{margin:3px 0 0;color:var(--mute);font-size:13.5px}
 .nw-p{font-size:13px;color:var(--mute)}
-.nw-i time{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw-r{display:flex;align-items:center;gap:4px}.nw-r .vg-kd{margin-left:0}.nw-i time{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .nw-st{font-weight:700}.nw-st-erledigt{color:var(--ok)}.nw-st-in-Arbeit{color:var(--acc)}
 .nw-more{margin-top:8px;justify-self:start}
-@media (max-width:600px){.nw-i{grid-template-columns:1fr auto}.nw-tag{grid-column:1;justify-self:start;min-width:0}.nw-i time{grid-column:2;grid-row:1}.nw-b{grid-column:1/-1}}
+@media (max-width:600px){.nw-i{grid-template-columns:1fr auto}.nw-tag{grid-column:1;justify-self:start;min-width:0}.nw-r{grid-column:2;grid-row:1}.nw-b{grid-column:1/-1}}
 /* Mini-Profile: angezeigtes Abzeichen wählen (eigenes Profil) */
 .mp-a.pk{cursor:pointer}.mp-a.pk:hover,.mp-a.pk:focus-visible{outline:none;border-color:var(--acc)}
 .mp-a.sel{border-width:2px;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
