@@ -22,7 +22,6 @@ Object.assign(I18N_DE,{"Input device":"Eingabegerät","Keyboard & Mouse":"Tastat
 Object.assign(I18N_DE,{"Notifications":"Benachrichtigungen","Number next to Feedback: shows new tickets and new comments from others until you open “Submitted”.":"Zahl neben Feedback: zeigt neue Tickets und neue Kommentare anderer, bis du „Eingereicht“ öffnest.","Show number next to Feedback":"Zahl neben Feedback anzeigen","Saved in this browser.":"Wird in diesem Browser gespeichert."});
 const GAME_DE={};
 Object.assign(I18N_DE,{"+ Add wish":"+ Wunsch eintragen","Wishes":"Wünsche"});
-Object.assign(I18N_DE,{"News":"Neuigkeiten"});
 // Statisches HTML (englisch geschrieben) einmalig übersetzen: Texte, Platzhalter, Titel, aria-label; [data-ih] = ganzes innerHTML als Schlüssel
 function i18nStatic(root){document.documentElement.lang=LANG;if(LANG==="en")return;const D=k=>I18N_DE[k]??GAME_DE[k];
  root.querySelectorAll("[data-ih]").forEach(el=>{const k=el.innerHTML.trim();if(I18N_DE[k]!=null)el.innerHTML=I18N_DE[k]});
