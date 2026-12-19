@@ -120,7 +120,7 @@ $("nf").addEventListener("submit",async e=>{
  const w1=$("n-w1").value,w2=$("n-w2").value;
  if(!w1||!w2){$("n-msg").textContent=T("Please choose both weapons.");return}
  const vRaw=$("n-vid").value.trim();if(vRaw&&!parseVid(vRaw)){$("n-msg").textContent=T("The video link is invalid. Please fix or clear it.");$("n-vid").focus();return}
- const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),s:cleanRot(r.s)})).filter(r=>r.s.length);
+ const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),...(rlvOf(r)?{lv:r.lv}:{}),s:cleanRot(r.s)})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||T("Member"),martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
   daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),video:vRaw,link:formLink,kb:readKbSel()}};
  if(editId&&!canEdit(builds.find(x=>x.id===editId))){$("n-msg").textContent=T("This is not your build.");return}

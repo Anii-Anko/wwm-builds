@@ -5,7 +5,7 @@ Object.assign(I18N_DE,{"Details":"Details","Cheatsheet":"Cheatsheet","Download i
 function csStep(x,c){const {a,h,c:cd,e}=step(x);const sl=slots(a)[0];const ic=(c&&(c.sk||c.i))||"";
  return `<span class="cs-s${ic?"":" ni"}${e?" e":""}" title="${esc(stepNm(x)+(c&&c.t?" – "+c.t:"")+(h?" ("+T("hold")+")":""))}">${ic?`<span class="cs-si">${ic}</span>`:""}<span class="cs-k">${sl?inputIcon(sl.in,false):'<kbd class="kc none">?</kbd>'}${h?`<span class="cs-h">${holdSvg}</span>`:""}</span><small>${cd?`<span class="cdm">${cdSvg}</span>`:""}${esc(/^mystic_/.test(a)&&c&&c.t?c.t:stepNm(x))}</small></span>`}
 function csRot(r,b){const F=onlySteps(r.s),cx=stepCtx(F,b),S=secs(r.s),M=multi(S);let o=0;
- return `<div class="cs-r">${b.rot.length>1||r.name?`<b class="cs-rn">${esc(r.name||T("Rotation name"))}</b>`:""}${S.map((k,ki)=>{const off=o;o+=k.s.length;if(!k.s.length)return "";
+ return `<div class="cs-r">${b.rot.length>1||r.name?`<b class="cs-rn">${esc(r.name||T("Rotation name"))}${rlvB(r)}</b>`:""}${S.map((k,ki)=>{const off=o;o+=k.s.length;if(!k.s.length)return "";
   return `<div class="cs-sec${k.loop?" loop":""}${M?"":" nl"}">${M?`<span class="cs-sl">${esc(k.n||T("Section {0}",ki+1))}${k.loop?" ↻":""}</span>`:""}<div class="cs-ss">${rng(off,k.s.length).map(i=>csStep(F[i],cx[i])).join('<i class="cs-ar">›</i>')}</div></div>`}).join("")}</div>`}
 function csHtml(b){
  const ws=b.waffen.filter(Boolean),pf=String(bPaths(b)[0]||"").split(" - ")[0];
