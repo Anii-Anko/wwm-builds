@@ -276,3 +276,9 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .mp-op{margin-top:10px}.mp-op summary{cursor:pointer;font-size:13px;color:var(--mute)}.mp-op .mp-al{margin-top:8px}
 .mp-bl{margin:0;padding-left:18px;font-size:14px}.mp-bl li{margin:2px 0}
 .mp-th{margin:16px 0 0;text-align:center}
+/* Mini-Profile: angezeigtes Abzeichen wählen (eigenes Profil) */
+.mp-a.pk{cursor:pointer}.mp-a.pk:hover,.mp-a.pk:focus-visible{outline:none;border-color:var(--acc)}
+.mp-a.sel{border-width:2px;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.mp-a>span:nth-child(2){display:flex;flex-direction:column}.mp-a>.mp-sel{display:inline;margin-left:auto;flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--onacc);background:var(--acc)}
+.mp-hint{margin:0 0 8px}.mp-auto{min-height:0;padding:2px 10px;font-size:12px;margin-left:4px}
+.mp-err:empty{display:none}

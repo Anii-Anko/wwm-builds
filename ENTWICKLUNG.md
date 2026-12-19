@@ -31,7 +31,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/lexikon.js` | Lexikon-Daten (Waffen, Inner Ways, Tiers) und Anzeige |
 | `js/anleitung.js` | Anleitung (README.md als Markdown) |
 | `js/videos.js` | Videogalerie: Kacheln, große Ansicht mit Kommentaren (Dialog), Formular, Videos im Build. Tabellen `videos`/`video_kommentare` aus SQL-Update 30, Vorschaubild (`bild`) aus 31, Gesehen-Markierung `video_gesehen` aus 32 |
-| `js/profil.js` | Mini-Profile: Klick auf einen Namen (`mpN(id,name)`, überall wo Namen stehen) öffnet `#mpdlg` mit Zahlen und Abzeichen, daneben das wichtigste Abzeichen klein. Daten aus RPC `mitglieder_profile` (SQL-Update 38), Abzeichen-Regeln in `MPB`. Nur Anerkennung, keine Punkte oder Rangliste |
+| `js/profil.js` | Mini-Profile: Klick auf einen Namen (`mpN(id,name)`, überall wo Namen stehen) öffnet `#mpdlg` mit Zahlen und Abzeichen, daneben das wichtigste Abzeichen klein. Daten aus RPC `mitglieder_profile` (SQL-Update 38), Abzeichen-Regeln in `MPB`. Im eigenen Profil wählt ein Klick das angezeigte Abzeichen (RPC `abzeichen_setzen`, Spalte `mitglieder.abzeichen`, SQL-Update 39). Nur Anerkennung, keine Punkte oder Rangliste |
 | `js/app.js` | Sprungleiste, Nach-oben, Speichern-Button, `route()`, Tabs, Icon-Dropdowns, Start. Lädt zuletzt |
 | `img/` | Favicon, App-Symbole (风-Siegel) und Link-Vorschaubild `vorschau.png` (1200×630), eingebunden im `<head>` von `index.html` |
 | `img/anleitung/de`, `img/anleitung/en` | Screenshots der Anleitung (WebP, 1280 px breit, Beispieldaten ohne echte Mitglieder). Eingebunden in README.md / README.en.md als eigene Zeile `![Bildunterschrift](img/anleitung/de/x.webp)` |
