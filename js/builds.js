@@ -187,7 +187,7 @@ function bindHead(b){
  $("d-pub")?.addEventListener("click",async e=>{const btn=e.currentTarget;btn.disabled=true;$("d-msg").textContent=T("One moment")+" …";
   const {data:u,error}=await sb.from("builds").update({entwurf:false}).eq("id",b.id).select("id");
   if(error||!u?.length){btn.disabled=false;$("d-msg").textContent=T("Saving failed: ")+(error?error.message:T("This is not your build."));return}
-  await loadBuilds();renderDetail(location.hash.slice(7))});
+  await bwPublished(b.id);await loadBuilds();renderDetail(location.hash.slice(7))});
  $("d-edit")?.addEventListener("click",()=>{editId=b.id;location.hash="neu"});
  let armed=false;
  $("d-del")?.addEventListener("click",async()=>{

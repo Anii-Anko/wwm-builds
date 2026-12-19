@@ -60,3 +60,4 @@ Object.assign(I18N_DE,{"Save draft":"Entwurf speichern","Save draft: only visibl
 Object.assign(I18N_DE,{"My drafts":"Meine Entwürfe","No drafts":"Keine Entwürfe","Save a build with “Save draft”, then only you can see it and you will find it here.":"Speichere einen Build mit „Entwurf speichern“, dann siehst nur du ihn und findest ihn hier."});
 Object.assign(I18N_DE,{"Delete entry (admin)":"Eintrag löschen (Admin)","Click again to delete":"Zum Löschen nochmal klicken"});
 Object.assign(I18N_DE,{"Rotation level":"Rotations-Stufe","Optional: mark as Basic or Advanced rotation. Click again to remove.":"Optional: als Basic- oder Advanced-Rotation markieren. Nochmal klicken entfernt die Markierung."});
+Object.assign(I18N_DE,{"Claimed by you":"Von dir reserviert","Claimed by {0}":"Reserviert von {0}","Continue draft":"Entwurf weiterbearbeiten"});

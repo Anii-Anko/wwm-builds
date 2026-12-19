@@ -130,6 +130,7 @@ $("nf").addEventListener("submit",async e=>{
  const {data,error}=await q;
  $("n-s").disabled=$("n-sd").disabled=false;
  if(error){$("n-msg").textContent=T("Saving failed: ")+error.message;return}
- if(!editId&&bwFor&&!data.entwurf)await bwFulfill(data.id);
+ const wasDraft=!!editId&&!!builds.find(x=>x.id===editId)?.entwurf;
+ if(!editId&&bwFor)await(data.entwurf?bwDraft(data.id):bwFulfill(data.id));else if(wasDraft&&!data.entwurf)await bwPublished(data.id);
  editId=null;formFor=undefined;await loadBuilds();location.hash="build-"+data.id;
 });

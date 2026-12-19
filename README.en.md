@@ -36,7 +36,7 @@ Missing a build for a Martial Path? **+ Add wish** asks for one (Martial Path an
 ![The Wishes tab with open and fulfilled wishes](img/anleitung/en/wuensche.webp)
 
 - **Fulfil**: Clicking a wish opens the build form with matching weapons. When you save, the wish is linked to the new build and moves down to *Fulfilled*.
-- **Reserve**: **🔨 I'll build this** reserves an open wish for you, everyone then sees “… is building this”. **Release** removes the reservation again (your own, admins any). Anyone can still fulfil the wish.
+- **Reserve**: **📌 I'll build this** reserves an open wish for you, everyone then sees “Claimed by …”. If you save a draft from the wish, it says “… is building this”; clicking the card then opens your draft, and publishing it fulfils the wish. **Release** removes the reservation again (your own, admins any). Anyone can still fulfil the wish.
 - **Delete**: Your own wishes via the bin (click twice), admins can delete all.
 
 ## Rotations
