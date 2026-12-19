@@ -96,7 +96,7 @@ const statView=(st,b)=>{const hp=st.liste.length,ha=st.nicht.length,hb=st.werte.
  const pp=`<ul class="stats-l good">${st.liste.map(v=>`<li>${esc(GT(v))}${stBad(v,b)}</li>`).join("")}</ul>`,pa=`<ul class="stats-l nope">${st.nicht.map(v=>`<li>${esc(GT(v))}</li>`).join("")}</ul>`;
  const pb=`<table class="sw-t"><tbody>${st.werte.map(t=>`<tr><td>${esc(GT(t.n))}${stBad(t.n,b)}</td><td>${zielTxt(t)}</td></tr>`).join("")}</tbody></table>`;
  const ps=`<table class="sw-t"><tbody>${st.special.map(t=>`<tr><td><b>${esc(GT(t.n))}</b>${stBad(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
- const fr=[hb&&"minmax(0,1fr)",hp&&"minmax(0,1fr)",ha&&"minmax(0,1fr)",hs&&"minmax(0,1.5fr)"].filter(Boolean).join(" ");
+ const fr=[hb&&"minmax(0,1fr)",hp&&"minmax(0,1fr)",ha&&"minmax(0,1fr)",hs&&"minmax(0,1fr)"].filter(Boolean).join(" ");
  return `<div class="svcols" style="--svt:${fr}">${hb?col("bp","Breakpoints",hb,pb):""}${hp?col("good",T("Good"),hp,pp):""}${ha?col("avoid",T("Avoid"),ha,pa):""}${hs?col("sp","Special",hs,ps):""}</div>`};
 // Reiter-Umschaltung für Stats (Formular)
 document.addEventListener("click",e=>{const b=e.target.closest(".sv-tabs [data-sv]");if(!b)return;const box=b.closest(".sv-tabs").parentElement;box.querySelectorAll(":scope > .sv-tabs [data-sv]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});box.querySelectorAll(":scope > .sv-p").forEach(p=>p.hidden=p.dataset.sv!==b.dataset.sv)});
