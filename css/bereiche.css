@@ -354,3 +354,8 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .rd-grp.rd-dps .rd-sl{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:900px){.rd-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rd-grp.rd-dps{grid-column:1/-1}}
 @media(max-width:600px){.rd-grid{grid-template-columns:minmax(0,1fr)}.rd-grp.rd-dps .rd-sl{grid-template-columns:minmax(0,1fr)}}
+/* Tank und Heal untereinander links, DPS rechts daneben */
+.rd-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}
+.rd-grp.rd-tank{grid-column:1;grid-row:1}.rd-grp.rd-heal{grid-column:1;grid-row:2}.rd-grp.rd-dps{grid-column:2;grid-row:1/span 2}
+@media(max-width:900px){.rd-grid{grid-template-columns:minmax(0,1fr)}.rd-grp.rd-tank,.rd-grp.rd-heal,.rd-grp.rd-dps{grid-column:1;grid-row:auto}}
+@media(max-width:600px){.rd-grp.rd-dps .rd-sl{grid-template-columns:minmax(0,1fr)}}
