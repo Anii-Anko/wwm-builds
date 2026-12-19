@@ -19,9 +19,9 @@ const rdPast=r=>new Date(r.termin).getTime()<Date.now()-6*36e5;
 const rdLocal=d=>{const x=new Date(d),p=n=>String(n).padStart(2,"0");return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}T${p(x.getHours())}:${p(x.getMinutes())}`};
 async function rdLoad(force){if(!sb||!user||!member)return;if(rdRaids&&!force&&Date.now()-rdAt<60000)return;
  const [r,a,g,ro,pl,k]=await Promise.all([sb.from("raids").select("*").order("termin",{ascending:true}),sb.from("raid_anmeldungen").select("*").order("erstellt_am",{ascending:true}),
-  sb.from("raid_guides").select("*").order("boss",{ascending:true}),sb.from("raid_rollen").select("user_id,rollen"),sb.rpc("ist_raid_planer"),sb.from("raid_guide_kommentare").select("guide_id")]);
+  sb.from("raid_guides").select("*").order("boss",{ascending:true}),sb.from("raid_rollen").select("user_id,rollen,eintraege"),sb.rpc("ist_raid_planer"),sb.from("raid_guide_kommentare").select("guide_id")]);
  const e=r.error||a.error||g.error;rdErr=e?e.message:"";
- rdRaids=r.data||[];rdAnm=a.data||[];rdGuides=g.data||[];rdRollen=new Map((ro.data||[]).map(x=>[x.user_id,x.rollen||[]]));rdPlaner=!!pl.data;
+ rdRaids=r.data||[];rdAnm=a.data||[];rdGuides=g.data||[];rdRollen=new Map((ro.data||[]).map(x=>[x.user_id,rdEin(x)]));rdPlaner=!!pl.data;
  rdKomCnt={};(k.data||[]).forEach(x=>{rdKomCnt[x.guide_id]=(rdKomCnt[x.guide_id]||0)+1});rdAt=Date.now()}
 // Belegung eines Raids: je Slot die fest eingeplante Anmeldung, Kandidaten je Rolle (ohne festen Platz)
 function rdState(r){const S=(r.slots||[]).map((s,i)=>({...s,i,a:null})),A=rdAnm.filter(x=>x.raid_id===r.id);
@@ -73,8 +73,8 @@ function rdCard(r){const st=rdState(r),g=rdGuideFor(r.boss),me=user.id,past=rdPa
   return `<div class="rd-cr"><span class="rd-cl"><span aria-hidden="true">${ic}</span>${esc(T(l))}</span>${c.map(x=>`<span class="rd-ca${x.user_id===me?" me":""}${st.fixed.has(x.user_id)?" fx":""}">${mpN(x.user_id,x.name)}${rdPlaner&&!past&&!st.fixed.has(x.user_id)?`<button type="button" class="rd-pk" data-pick="${x.id}" title="${esc(T("Put in a fixed slot"))}">${T("+ Slot")}</button>`:""}${rdPlaner&&!past&&x.user_id!==me?`<button type="button" class="rd-x" data-del="${x.id}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))}">×</button>`:""}</span>`).join("")}</div>`}).join("");
  // Vorschläge für Planer: Mitglieder mit passender allgemeiner Rolle, die noch nicht eingetragen sind
  let sugH="";if(rdPlaner&&!past&&st.miss.length){const inR=new Set(st.A.map(x=>x.user_id));
-  sugH=st.miss.map(([k])=>{const u=[...rdRollen].filter(([id,ro])=>ro.includes(k)&&!inR.has(id)).map(([id])=>id);if(!u.length)return "";
-   return `<div class="rd-cr"><span class="rd-cl"><span aria-hidden="true">${rdRI(k)}</span>${esc(rdRN(k))}</span>${u.map(id=>`<span class="rd-ca sug">${mpN(id,rdName(id))}<button type="button" class="rd-pk" data-sug="${esc(id)}|${k}" title="${esc(T("Put in a fixed slot"))}">${T("+ Slot")}</button></span>`).join("")}</div>`}).join("")}
+  sugH=st.miss.map(([k])=>{const u=[...rdRollen].filter(([id,ro])=>ro.some(x=>x.r===k)&&!inR.has(id)).map(([id])=>id);if(!u.length)return "";
+   return `<div class="rd-cr"><span class="rd-cl"><span aria-hidden="true">${rdRI(k)}</span>${esc(rdRN(k))}</span>${u.map(id=>`<span class="rd-ca sug">${mpN(id,rdName(id))}${rdPathsOf(id,k)}<button type="button" class="rd-pk" data-sug="${esc(id)}|${k}" title="${esc(T("Put in a fixed slot"))}">${T("+ Slot")}</button></span>`).join("")}</div>`}).join("")}
  // Eigene Anmeldung
  const meH=past?"":`<div class="rd-me"><span class="small">${fixedMe?T("You are in as {0}.",rdRN(fixedMe.r)):mine.length?T("You signed up. The planners decide."):T("Sign up as:")}</span>${RD_ROLES.filter(([k])=>st.S.some(s=>s.r===k)).map(([k,l,ic])=>{const on=mine.some(x=>x.rolle===k);
   return `<button type="button" class="btn sm rd-role${on?" on":""}" data-role="${k}" aria-pressed="${on}" title="${esc(on?T("Sign out as {0}",T(l)):T("Sign up as {0}",T(l)))}"><span aria-hidden="true">${ic}</span>${esc(T(l))}${on?" ✓":""}</button>`}).join("")}</div>`;
@@ -221,15 +221,25 @@ async function rdSaveGuide(f){const id=+f.dataset.id||null,boss=$("rd-gb").value
  if(res.error||!res.data){m.textContent=T("Saving failed: ")+(res.error?.message||T("not allowed"));return}
  await rdLoad(true);rdPend=T("Guide saved.");location.hash="#raids/guide/"+res.data.id}
 // ===== Einstellungen → Raid-Rollen =====
+// Einträge aus Rolle + Martial Path (SQL-Update 44, Spalte eintraege), mehrere je Rolle möglich. Ältere Zeilen ohne eintraege: nur Rollen.
+const rdEin=x=>{const e=Array.isArray(x.eintraege)&&x.eintraege.length?x.eintraege:(x.rollen||[]).map(r=>({r,p:""}));return e.filter(y=>y&&RD_ROLES.some(([k])=>k===y.r)).map(y=>({r:y.r,p:String(y.p||"")}))};
+// Paths eines Mitglieds für eine Rolle (Vorschläge im Wochenplan)
+const rdPathsOf=(id,k)=>{const ps=(rdRollen.get(id)||[]).filter(x=>x.r===k&&x.p).map(x=>x.p);return ps.length?`<span class="rd-pp">${ps.map(p=>esc(GT(p))).join(" · ")}</span>`:""};
+let rdMy=null;
 function rdRolesDraw(){const box=$("rd-roles");if(!box||!user)return;
- const draw=()=>{const my=rdRollen.get(user.id)||[];
-  box.innerHTML=`<div class="chips">${RD_ROLES.map(([k,l,ic])=>`<label class="chk"><input type="checkbox" data-rr="${k}"${my.includes(k)?" checked":""}><span><span aria-hidden="true">${ic}</span>&nbsp;${esc(T(l))}</span></label>`).join("")}</div><p class="small set-hint" id="rd-rm" aria-live="polite"></p>`};
- draw();if(!rdRaids)rdLoad().then(()=>{if(!box.contains(document.activeElement))draw()});
- if(!box.dataset.ok){box.dataset.ok=1;box.addEventListener("change",async e=>{if(!e.target.matches("[data-rr]"))return;
-  const r=[...box.querySelectorAll("[data-rr]:checked")].map(x=>x.dataset.rr),m=$("rd-rm");m.textContent=T("Saving …");
+ const draw=()=>{if(!rdMy)rdMy=(rdRollen.get(user.id)||[]).map(x=>({...x}));
+  box.innerHTML=`${rdMy.length?`<div class="rd-rl">${rdMy.map((x,i)=>`<div class="rd-rr rd-${x.r}"><select data-ri="${i}" data-f="r" aria-label="${esc(T("Role"))}">${RD_ROLES.map(([k,l,ic])=>`<option value="${k}"${k===x.r?" selected":""}>${ic} ${esc(T(l))}</option>`).join("")}</select><select data-ri="${i}" data-f="p" aria-label="${esc(T("Martial Path"))}"><option value="">${T("Choose path …")}</option>${PATHS.map(p=>opt(p,p,p===x.p)).join("")}</select><button type="button" class="rd-x" data-rx="${i}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))}">×</button></div>`).join("")}</div>`:`<p class="small">${T("No roles yet.")}</p>`}
+<button type="button" class="btn sm" id="rd-radd"${rdMy.length>=12?" disabled":""}>${T("+ Add role")}</button><p class="small set-hint" id="rd-rm" aria-live="polite"></p>`};
+ rdMy=null;draw();if(!rdRaids)rdLoad().then(()=>{if(!box.contains(document.activeElement)){rdMy=null;draw()}});
+ const save=async()=>{const m=$("rd-rm"),e=rdMy.map(x=>({r:x.r,p:x.p})),rollen=[...new Set(e.map(x=>x.r))];m.textContent=T("Saving …");
   // Erst ändern, sonst neu anlegen (Spalte user_id ist nicht änderbar, daher kein upsert)
-  const geaendert_am=new Date().toISOString();let {data,error}=await sb.from("raid_rollen").update({rollen:r,geaendert_am}).eq("user_id",user.id).select("user_id");
-  if(!error&&!data?.length)({error}=await sb.from("raid_rollen").insert({user_id:user.id,rollen:r}));
-  if(error){m.textContent=T("Saving failed: ")+error.message;return}rdRollen.set(user.id,r);m.textContent=T("Saved.")})}}
+  const geaendert_am=new Date().toISOString();let {data,error}=await sb.from("raid_rollen").update({rollen,eintraege:e,geaendert_am}).eq("user_id",user.id).select("user_id");
+  if(!error&&!data?.length)({error}=await sb.from("raid_rollen").insert({user_id:user.id,rollen,eintraege:e}));
+  if(error){$("rd-rm").textContent=T("Saving failed: ")+error.message;return}rdRollen.set(user.id,e.map(x=>({...x})));$("rd-rm").textContent=T("Saved.")};
+ if(!box.dataset.ok){box.dataset.ok=1;
+  box.addEventListener("change",e=>{const t=e.target;if(!t.matches("[data-ri]"))return;rdMy[+t.dataset.ri][t.dataset.f]=t.value;if(t.dataset.f==="r")t.closest(".rd-rr").className="rd-rr rd-"+t.value;save()});
+  box.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+   if(t.id==="rd-radd"){const used=new Set(rdMy.map(x=>x.r));rdMy.push({r:(RD_ROLES.find(([k])=>!used.has(k))||RD_ROLES[2])[0],p:""});draw();box.querySelector(`[data-ri="${rdMy.length-1}"][data-f="p"]`)?.focus();$("rd-rm").textContent=T("Choose a path, then it is saved.");return}
+   if(t.dataset.rx!=null){rdMy.splice(+t.dataset.rx,1);draw();save()}})}}
 // Live-Updates (live.js): Daten neu laden, offene Ansicht still neu zeichnen
 async function rdLive(){if(!rdRaids)return;await rdLoad(true);rdRedraw()}
