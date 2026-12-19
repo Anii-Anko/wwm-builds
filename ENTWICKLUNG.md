@@ -14,7 +14,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/texte-de.js` | Deutsche Texte `I18N_DE`, Spielbegriffe `GAME_DE`, statische Übersetzung, Sprachschalter |
 | `js/tasten.js` | Martial Paths, Aktionen, Standardbelegung, Tastatur- und Controller-Profile |
 | `js/kern.js` | Nutzer/Rechte, Helfer (`$`, `esc`), Schrittformat, Rotations-Abschnitte und -Anzeige, Tasten-/Controller-Symbole |
-| `js/datenbank.js` | Builds laden, Favoriten, Gesehen-Markierung. Private Entwürfe (`builds.entwurf`, SQL-Update 43): `entOk` = Spalte vorhanden, `entB` = Entwurf-Abzeichen, Knopf „Save draft“ neben „Save build“ (Formular und schwebende Leiste, `entUi` in formular-sets-stats.js); Entwürfe sieht nur der Ersteller (RLS), sie fehlen in News, Profil, Video- und Raid-Auswahl |
+| `js/datenbank.js` | Builds laden, Favoriten, Gesehen-Markierung. Private Entwürfe (`builds.entwurf`, SQL-Update 43): `entOk` = Spalte vorhanden, `entB` = Entwurf-Abzeichen, Filter „My drafts“ in der Quellen-Auswahl `#fs`, Knopf „Save draft“ neben „Save build“ (Formular und schwebende Leiste, `entUi` in formular-sets-stats.js); Entwürfe sieht nur der Ersteller (RLS), sie fehlen in News, Profil, Video- und Raid-Auswahl |
 | `js/feedback.js` | Feedback (Status, Zähler, Bilder, Liste), Icons laden |
 | `js/login.js` | Hell/Dunkel, Login, Online-Anzeige, Mitgliedsprüfung, Zugangsseite |
 | `js/spieldaten.js` | Waffen, Sets, Stat-Pools, Substats, Attunement |
