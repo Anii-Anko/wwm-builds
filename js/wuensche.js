@@ -1,6 +1,6 @@
 // wuensche.js: Build-Wünsche, eigener Tab „Wünsche“ auf der Builds-Seite. Wer einen Build für einen Martial Path vermisst, wünscht ihn sich (Pfad + optionaler Kommentar).
 // Klick auf einen Wunsch öffnet das Build-Formular mit passenden Waffen; beim Speichern wird der Wunsch mit dem neuen Build verknüpft (erfüllt).
-// Tabelle build_wuensche (SQL-Update 34, build_id aus 35), Herzchen in build_wunsch_herzen (36). Lesen/Anlegen/Erfüllen: Mitglieder. Löschen: eigene Wünsche, Admins alle (auch per RLS erzwungen).
+// Tabelle build_wuensche (SQL-Update 34, build_id aus 35), Herzchen in build_wunsch_herzen (36), Reservieren (claim_*) über RPC wunsch_claimen (42). Lesen/Anlegen/Erfüllen: Mitglieder. Löschen: eigene Wünsche, Admins alle (auch per RLS erzwungen).
 let bwData=null,bwAt=0,bwErr="",bwForm=false,bwFor=null,bwHz=null;
 const bwMine=x=>!!(user&&x&&x.user_id===user.id);
 async function bwLoad(force){if(!sb||!user||!member)return;if(bwData&&!force&&Date.now()-bwAt<60000)return;
@@ -28,7 +28,13 @@ function bwCard(x){const done=bwDone(x),b=done&&all().find(y=>y.id===x.build_id)
 <div class="bw-h"><span class="path">${pathB(x.pfad)}</span>${bwHeart(x,done)}${bwMine(x)||isAdmin?`<button type="button" class="vg-kd bw-d" data-id="${x.id}" title="${esc(T(bwMine(x)?"Delete your wish":"Delete wish (admin)"))}" aria-label="${esc(T("Delete wish"))}">${BIN_SVG}</button>`:""}</div>
 ${x.kommentar?`<p>${esc(x.kommentar)}</p>`:""}
 <span class="small">${T("Wished by {0}",mpN(x.user_id,x.autor))} · ${new Date(x.erstellt_am).toLocaleDateString(LOC,{dateStyle:"medium"})}</span>
-${done?`<a class="bw-ok" href="#build-${esc(b.id)}">✓ ${T("Fulfilled")}: ${esc(b.titel)}</a>`:`<span class="bw-go">${T("Create build")} →</span>`}</div>`}
+${done?`<a class="bw-ok" href="#build-${esc(b.id)}">✓ ${T("Fulfilled")}: ${esc(b.titel)}</a>`:`${bwClaim(x)}<span class="bw-go">${T("Create build")} →</span>`}</div>`}
+// Reservieren („Ich baue das“, SQL-Update 42): zeigt anderen, dass jemand den Build schon plant. Fehlt die Spalte, bleibt es aus.
+const bwCm=x=>!!(user&&x.claim_user===user.id);
+function bwClaim(x){if(!("claim_user" in x))return"";
+ if(!x.claim_user)return `<div class="bw-c"><button type="button" class="btn sm bw-cb" data-cl="${x.id}" data-on="1" title="${esc(T("Reserve this wish so others know you are building it"))}">🔨 ${T("I'll build this")}</button></div>`;
+ const me=bwCm(x),rel=me||isAdmin?`<button type="button" class="btn sm bw-cb" data-cl="${x.id}" data-on="0" title="${esc(T(me?"Release your reservation":"Release reservation (admin)"))}">${T("Release")}</button>`:"";
+ return `<div class="bw-c claimed${me?" me":""}"><span>🔨 ${me?T("You are building this"):T("{0} is building this",mpN(x.claim_user,x.claim_name))}${x.claim_am?` <span class="small">· ${T("since {0}",new Date(x.claim_am).toLocaleDateString(LOC,{dateStyle:"medium"}))}</span>`:""}</span>${rel}</div>`}
 function bwDraw(){const w=$("bw");if(!w||!bwData)return;
  const open=bwData.filter(x=>!bwDone(x)).sort((a,b)=>bwHn(b.id)-bwHn(a.id)||new Date(b.erstellt_am)-new Date(a.erstellt_am)),done=bwData.filter(bwDone);
  w.innerHTML=`<div class="bw-top"><p class="meta">${T("Missing a build? Wish for one. Click a wish to create the build for it.")}${bwHz?" "+T("Want one too? Click the heart, the most wanted are on top."):""}</p></div>
@@ -42,12 +48,16 @@ ${done.length?`<h3 class="bw-dh">${T("Fulfilled")} <small>${done.length}</small>
  bwCnt();
  if(bwForm){$("bw-f").addEventListener("submit",bwSend);$("bw-x").onclick=()=>{bwForm=false;bwDraw()};
   $("bw-k").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("bw-f").requestSubmit()}})}
- w.querySelectorAll("[data-bw]").forEach(c=>{const go=e=>{if(e.target.closest(".bw-d,.bw-hz,a"))return;bwStart(+c.dataset.bw)};c.onclick=go;c.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===c){e.preventDefault();go(e)}}});
+ w.querySelectorAll("[data-bw]").forEach(c=>{const go=e=>{if(e.target.closest(".bw-d,.bw-hz,.bw-cb,.mp-n,a"))return;bwStart(+c.dataset.bw)};c.onclick=go;c.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===c){e.preventDefault();go(e)}}});
  w.querySelectorAll("button.bw-hz").forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=+b.dataset.hz;if(!user||b.disabled||!bwHz)return;const on=bwHm(id),bak=bwHz.slice();
   const paint=()=>{const m=bwHm(id),n=bwHn(id);b.classList.toggle("on",m);b.setAttribute("aria-pressed",m);b.title=T(m?"Remove heart":"I want this build too");b.setAttribute("aria-label",T("Also wanted by: {0}",n));b.querySelector("span").textContent=n};
   bwHz=on?bwHz.filter(h=>!(h.wunsch_id===id&&h.user_id===user.id)):[...bwHz,{wunsch_id:id,user_id:user.id}];paint();b.disabled=true;
   const {error}=on?await sb.from("build_wunsch_herzen").delete().eq("wunsch_id",id).eq("user_id",user.id):await sb.from("build_wunsch_herzen").insert({wunsch_id:id});
   b.disabled=false;if(error){bwHz=bak;paint();$("bw-m2").textContent=T("Heart failed: ")+error.message}});
+ w.querySelectorAll(".bw-cb").forEach(b=>b.onclick=async e=>{e.stopPropagation();if(b.disabled)return;b.disabled=true;const id=+b.dataset.cl,on=b.dataset.on==="1";
+  const {data,error}=await sb.rpc("wunsch_claimen",{p_id:id,p_an:on});
+  if(error){b.disabled=false;$("bw-m2").textContent=T("Reservation failed: ")+error.message;bwLoad(true).then(bwDraw);return}
+  const y=bwData.find(z=>z.id===id);if(y&&data)Object.assign(y,data);bwDraw();$("bw-m2").textContent=T(on?"Reserved. Others now see that you are building it.":"Reservation released.")});
  w.querySelectorAll(".bw-d").forEach(b=>b.onclick=async e=>{e.stopPropagation();
   if(!b.dataset.arm){w.querySelectorAll(".bw-d").forEach(y=>{delete y.dataset.arm;y.classList.remove("arm")});b.dataset.arm=1;b.classList.add("arm");$("bw-m2").textContent=T("Click the bin again to delete the wish.");return}
   b.disabled=true;const id=+b.dataset.id;const {data:del,error}=await sb.from("build_wuensche").delete().eq("id",id).select("id");

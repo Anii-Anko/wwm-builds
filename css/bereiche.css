@@ -298,6 +298,7 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .mp-a>span:nth-child(2){display:flex;flex-direction:column}.mp-a>.mp-sel{display:inline;margin-left:auto;flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--onacc);background:var(--acc)}
 .mp-hint{margin:0 0 8px}.mp-auto{min-height:0;padding:2px 10px;font-size:12px;margin-left:4px}
 .mp-err:empty{display:none}
+.bw-c{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}.bw-c.claimed{padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line))}.bw-c.claimed.me{font-weight:600}.bw-c .btn{min-height:30px}
 /* Raids (raids.js): Wochenplan, Slots, Kandidaten, Guides */
 .rd-tabs{margin:4px 0 8px}#rd-msg:empty{display:none}.rd-intro{max-width:75ch}.rd-hint{max-width:75ch;margin:0 0 14px}
 .rd-tank{--rc:var(--acc2t,var(--acc2))}.rd-heal{--rc:var(--ok)}.rd-dps{--rc:var(--hott,var(--hot))}

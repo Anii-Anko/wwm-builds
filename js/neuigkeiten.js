@@ -19,13 +19,16 @@ const nwAll=()=>[...(nwData||[]),...nwGh].sort((a,b)=>new Date(b.zeit)-new Date(
 const nwNew=(x,s)=>new Date(x.zeit).getTime()>s&&!(user&&x.user_id===user.id);
 function nwBadge(){const el=$("nw-n");if(!el)return;const s=nwSeen(),n=nwData?nwAll().filter(x=>nwNew(x,s)).length:0;
  el.textContent=n>99?"99+":String(n);el.classList.toggle("hide",!n);el.title=T("{0} new",n)+" "+T("since your last visit")}
+// Seiten-Update: passenden Bereich der Seite aus dem PR-Titel raten (kein Link zu GitHub); ohne Treffer nur Text
+const NW_PG=[[/profil|abzeichen/i,""],[/news|neuigkeit/i,"#news"],[/feedback/i,"#feedback/liste"],[/video/i,"#videos"],[/trainer/i,"#trainer"],[/lexikon|lexicon/i,"#lexikon"],[/rotation/i,"#rotationen"],[/einstellung|tasten|controller|gamepad/i,"#einstellungen"],[/anleitung/i,"#anleitung"],[/wunsch|wünsche|build|cheatsheet/i,"#builds"]];
+const nwPage=t=>(NW_PG.find(([r])=>r.test(t||""))||[])[1]||"";
 const nwQ=s=>`„${esc(s)}“`;
 const nwSnip=s=>{s=String(s||"").replace(/\s+/g," ").trim();return s?`<p class="nw-s">${esc(s.length>140?s.slice(0,140)+"…":s)}</p>`:""};
 // Satz je Eintrag; Namen als Mini-Profil-Link (profil.js), Ziele verlinkt, solange es sie noch gibt
 function nwLine(x){const w=mpN(x.user_id,x.wer||"?"),del=x.aktion==="geloescht";
  const bl=(id,t)=>!del&&all().some(b=>b.id===id)?`<a href="#build-${esc(id)}">${nwQ(t)}</a>`:nwQ(t);
  const pa=p=>`<b>${esc(GT(String(p||"").split(" - ")[0]))}</b>`;
- if(x.art==="seite")return [T("Site update: {0}",`<a href="${esc(x.ref)}" target="_blank" rel="noopener">${esc(x.titel)}</a>`),""];
+ if(x.art==="seite"){const r=nwPage(x.titel);return [T("Site update: {0}",r?`<a href="${r}">${esc(x.titel)}</a>`:esc(x.titel)),""]}
  if(x.art==="build"){const k={neu:"{0} added the build {1}",geaendert:"{0} updated the build {1}",geloescht:"{0} deleted the build {1}"}[x.aktion]||"{0} updated the build {1}";
   return [T(k,w,bl(x.ref,x.titel))+(x.info?` <span class="nw-p">${pa(x.info)}</span>`:""),""]}
  if(x.art==="feedback"){const kat=esc(T(FBKL[x.titel]||x.titel||""));
