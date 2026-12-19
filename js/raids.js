@@ -5,6 +5,10 @@
 // Ansichten: #raids (Termine), #raids/raid/<id> (Termin anspringen), #raids/neu, #raids/bearbeiten/<id>,
 // #raids/guides, #raids/guide/<id>, #raids/guide-neu, #raids/guide-bearbeiten/<id>
 let rdRaids=null,rdAnm=[],rdGuides=[],rdRollen=new Map(),rdPlaner=false,rdAt=0,rdErr="",rdSub="",rdKom=[],rdKomFor=null,rdKomCnt={},rdForm=false,rdPend="";
+// Vorschau: Raids sind vorerst nur für Admins sichtbar (Reiter, Raid-Rollen in den Einstellungen, Einträge in den News).
+// Für alle freischalten: rdOn auf ()=>true setzen.
+const rdOn=()=>!!isAdmin;
+const rdNwHide=x=>x.art==="raid"||x.art==="guide"||(x.art==="kommentar"&&String(x.ref||"")[0]==="g");
 const RD_ROLES=[["tank","Tank","🛡️"],["heal","Heal","💚"],["dps","DPS","⚔️"]];
 const RD_DEF={tank:1,heal:2,dps:7},RD_MAX=10;
 const rdRN=r=>T((RD_ROLES.find(x=>x[0]===r)||[,r])[1]);
