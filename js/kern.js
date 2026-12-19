@@ -31,6 +31,9 @@ const ser=S=>multi(S)?S.flatMap(k=>["#"+(k.solo?"!":"")+(k.loop?"@":"")+String(k
 const onlySteps=s=>(s||[]).map(String).filter(x=>!isMk(x)&&!isMeta(x));
 const cleanRot=s=>{const S=secs(s).filter(k=>k.s.length);return S.length?ser(S):[]};
 const NEWROT=()=>({name:"",s:["#Opener","#@Loop"]});
+// Stufe einer Build-Rotation (daten.rot[i].lv): "b" = Basic, "a" = Advanced, leer = ohne Stufe
+const RLV={b:"Basic",a:"Advanced"},rlvOf=r=>r&&RLV[r.lv]?r.lv:"";
+const rlvB=r=>rlvOf(r)?`<span class="rlv rlv-${r.lv}">${RLV[r.lv]}</span>`:"";
 // Gemeinsamer Render-Weg für Rotationen (Build-Ansicht, Editor/Meine Rotationen): Abschnitte mit Schritt-Zeilen je Waffe (wRows).
 // chip(i,k,off,cx) zeichnet Schritt i (globaler Index, k = Abschnitt, off = erster Index des Abschnitts).
 function rotSecs(s,b,chip,sep){const S=secs(s),cx=stepCtx(onlySteps(s),b);let o=0;

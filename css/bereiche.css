@@ -370,3 +370,7 @@ button.rd-s.rd-open{width:100%;justify-content:space-between;cursor:pointer;font
 .gs-h{display:flex;align-items:center;gap:8px}.gs-h svg{width:20px;height:20px;flex-shrink:0}
 /* Martial Art in einer Zeile: Path links, Haupt- und Zweitwaffe daneben */
 .ma-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 36px}.ma-row>.path{margin:0}.ma-w{display:grid;gap:2px;min-width:0}.ma-w .maw{margin-top:0}
+/* Rotations-Stufe Basic/Advanced: Abzeichen am Namen, Umschalter in der Build-Ansicht, Auswahl im Editor */
+.rlv{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.02em;border:1px solid currentColor}.rlv-b{color:var(--acc)}.rlv-a{color:var(--hott)}
+.rlv-sw{margin-bottom:12px}.rlv-sw button.on,.r-lv button.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.rlv-sw button.on[data-lv=a],.r-lv button.on[data-lv=a]{background:color-mix(in srgb,var(--hot) 18%,transparent);color:var(--hott)}
+.r-lv button{min-height:32px;padding:4px 10px}.rcard[hidden]{display:none}
