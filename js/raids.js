@@ -109,7 +109,7 @@ function rdRaidForm(id){const r=id?rdRaids.find(x=>x.id===id):null;
 function rdSlotRows(){const box=$("rd-sr");if(!box)return;
  const cur={};box.querySelectorAll("[data-sb]").forEach(s=>{const [k,i]=s.dataset.sb.split("|");(cur[k]=cur[k]||[])[+i]=s.value});
  if(!box.dataset.init){box.dataset.init=1;const old=JSON.parse(box.dataset.old||"[]");old.forEach(s=>{(cur[s.r]=cur[s.r]||[]).push(s.b||"")})}
- const opts=all().slice().sort((a,b)=>a.titel.localeCompare(b.titel));
+ const opts=all().filter(b=>!b.entwurf).sort((a,b)=>a.titel.localeCompare(b.titel));
  let h="",tot=0;RD_ROLES.forEach(([k,l,ic])=>{const n=Math.max(0,Math.min(RD_MAX,+(document.querySelector(`[data-cnt="${k}"]`)?.value)||0));tot+=n;
   for(let i=0;i<n;i++){const v=(cur[k]||[])[i]||"";h+=`<div class="rd-srow rd-${k}"><span><span aria-hidden="true">${ic}</span>${esc(T(l))} ${i+1}</span><select data-sb="${k}|${i}" aria-label="${esc(T(l)+" "+(i+1))}"><option value="">${T("No build")}</option>${opts.map(b=>`<option value="${esc(b.id)}"${b.id===v?" selected":""}>${esc(b.titel)}${b.quelle==="import"?"":" · "+esc(b.autor)}</option>`).join("")}</select></div>`}});
  box.innerHTML=h||`<p class="small">${T("No slots yet.")}</p>`;
