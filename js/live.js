@@ -1,4 +1,4 @@
-// live.js: Builds, Wünsche, Feedback, Kommentare, Herzchen und News live aktualisieren (Supabase Realtime, postgres_changes auf dem privaten Kanal "live", SQL-Update 37)
+// live.js: Builds, Wünsche, Feedback, Kommentare, Herzchen, News und Raids live aktualisieren (Supabase Realtime, postgres_changes auf dem privaten Kanal "live", SQL-Update 37)
 // Bei jeder Änderung wird kurz gewartet und dann neu geladen; offene Formulare werden nicht angefasst.
 let lvCh=null,lvT={},lvJoined=false;
 const lvVis=v=>!$("v-"+v).classList.contains("hide");
@@ -32,9 +32,13 @@ async function startLive(){
   .on("postgres_changes",{event:"*",schema:"public",table:"feedback_kommentare"},()=>lvLater("k",()=>lvFeedback(false)))
   .on("postgres_changes",{event:"*",schema:"public",table:"feedback_likes"},()=>lvLater("k",()=>lvFeedback(false)))
   .on("postgres_changes",{event:"INSERT",schema:"public",table:"aktivitaet"},()=>lvLater("n",nwRefresh))
+  .on("postgres_changes",{event:"*",schema:"public",table:"raids"},()=>lvLater("r",rdLive))
+  .on("postgres_changes",{event:"*",schema:"public",table:"raid_anmeldungen"},()=>lvLater("r",rdLive))
+  .on("postgres_changes",{event:"*",schema:"public",table:"raid_guides"},()=>lvLater("r",rdLive))
+  .on("postgres_changes",{event:"*",schema:"public",table:"raid_rollen"},()=>lvLater("r",rdLive))
   .subscribe((s,err)=>{
    // Nach einer Verbindungsunterbrechung verpasste Änderungen nachladen
-   if(s==="SUBSCRIBED"){if(lvJoined){lvLater("b",()=>lvBuilds());lvLater("w",lvWishes);lvLater("f",()=>lvFeedback(true));lvLater("n",nwRefresh)}lvJoined=true}
+   if(s==="SUBSCRIBED"){if(lvJoined){lvLater("b",()=>lvBuilds());lvLater("w",lvWishes);lvLater("f",()=>lvFeedback(true));lvLater("n",nwRefresh);lvLater("r",rdLive)}lvJoined=true}
    else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT")console.warn("Live-Updates:",s,err)});
 }
 async function stopLive(){if(lvCh){try{await sb.removeChannel(lvCh)}catch(e){}lvCh=null}}

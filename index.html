@@ -42,6 +42,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <a href="#lexikon">Lexicon</a>
 <a href="#trainer">Trainer</a>
 <a href="#videos">Videos<span id="vg-n" class="navn hide"></span></a>
+<a href="#raids">Raids</a>
 <a href="#rotationen">My Rotations</a>
 <a href="#feedback">Feedback<span id="fb-n" class="navn hide" title=""></span></a>
 <a href="#news">News<span id="nw-n" class="navn hide" title=""></span></a>
@@ -93,6 +94,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <section id="v-detail" class="hide"></section>
 <section id="v-videos" class="hide"></section>
 <section id="v-news" class="hide"></section>
+<section id="v-raids" class="hide"></section>
 <section id="v-share" class="hide"></section>
 
 <section id="v-neu" class="hide">
@@ -149,7 +151,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <section id="v-einstellungen" class="hide">
 <h1>Settings</h1>
 <p class="small" data-ih>Help: <a href="#anleitung">Guide to the site</a></p>
-<div class="seg lxtabs settabs" id="set-tabs" role="tablist" aria-label="Settings"><button type="button" role="tab" data-st="tasten" class="on">My key bindings</button><button type="button" role="tab" data-st="andere" class="hide">Others’ bindings</button><button type="button" role="tab" data-st="sprache">Language</button><button type="button" role="tab" data-st="anzeige">Notifications</button></div>
+<div class="seg lxtabs settabs" id="set-tabs" role="tablist" aria-label="Settings"><button type="button" role="tab" data-st="tasten" class="on">My key bindings</button><button type="button" role="tab" data-st="andere" class="hide">Others’ bindings</button><button type="button" role="tab" data-st="sprache">Language</button><button type="button" role="tab" data-st="anzeige">Notifications</button><button type="button" role="tab" data-st="raids">Raid roles</button></div>
 <div class="set-sec card" id="set-tasten" role="tabpanel">
 <div class="devsel"><span class="devl">Input device</span><div class="seg lxtabs" id="dev-sel" role="radiogroup" aria-label="Input device"><button type="button" data-dev="kb" role="radio">Keyboard &amp; Mouse</button><button type="button" data-dev="pad" role="radio">Controller</button></div><span class="small devh">Rotations, trainer and builds show the buttons of the chosen device. Rotations work with both.</span></div>
 <div id="kbwrap">
@@ -206,6 +208,11 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <p class="set-desc">Number next to Feedback: shows new tickets and new comments from others until you open “Submitted”.</p></div>
 <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" id="fb-zahl"> <span>Show number next to Feedback</span></label>
 <p class="small set-hint">Saved in this browser.</p>
+</div>
+<div class="set-sec card hide" id="set-raids" role="tabpanel">
+<div class="set-hd"><h2>Raid roles</h2>
+<p class="set-desc">Which roles can you play in raids? The raid planners see you as a suggestion for open slots of these roles. You can still sign up for any role in each raid.</p></div>
+<div id="rd-roles"></div>
 </div>
 </section>
 
@@ -287,6 +294,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <script defer src="js/lexikon.js"></script>
 <script defer src="js/anleitung.js"></script>
 <script defer src="js/videos.js"></script>
+<script defer src="js/raids.js"></script>
 <script defer src="js/profil.js"></script>
 <script defer src="js/app.js"></script>
 </body>
