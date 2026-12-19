@@ -1,14 +1,14 @@
 // neuigkeiten.js: Seite „News“ (#news), ein Log zum Nachsehen, was sich auf der Seite tut.
 // Einträge aus Tabelle aktivitaet (SQL-Update 40, Trigger auf Builds, Feedback, Videos, Wünschen, Kommentaren) plus Seiten-Updates
-// (gemergte Pull Requests in den Branch website, öffentliche GitHub-API, 30 Minuten im Browser zwischengespeichert; PRs mit Label „intern“ erscheinen nicht).
+// (gemergte Pull Requests in den Branch website, öffentliche GitHub-API, 5 Minuten im Browser zwischengespeichert; PRs mit Label „intern“ erscheinen nicht).
 // Zähler in der Navigation: Einträge anderer seit dem letzten Besuch der Seite (localStorage wwm-nw-seen).
 let nwData=null,nwGh=[],nwAt=0,nwErr="",nwF="",nwMax=60,nwPrev=0;
-const NW_SEEN="wwm-nw-seen",NW_GH="wwm-nw-gh2",NW_REPO="Anii-Anko/wwm-builds";
+const NW_SEEN="wwm-nw-seen",NW_GH="wwm-nw-gh3",NW_REPO="Anii-Anko/wwm-builds";
 const NW_ART=[["","All"],["build","Builds"],["feedback","Feedback"],["video","Videos"],["wunsch","Wishes"],["raid","Raids"],["guide","Guides"],["kommentar","Comments"],["seite","Site updates"]];
 const NW_TAG={build:"Build",feedback:"Feedback",video:"Video",wunsch:"Wish",raid:"Raid",guide:"Raid guide",kommentar:"Comment",seite:"Site"};
 function nwSeen(){try{const v=+localStorage.getItem(NW_SEEN);if(v)return v;const s=Date.now()-3*864e5;localStorage.setItem(NW_SEEN,s);return s}catch(e){return Date.now()}}
 // Seiten-Updates: gemergte PRs in den Branch website
-async function nwLoadGh(){try{const c=JSON.parse(localStorage.getItem(NW_GH)||"null");if(c&&Date.now()-c.t<18e5){nwGh=c.d;return}}catch(e){}
+async function nwLoadGh(){try{const c=JSON.parse(localStorage.getItem(NW_GH)||"null");if(c&&Date.now()-c.t<3e5){nwGh=c.d;return}}catch(e){}
  try{const r=await fetch(`https://api.github.com/repos/${NW_REPO}/pulls?state=closed&base=website&sort=updated&direction=desc&per_page=50`,{headers:{Accept:"application/vnd.github+json"}});if(!r.ok)return;
   const d=(await r.json()).filter(p=>p.merged_at&&!(p.labels||[]).some(l=>l.name==="intern")).map(p=>({id:"gh"+p.number,zeit:p.merged_at,art:"seite",aktion:"neu",titel:String(p.title||""),ref:p.html_url}));
   nwGh=d;try{localStorage.setItem(NW_GH,JSON.stringify({t:Date.now(),d}))}catch(e){}}catch(e){}}
