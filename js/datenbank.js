@@ -1,9 +1,13 @@
 // datenbank.js: Builds laden, Favoriten, Gesehen-Markierung
 // Datenbank
+// entOk: Spalte builds.entwurf vorhanden (SQL-Update 43), erst dann gibt es private Entwürfe
+let entOk=false;
+const entB=b=>b.entwurf?`<b class="bc-ent" title="${esc(T("Draft: only you can see this build"))}">${T("Draft")}</b>`:"";
 async function loadBuilds(){
  if(!sb){status(T("Database not reachable."));return}
  const {data,error}=await sb.from("builds").select("*").order("geaendert_am",{ascending:false});
  if(error){status(T("Builds could not be loaded: ")+error.message);return}
+ if(data.length)entOk="entwurf" in data[0];
  builds=data.map(fromRow);
  status("");
  await Promise.all([loadSeen(),loadFavs()]);

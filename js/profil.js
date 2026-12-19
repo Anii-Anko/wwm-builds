@@ -48,7 +48,7 @@ function mpDraw(id,name){
  const sh=mpShown(s),pick=me&&got.length>1;
  const bd=b=>{const on=gk.has(b.k),sel=on&&sh&&sh.k===b.k,p=pick&&on;
   return `<li class="mp-a${on?"":" off"}${sel?" sel":""}${p?" pk":""}"${p?` role="button" tabindex="0" data-mpk="${esc(b.k)}" aria-pressed="${sel}" title="${esc(T("Show next to my name"))}"`:""}><span class="mp-ae" aria-hidden="true">${b.e}</span><span><b>${esc(T(b.n))}</b><span class="small">${esc(T(b.d))}</span></span>${sel&&got.length>1?`<span class="mp-sel">${T("Shown")}</span>`:""}</li>`};
- const bl=user&&builds.filter(b=>b.owner===id&&b.quelle!=="import").sort((a,b)=>a.titel.localeCompare(b.titel))||[];
+ const bl=user&&builds.filter(b=>b.owner===id&&b.quelle!=="import"&&!b.entwurf).sort((a,b)=>a.titel.localeCompare(b.titel))||[];
  el.innerHTML=`<div class="mp-box" role="document"><button type="button" class="mp-x" aria-label="${esc(T("Close"))}">×</button>
 <div class="mp-hd"><span class="av">${esc(String(nm).slice(0,1).toUpperCase())}</span><div><h3 id="mpdlg-h">${esc(nm)}${me?` <span class="small">(${T("you")})</span>`:""}</h3>${s?.seit?`<span class="small">${T("Member since {0}",new Date(s.seit).toLocaleDateString(LOC,{dateStyle:"medium"}))}</span>`:""}</div></div>
 ${s?`<div class="mp-st">${st}</div>`:`<p class="small">${mpData?T("No profile found."):T("Loading …")}</p>`}

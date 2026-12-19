@@ -104,7 +104,8 @@ function renderForm(){
  $("n-h").textContent=b?T("Edit build"):T("Add build");
  $("n-x").classList.toggle("hide",!b);
  $("n-msg").textContent="";
- if(formFor!==editId||!$("n-w1").options.length){fillForm(b);formFor=editId}
+ if(formFor!==editId||!$("n-w1").options.length){fillForm(b);formFor=editId;$("n-ent").checked=!!b?.entwurf}
+ $("n-ent-l").classList.toggle("hide",!entOk);
  bwPrefill();
 }
 $("n-x").addEventListener("click",()=>{const id=editId;editId=null;formFor=undefined;location.hash=id?"build-"+id:"builds"});
@@ -117,11 +118,12 @@ $("nf").addEventListener("submit",async e=>{
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||T("Member"),martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
   daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),video:vRaw,link:formLink,kb:readKbSel()}};
  if(editId&&!canEdit(builds.find(x=>x.id===editId))){$("n-msg").textContent=T("This is not your build.");return}
+ if(entOk)row.entwurf=$("n-ent").checked;
  $("n-s").disabled=true;$("n-msg").textContent=T("Saving …");
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
  const {data,error}=await q;
  $("n-s").disabled=false;
  if(error){$("n-msg").textContent=T("Saving failed: ")+error.message;return}
- if(!editId&&bwFor)await bwFulfill(data.id);
+ if(!editId&&bwFor&&!data.entwurf)await bwFulfill(data.id);
  editId=null;formFor=undefined;await loadBuilds();location.hash="build-"+data.id;
 });
