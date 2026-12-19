@@ -1,5 +1,5 @@
 // neuigkeiten.js: Seite „News“ (#news), ein Log zum Nachsehen, was sich auf der Seite tut.
-// Einträge aus Tabelle aktivitaet (SQL-Update 39, Trigger auf Builds, Feedback, Videos, Wünschen, Kommentaren) plus Seiten-Updates
+// Einträge aus Tabelle aktivitaet (SQL-Update 40, Trigger auf Builds, Feedback, Videos, Wünschen, Kommentaren) plus Seiten-Updates
 // (gemergte Pull Requests in den Branch website, öffentliche GitHub-API, 30 Minuten im Browser zwischengespeichert).
 // Zähler in der Navigation: Einträge anderer seit dem letzten Besuch der Seite (localStorage wwm-nw-seen).
 let nwData=null,nwGh=[],nwAt=0,nwErr="",nwF="",nwMax=60,nwPrev=0;
