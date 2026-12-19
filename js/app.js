@@ -36,6 +36,8 @@ function route(){setTimeout(gpWatch,0);
  if(!ok){vgClose(true);["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
  if(location.hash==="#rotationen"){location.replace("#trainer/rotationen");return}
  const h=location.hash==="#trainer/rotationen"?"rotationen":location.hash.slice(1)||"builds";
+ document.querySelector('#nav a[href="#raids"]')?.classList.toggle("hide",!rdOn());document.querySelector('#set-tabs [data-st="raids"]')?.classList.toggle("hide",!rdOn());
+ if(!rdOn()&&(h==="raids"||h.startsWith("raids/")||h==="einstellungen/raids")){history.replaceState(null,"","#builds");return route()}
  const v=h.startsWith("build-")?"detail":h==="videos"||h.startsWith("videos/")?"videos":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":h.startsWith("feedback/")?"feedback":h==="raids"||h.startsWith("raids/")?"raids":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].includes(h)?h:"builds";
  ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v==="rotationen"?"trainer":v)));

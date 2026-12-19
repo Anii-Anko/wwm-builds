@@ -16,7 +16,7 @@ async function nwLoad(force){if(!sb||!user||!member)return;if(nwData&&!force&&Da
  const [{data,error},hd,adm]=await Promise.all([sb.from("aktivitaet").select("*").order("zeit",{ascending:false}).limit(400),sb.from("news_versteckt").select("schluessel"),sb.rpc("ist_admin"),nwLoadGh()]);
  if(!hd.error)nwHid=new Set((hd.data||[]).map(r=>r.schluessel));nwAdm=!!adm.data;
  nwErr=error?error.message:"";nwData=error?[]:data||[];nwAt=Date.now();nwBadge()}
-const nwAll=()=>[...(nwData||[]),...nwGh.filter(x=>!nwHid.has(x.id))].sort((a,b)=>new Date(b.zeit)-new Date(a.zeit));
+const nwAll=()=>[...(nwData||[]).filter(x=>rdOn()||!rdNwHide(x)),...nwGh.filter(x=>!nwHid.has(x.id))].sort((a,b)=>new Date(b.zeit)-new Date(a.zeit));
 const nwNew=(x,s)=>new Date(x.zeit).getTime()>s&&!(user&&x.user_id===user.id);
 function nwBadge(){const el=$("nw-n");if(!el)return;const s=nwSeen(),n=nwData?nwAll().filter(x=>nwNew(x,s)).length:0;
  el.textContent=n>99?"99+":String(n);el.classList.toggle("hide",!n);el.title=T("{0} new",n)+" "+T("since your last visit")}
@@ -64,7 +64,7 @@ function nwDraw(){const L=$("nw-list");if(!L)return;
 async function renderNews(){const v=$("v-news");
  if(!v.dataset.ok){v.dataset.ok=1;
   v.innerHTML=`<div class="pghead"><h1>${T("News")}</h1></div><p class="meta">${T("What is happening on the site: new and updated builds, feedback, videos, wishes, raids, guides, comments and site updates.")}</p>
-<div class="seg nw-f" id="nw-f" role="toolbar" aria-label="${esc(T("Filter"))}">${NW_ART.map(([k,l])=>`<button type="button" data-nf="${k}" aria-pressed="false">${esc(T(l))}</button>`).join("")}</div>
+<div class="seg nw-f" id="nw-f" role="toolbar" aria-label="${esc(T("Filter"))}">${NW_ART.filter(([k])=>rdOn()||(k!=="raid"&&k!=="guide")).map(([k,l])=>`<button type="button" data-nf="${k}" aria-pressed="false">${esc(T(l))}</button>`).join("")}</div>
 <div id="nw-list" class="nw-list"></div>`;
   v.addEventListener("click",e=>{const f=e.target.closest("[data-nf]");if(f){nwF=f.dataset.nf;nwMax=60;nwDraw();return}
    const d=e.target.closest("[data-nd]");if(d){nwDel(d);return}
