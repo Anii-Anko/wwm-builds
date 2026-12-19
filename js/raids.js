@@ -5,9 +5,11 @@
 // Ansichten: #raids (Termine), #raids/raid/<id> (Termin anspringen), #raids/neu, #raids/bearbeiten/<id>,
 // #raids/guides, #raids/guide/<id>, #raids/guide-neu, #raids/guide-bearbeiten/<id>
 let rdRaids=null,rdAnm=[],rdGuides=[],rdRollen=new Map(),rdPlaner=false,rdAt=0,rdErr="",rdSub="",rdKom=[],rdKomFor=null,rdKomCnt={},rdForm=false,rdPend="";
-// Vorschau: Raids sind vorerst nur für Admins sichtbar (Reiter, Raid-Rollen in den Einstellungen, Einträge in den News).
-// Für alle freischalten: rdOn auf ()=>true setzen.
-const rdOn=()=>!!isAdmin;
+// Vorschau: Raids sind vorerst nur für Admins und Raid-Planer (Hrucz) sichtbar (Reiter, Raid-Rollen in den Einstellungen, Einträge in den News).
+// Für alle freischalten: rdOn auf ()=>true setzen. Planer-Status (RPC ist_raid_planer) wird nach dem Login einmal geholt (rdInit, aus route()).
+const rdOn=()=>!!isAdmin||rdPlaner;
+let rdAsk=null,rdReady=false;
+function rdInit(){if(rdAsk||!sb||!user||!member)return rdAsk;rdAsk=sb.rpc("ist_raid_planer").then(({data})=>{rdPlaner=!!data;rdReady=true});return rdAsk}
 const rdNwHide=x=>x.art==="raid"||x.art==="guide"||(x.art==="kommentar"&&String(x.ref||"")[0]==="g");
 const RD_ROLES=[["tank","Tank","🛡️"],["heal","Heal","💚"],["dps","DPS","⚔️"]];
 const RD_DEF={tank:1,heal:2,dps:7},RD_MAX=10;
