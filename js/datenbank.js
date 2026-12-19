@@ -8,6 +8,7 @@ async function loadBuilds(){
  const {data,error}=await sb.from("builds").select("*").order("geaendert_am",{ascending:false});
  if(error){status(T("Builds could not be loaded: ")+error.message);return}
  if(data.length)entOk="entwurf" in data[0];
+ $("fs-ent").hidden=!entOk;if(!entOk&&$("fs").value==="entwurf")$("fs").value="";
  builds=data.map(fromRow);
  status("");
  await Promise.all([loadSeen(),loadFavs()]);
