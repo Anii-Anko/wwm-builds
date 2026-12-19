@@ -21,7 +21,11 @@ async function mpLoad(force){
  mpReq=(async()=>{const {data,error}=await sb.rpc("mitglieder_profile");mpReq=null;if(error){console.warn("Profile:",error.message);return mpData}
   mpData=new Map((data||[]).map(r=>[r.user_id,r]));mpAt=Date.now();mpFill();return mpData})();
  return mpReq}
-const mpBadgeIn=id=>{const b=mpEarned(mpGet(id))[0];return b?`<span class="mp-b" title="${esc(T(b.n))}" aria-label="${esc(T(b.n))}">${b.e}</span>`:""};
+// Angezeigtes Abzeichen: das selbst gewählte (Spalte abzeichen, SQL-Update 39), wenn es (noch) verdient ist, sonst das wichtigste.
+// Bei gestuften zählt die Gruppe: wer „First build“ wählt und inzwischen 5 hat, zeigt „Builder“.
+function mpShown(s){const e=mpEarned(s),c=s&&s.abzeichen&&MPB.find(b=>b.k===s.abzeichen);
+ if(c&&c.ok(s))return c.grp?e.find(b=>b.grp===c.grp):c;return e[0]||null}
+const mpBadgeIn=id=>{const b=mpShown(mpGet(id));return b?`<span class="mp-b" title="${esc(T(b.n))}" aria-label="${esc(T(b.n))}">${b.e}</span>`:""};
 // Name als Knopf (öffnet das Profil) plus kleines Abzeichen. Ohne Nutzer-ID nur der Name.
 function mpN(id,name){const n=esc(name||"?");if(!id)return n;
  return `<span class="mp-n" role="button" tabindex="0" data-mp="${esc(id)}" title="${esc(T("Show profile"))}">${n}</span><span class="mp-bw" data-mpb="${esc(id)}">${mpBadgeIn(id)}</span>`}
@@ -40,16 +44,26 @@ function mpDraw(id,name){
  const got=mpEarned(s),gk=new Set(got.map(b=>b.k)),grp=new Set(got.filter(b=>b.grp).map(b=>b.grp));
  // Eigenes Profil: noch offene Abzeichen blass als Anregung (bei gestuften nur die nächste Stufe)
  const open=me&&s?MPB.slice().reverse().filter(b=>!gk.has(b.k)&&!b.ok(s)).filter((b,i,a)=>!b.grp||a.findIndex(x=>x.grp===b.grp)===i):[];
- const bd=b=>`<li class="mp-a${gk.has(b.k)?"":" off"}"><span class="mp-ae" aria-hidden="true">${b.e}</span><span><b>${esc(T(b.n))}</b><span class="small">${esc(T(b.d))}</span></span></li>`;
+ // Eigenes Profil: verdiente Abzeichen sind Knöpfe, ein Klick wählt das Abzeichen neben dem Namen
+ const sh=mpShown(s),pick=me&&got.length>1;
+ const bd=b=>{const on=gk.has(b.k),sel=on&&sh&&sh.k===b.k,p=pick&&on;
+  return `<li class="mp-a${on?"":" off"}${sel?" sel":""}${p?" pk":""}"${p?` role="button" tabindex="0" data-mpk="${esc(b.k)}" aria-pressed="${sel}" title="${esc(T("Show next to my name"))}"`:""}><span class="mp-ae" aria-hidden="true">${b.e}</span><span><b>${esc(T(b.n))}</b><span class="small">${esc(T(b.d))}</span></span>${sel&&got.length>1?`<span class="mp-sel">${T("Shown")}</span>`:""}</li>`};
  const bl=user&&builds.filter(b=>b.owner===id&&b.quelle!=="import").sort((a,b)=>a.titel.localeCompare(b.titel))||[];
  el.innerHTML=`<div class="mp-box" role="document"><button type="button" class="mp-x" aria-label="${esc(T("Close"))}">×</button>
 <div class="mp-hd"><span class="av">${esc(String(nm).slice(0,1).toUpperCase())}</span><div><h3 id="mpdlg-h">${esc(nm)}${me?` <span class="small">(${T("you")})</span>`:""}</h3>${s?.seit?`<span class="small">${T("Member since {0}",new Date(s.seit).toLocaleDateString(LOC,{dateStyle:"medium"}))}</span>`:""}</div></div>
 ${s?`<div class="mp-st">${st}</div>`:`<p class="small">${mpData?T("No profile found."):T("Loading …")}</p>`}
-${s?`<h4>${T("Badges")}</h4>${got.length?`<ul class="mp-al">${got.map(bd).join("")}</ul>`:`<p class="small">${me?T("No badges yet. Share a build or write feedback to earn your first one."):T("No badges yet.")}</p>`}`:""}
+${s?`<h4>${T("Badges")}</h4>${got.length?`${pick?`<p class="small mp-hint">${T("Tap a badge to show it next to your name.")}${s.abzeichen?` <button type="button" class="mp-auto">${T("Automatic")}</button>`:""}</p>`:""}<ul class="mp-al">${got.map(bd).join("")}</ul><p class="small mp-err" role="alert"></p>`:`<p class="small">${me?T("No badges yet. Share a build or write feedback to earn your first one."):T("No badges yet.")}</p>`}`:""}
 ${open.length?`<details class="mp-op"><summary>${T("Still open ({0})",open.length)}</summary><ul class="mp-al">${open.map(bd).join("")}</ul></details>`:""}
 ${bl.length?`<h4>${T("Builds")}</h4><ul class="mp-bl">${bl.map(b=>`<li><a href="#build-${esc(b.id)}">${esc(b.titel)}</a></li>`).join("")}</ul>`:""}
 <p class="small mp-th">${T("Thank you for everything you contribute to the guild!")}</p></div>`;
- el.querySelector(".mp-x").onclick=mpClose}
+ el.querySelector(".mp-x").onclick=mpClose;
+ if(pick){el.querySelectorAll("[data-mpk]").forEach(li=>{li.onclick=()=>mpPick(id,name,li.dataset.mpk);li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();li.click()}}});
+  const a=el.querySelector(".mp-auto");if(a)a.onclick=()=>mpPick(id,name,null)}}
+// Eigenes Abzeichen wählen (null = automatisch); danach Namen überall neu zeichnen
+async function mpPick(id,name,k){const s=mpGet(id);if(!s||!user||id!==user.id||(s.abzeichen||null)===k)return;
+ const {error}=await sb.rpc("abzeichen_setzen",{k});const el=$("mpdlg");
+ if(error){const m=el.querySelector(".mp-err");if(m)m.textContent=T("Saving failed: ")+error.message;return}
+ s.abzeichen=k;mpFill();if(!el.classList.contains("hide")&&el.dataset.id===id){mpDraw(id,name);(el.querySelector(`[data-mpk="${k}"]`)||el.querySelector(".mp-x"))?.focus()}}
 // Klick auf Namen: Capture-Phase, damit umgebende Karten (Links, Wünsche) nicht mit auslösen
 const mpHit=e=>{const t=e.target.closest&&e.target.closest("[data-mp]");if(!t)return;e.preventDefault();e.stopPropagation();mpOpen(t.dataset.mp,t.textContent)};
 document.addEventListener("click",e=>{const el=$("mpdlg");if(el&&e.target===el){mpClose();return}if(el&&!el.classList.contains("hide")&&e.target.closest&&e.target.closest("#mpdlg a"))mpClose();mpHit(e)},true);
