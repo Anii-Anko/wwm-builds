@@ -59,7 +59,7 @@ function rdDraw(){rdTabs();rdForm=false;const s=rdSub,B=$("rd-body"),top=$("rd-t
 // ===== Wochenplan =====
 function rdPlan(){const B=$("rd-body"),up=rdRaids.filter(r=>!rdPast(r)),past=rdRaids.filter(rdPast).reverse().slice(0,20);
  const my=rdRollen.get(user.id)||[];
- B.innerHTML=`<p class="meta rd-intro">${T("Weekly 10-player raids. Sign up for a role, the planners pick who is in. Everyone else stays a substitute.")}</p>
+ B.innerHTML=`<p class="meta rd-intro">${T("Weekly 10-player raids. Sign up for a role, the planners pick who is in.")}</p>
 ${my.length?"":`<p class="hint rd-hint">${T("Tip: in {0} you can say which roles you can play in general. Planners then see you as a suggestion for open slots.",`<a href="#einstellungen/raids">${T("Settings → Raid roles")}</a>`)}</p>`}
 ${up.length?up.map(rdCard).join(""):`<div class="card empty"><p class="meta">${T("No raid planned yet.")}</p>${rdPlaner?`<a class="btn pri" href="#raids/neu">${T("+ Plan raid")}</a>`:""}</div>`}
 ${past.length?`<details class="rd-past"><summary>${T("Past raids ({0})",past.length)}</summary>${past.map(rdCard).join("")}</details>`:""}`;
