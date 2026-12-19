@@ -2,7 +2,7 @@
 // Einträge aus Tabelle aktivitaet (SQL-Update 40, Trigger auf Builds, Feedback, Videos, Wünschen, Kommentaren) plus Seiten-Updates
 // (gemergte Pull Requests in den Branch website, öffentliche GitHub-API, 5 Minuten im Browser zwischengespeichert; PRs mit Label „intern“ erscheinen nicht).
 // Zähler in der Navigation: Einträge anderer seit dem letzten Besuch der Seite (localStorage wwm-nw-seen).
-let nwData=null,nwGh=[],nwAt=0,nwErr="",nwF="",nwMax=60,nwPrev=0;
+let nwHid=new Set(),nwAdm=false,nwData=null,nwGh=[],nwAt=0,nwErr="",nwF="",nwMax=60,nwPrev=0;
 const NW_SEEN="wwm-nw-seen",NW_GH="wwm-nw-gh3",NW_REPO="Anii-Anko/wwm-builds";
 const NW_ART=[["","All"],["build","Builds"],["feedback","Feedback"],["video","Videos"],["wunsch","Wishes"],["raid","Raids"],["guide","Guides"],["kommentar","Comments"],["seite","Site updates"]];
 const NW_TAG={build:"Build",feedback:"Feedback",video:"Video",wunsch:"Wish",raid:"Raid",guide:"Raid guide",kommentar:"Comment",seite:"Site"};
@@ -13,9 +13,10 @@ async function nwLoadGh(){try{const c=JSON.parse(localStorage.getItem(NW_GH)||"n
   const d=(await r.json()).filter(p=>p.merged_at&&!(p.labels||[]).some(l=>l.name==="intern")).map(p=>({id:"gh"+p.number,zeit:p.merged_at,art:"seite",aktion:"neu",titel:String(p.title||""),ref:p.html_url}));
   nwGh=d;try{localStorage.setItem(NW_GH,JSON.stringify({t:Date.now(),d}))}catch(e){}}catch(e){}}
 async function nwLoad(force){if(!sb||!user||!member)return;if(nwData&&!force&&Date.now()-nwAt<60000){nwBadge();return}
- const [{data,error}]=await Promise.all([sb.from("aktivitaet").select("*").order("zeit",{ascending:false}).limit(400),nwLoadGh()]);
+ const [{data,error},hd,adm]=await Promise.all([sb.from("aktivitaet").select("*").order("zeit",{ascending:false}).limit(400),sb.from("news_versteckt").select("schluessel"),sb.rpc("ist_admin"),nwLoadGh()]);
+ if(!hd.error)nwHid=new Set((hd.data||[]).map(r=>r.schluessel));nwAdm=!!adm.data;
  nwErr=error?error.message:"";nwData=error?[]:data||[];nwAt=Date.now();nwBadge()}
-const nwAll=()=>[...(nwData||[]),...nwGh].sort((a,b)=>new Date(b.zeit)-new Date(a.zeit));
+const nwAll=()=>[...(nwData||[]),...nwGh.filter(x=>!nwHid.has(x.id))].sort((a,b)=>new Date(b.zeit)-new Date(a.zeit));
 const nwNew=(x,s)=>new Date(x.zeit).getTime()>s&&!(user&&x.user_id===user.id);
 function nwBadge(){const el=$("nw-n");if(!el)return;const s=nwSeen(),n=nwData?nwAll().filter(x=>nwNew(x,s)).length:0;
  el.textContent=n>99?"99+":String(n);el.classList.toggle("hide",!n);el.title=T("{0} new",n)+" "+T("since your last visit")}
@@ -57,7 +58,7 @@ function nwDraw(){const L=$("nw-list");if(!L)return;
  let h="",day="";
  for(const x of xs.slice(0,nwMax)){const d=nwDay(x.zeit);if(d!==day){h+=`<h3 class="nw-d">${esc(d)}</h3>`;day=d}
   const [l,s]=nwLine(x),nw=nwNew(x,nwPrev);
-  h+=`<div class="nw-i nw-${x.art}${nw?" nw-new":""}"><span class="nw-tag">${esc(T(NW_TAG[x.art]||x.art))}</span><div class="nw-b"><div>${l}</div>${s}</div><time datetime="${esc(x.zeit)}" title="${esc(new Date(x.zeit).toLocaleString(LOC))}">${new Date(x.zeit).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"})}</time></div>`}
+  h+=`<div class="nw-i nw-${x.art}${nw?" nw-new":""}"><span class="nw-tag">${esc(T(NW_TAG[x.art]||x.art))}</span><div class="nw-b"><div>${l}</div>${s}</div><span class="nw-r"><time datetime="${esc(x.zeit)}" title="${esc(new Date(x.zeit).toLocaleString(LOC))}">${new Date(x.zeit).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"})}</time>${nwAdm?`<button type="button" class="vg-kd nw-del" data-nd="${esc(String(x.id))}" title="${esc(T("Delete entry (admin)"))}" aria-label="${esc(T("Delete entry (admin)"))}">${BIN_SVG}</button>`:""}</span></div>`}
  if(xs.length>nwMax)h+=`<button type="button" class="btn nw-more" id="nw-more">${T("Show more")} (${xs.length-nwMax})</button>`;
  L.innerHTML=h;mpFill()}
 async function renderNews(){const v=$("v-news");
@@ -66,10 +67,17 @@ async function renderNews(){const v=$("v-news");
 <div class="seg nw-f" id="nw-f" role="toolbar" aria-label="${esc(T("Filter"))}">${NW_ART.map(([k,l])=>`<button type="button" data-nf="${k}" aria-pressed="false">${esc(T(l))}</button>`).join("")}</div>
 <div id="nw-list" class="nw-list"></div>`;
   v.addEventListener("click",e=>{const f=e.target.closest("[data-nf]");if(f){nwF=f.dataset.nf;nwMax=60;nwDraw();return}
+   const d=e.target.closest("[data-nd]");if(d){nwDel(d);return}
    if(e.target.closest("#nw-more")){nwMax+=60;nwDraw();return}
    if(e.target.closest("[data-nw-wish]")){favTab=false;wishTab=true;sessionStorage.setItem("wwm-fav-tab","w");favUi()}})}
  nwPrev=nwSeen();nwDraw();await nwLoad(true);nwDraw();
  try{localStorage.setItem(NW_SEEN,Date.now())}catch(e){}nwBadge()}
+// Admin: Eintrag löschen (zweimal klicken). Seiten-Updates (gh…) kommen von GitHub und werden in news_versteckt ausgeblendet (SQL-Update 47)
+async function nwDel(b){if(!b.dataset.arm){document.querySelectorAll("#nw-list .nw-del.arm").forEach(y=>{delete y.dataset.arm;y.classList.remove("arm")});b.dataset.arm=1;b.classList.add("arm");b.title=T("Click again to delete");return}
+ const id=b.dataset.nd;b.disabled=true;
+ const {error}=id.startsWith("gh")?await sb.from("news_versteckt").insert({schluessel:id}):await sb.from("aktivitaet").delete().eq("id",+id);
+ if(error&&error.code!=="23505"){b.disabled=false;b.title=T("Deleting failed: ")+error.message;return}
+ if(id.startsWith("gh"))nwHid.add(id);else nwData=(nwData||[]).filter(x=>String(x.id)!==id);nwDraw();nwBadge()}
 const nwVis=()=>!$("v-news").classList.contains("hide");
 // Neu laden (live.js ruft das bei neuen Einträgen auf); auf der offenen Seite gilt alles als gelesen
 async function nwRefresh(){await nwLoad(true);if(nwVis()){nwDraw();try{localStorage.setItem(NW_SEEN,Date.now())}catch(e){}nwBadge()}}
