@@ -36,11 +36,13 @@ const RLV={b:"Basic",a:"Advanced"},rlvOf=r=>r&&RLV[r.lv]?r.lv:"";
 const rlvB=r=>rlvOf(r)?`<span class="rlv rlv-${r.lv}">${RLV[r.lv]}</span>`:"";
 // Gemeinsamer Render-Weg für Rotationen (Build-Ansicht, Editor/Meine Rotationen): Abschnitte mit Schritt-Zeilen je Waffe (wRows).
 // chip(i,k,off,cx) zeichnet Schritt i (globaler Index, k = Abschnitt, off = erster Index des Abschnitts).
-function rotSecs(s,b,chip,sep){const S=secs(s),cx=stepCtx(onlySteps(s),b);let o=0;
- return S.map((k,ki)=>{const off=o;o+=k.s.length;return {k,ki,off,h:k.s.length?wRows(rng(off,k.s.length),cx,i=>chip(i,k,off,cx),sep):""}})}
+// Gleiche Schritte ab 4 hintereinander werden zu einem mit Zähler (chip bekommt n = Anzahl, rptGrp in trainer.js)
+const stepKey=x=>{const o=step(x);return mkStep(o.a,{...o,n:false})};
+function rotSecs(s,b,chip,sep){const S=secs(s),F=onlySteps(s),cx=stepCtx(F,b);let o=0;
+ return S.map((k,ki)=>{const off=o;o+=k.s.length;return {k,ki,off,h:k.s.length?wRows(rng(off,k.s.length),cx,(i,n)=>chip(i,k,off,cx,n),sep,i=>stepKey(F[i])):""}})}
 // Abschnitt als Karte (Build-Ansicht und Trainer): Kopf mit Nr./Name/Einmalig|Loop, Schritte, Erklärtext rechts
 function secBox(k,i,h,note){return `<div class="rsec ${k.loop?"loop":""} ${k.solo?"solo":""}"><div class="rsec-hd"><span class="rsec-no" aria-hidden="true">${i+1}</span><b>${esc(k.n||T("Section {0}",i+1))}</b>${k.loop?`<span class="badge loopb">↻ Loop</span>`:`<span class="badge onceb">${T("Once")}</span>`}${k.solo?`<span class="badge solob" title="${esc(T("Not part of the “Whole rotation” exercise, can be chosen on its own in the trainer"))}">${T("practice separately only")}</span>`:""}</div><div class="rsec-bd${note?" hasn":""}"><div class="rsec-st">${h}</div>${note?`<p class="secnote">${note}</p>`:""}</div></div>`}
-function rotView(s,b){const F=onlySteps(s),R=rotSecs(s,b,(i,k,off,cx)=>keyChip(F[i],"",cx[i]));
+function rotView(s,b){const F=onlySteps(s),R=rotSecs(s,b,(i,k,off,cx,n)=>keyChip(F[i],"",cx[i],n>1?"×"+n:""));
  if(!multi(secs(s)))return R[0].h;
  return R.map(({k,h},i)=>k.s.length?secBox(k,i,h,secT(k)?noteH(secT(k),b):""):"").join("")}
 // Aktions-Platzhalter im Erklärtext: "{deflect:c}" = Aktion wie ein Schritt (inkl. :h/:c/:e). Gespeichert wird die Aktion, angezeigt die Taste des Betrachters (eigene Belegung/Controller).
@@ -88,9 +90,10 @@ function inputIcon(v,hold){if(!v)return '<kbd class="kc none">?</kbd>';
  const m=MS[v];const lab=m==="4"?"M4":m==="5"?"M5":m==="U"?T("Wheel")+" ↑":m==="D"?T("Wheel")+" ↓":m==="M"?T("Wheel"):"";
  const ic=m?`<span class="mi">${mouseSvg(m)}${lab?`<em>${lab}</em>`:""}</span>`:v.split("+").map(kc).join('<span class="plus">+</span>');
  return `<span class="ii" title="${esc(keyTxt(v))}${hold?" ("+T("hold")+")":""}">${ic}${hold?`<span class="hb">${holdSvg}${T("hold")}</span>`:""}</span>`}
-function keyChip(x,cls="",sub=""){const {a,h,c,e}=step(x);const s=slots(a);if(c)cls+=" cdf";if(e)cls+=" emp";
+// rp = Zähler-Text für gruppierte Wiederholungen ("×11", im Trainer "3/11")
+function keyChip(x,cls="",sub="",rp=""){const {a,h,c,e}=step(x);const s=slots(a);if(c)cls+=" cdf";if(e)cls+=" emp";if(rp)cls+=" rpt";
  const body=s.length?s.map(z=>inputIcon(z.in,h)).join(`<span class="or">${T("or")}</span>`):inputIcon("",false);
- return `<span class="key ${cls}${sub&&sub.sk?" hsk":""}"${AH[a]?` title="${esc(ANm(a)+ahT(a))}"`:""}><span class="kg">${sub&&sub.sk||""}${body}</span><small>${c?`<span class="cdm">${cdSvg}</span>`:""}${esc(stepNm(x))}</small>${e?empB():""}${sub&&(sub.t||typeof sub==="string")?`<em class="ctx">${sub.i||""}<span>${esc(sub.t??sub)}</span></em>`:""}</span>`}
+ return `<span class="key ${cls}${sub&&sub.sk?" hsk":""}"${AH[a]?` title="${esc(ANm(a)+ahT(a))}"`:""}><span class="kg">${sub&&sub.sk||""}${body}</span><small>${c?`<span class="cdm">${cdSvg}</span>`:""}${esc(stepNm(x))}</small>${e?empB():""}${sub&&(sub.t||typeof sub==="string")?`<em class="ctx">${sub.i||""}<span>${esc(sub.t??sub)}</span></em>`:""}${rp?`<span class="rptn" title="${esc(T("Repeated {0} times",rp.split(/[×/]/).pop()))}">${esc(rp)}</span>`:""}</span>`}
 
 // ===== Emoji-Auswahl für Kommentarfelder =====
 // EMO_BTN in eine Formular-.row setzen: Klick öffnet die Auswahl, ein Emoji wird an der Cursorstelle ins Textfeld des Formulars eingefügt.

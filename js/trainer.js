@@ -60,9 +60,13 @@ function stepCtx(sq=seq,b=trB){const ws=b?(b.waffen||[]).slice(0,2):[];let w=0;c
  out.full=!!(ws[0]&&ws[1]&&ws[0]!==ws[1]&&wTyp(ws[0])&&wTyp(ws[0])===wTyp(ws[1]));return out}
 // Schritte (globale Indizes) in Zeilen je Waffe: links die Waffe, gilt bis zum nächsten Switch
 const wLab=(w,f)=>`<span class="wlab${f?" full":""}" title="${esc(GT(w))}">${wSvg(wTyp(w))}<b>${esc(GT(f?w:wTyp(w)||w))}</b></span>`;
-function wRows(ids,cx,chip,sep='<span class="arrow">→</span>'){const R=[];for(const i of ids){const w=(cx[i]&&cx[i].w)||"",l=R[R.length-1];if(l&&l.w===w)l.i.push(i);else R.push({w,i:[i]})}
+// key(i) = Schritt i ohne Umbruch: ab RPT_MIN gleichen Schritten hintereinander (ohne Umbruch dazwischen) wird nur einer gezeigt, chip(i,n) mit n = Anzahl
+const RPT_MIN=4;
+function rptGrp(ids,cx,key){const G=[];for(const i of ids){const l=G[G.length-1];if(key&&l&&!(cx[i]&&cx[i].n)&&key(i)===key(l[0]))l.push(i);else G.push([i])}
+ return G.flatMap(g=>g.length>=RPT_MIN?[g]:g.map(i=>[i]))}
+function wRows(ids,cx,chip,sep='<span class="arrow">→</span>',key){const R=[];for(const i of ids){const w=(cx[i]&&cx[i].w)||"",l=R[R.length-1];if(l&&l.w===w)l.i.push(i);else R.push({w,i:[i]})}
  // Manueller Umbruch (:n) beginnt eine neue Zeile innerhalb der Waffenzeile; am Zeilenanfang wirkungslos
- const st=r=>`<div class="steps">${r.i.map((i,j)=>(j?sep+(cx[i]&&cx[i].n?'<span class="lbr" aria-hidden="true"></span>':""):"")+chip(i)).join("")}</div>`;
+ const st=r=>`<div class="steps">${rptGrp(r.i,cx,key).map((g,j)=>{const i=g[0];return (j?sep+(cx[i]&&cx[i].n?'<span class="lbr" aria-hidden="true"></span>':""):"")+chip(i,g.length)}).join("")}</div>`;
  if(!R.some(r=>r.w))return R.map(st).join("");
  return `<div class="wrows">${R.map(r=>`<div class="wrow">${r.w?wLab(r.w,cx&&cx.full):"<span></span>"}${st(r)}</div>`).join("")}</div>`}
 const rng=(a,n)=>Array.from({length:n},(_,j)=>a+j);
@@ -74,8 +78,8 @@ function drawInfo(){const el=$("tr-info");if(!el)return;
  <div class="trw"><span class="meta">${esc(GT("Weapons"))}</span> ${ws.map((w,i)=>`<span class="tag">${wNm(w,(i+1)+". ")}</span>`).join(" ")||"–"}</div>
  ${ms.length?`<div class="trw"><span class="meta">Mystic Skills</span> ${ms.map((m,i)=>`<span class="tag">${ico("ms:"+m.name)}${i+1}. ${esc(GT(m.name))}</span>`).join(" ")}</div>`:""}
  <p class="meta" style="margin:6px 0 0">${T("The active weapon is shown on the left. It applies until the next “{0}” or “{1}” (start with {2} 1).",ANm("swap"),ANm("quick_swap"),GT("Weapon"))}</p>`}
-function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:trIdx.map(j=>cf[j]);const ml=multi(secs(trRaw));const kc=(a,i)=>keyChip(a,i===bad?"bad":i<pos?"done":i===pos&&on?"now":"",cx[i]);const el=$("tr-steps");el.classList.toggle("srows",!!ml);
- const ch=ids=>wRows(ids,cx,i=>kc(seq[i],i));
+function drawSteps(bad=-1){const cf=stepCtx(trWhole?seq:trFull),cx=trWhole?cf:trIdx.map(j=>cf[j]);const ml=multi(secs(trRaw));const kc=(a,i,n=1)=>{const e=i+n-1,ins=on&&pos>=i&&pos<=e;return keyChip(a,bad>=i&&bad<=e?"bad":e<pos?"done":ins?"now":"",cx[i],n>1?(ins?(pos-i+1)+"/"+n:"×"+n):"")};const el=$("tr-steps");el.classList.toggle("srows",!!ml);
+ const ch=ids=>wRows(ids,cx,(i,n)=>kc(seq[i],i,n),undefined,i=>stepKey(seq[i]));
  if(!ml)el.innerHTML=ch(rng(0,seq.length));
  else{let h="",cur=null,ids=[];const fl=()=>{if(cur)h+=secBox(cur,Math.max(0,trSec.indexOf(cur)),ch(ids),"")};seq.forEach((a,i)=>{const k=secAt(i);if(k){fl();cur=k;ids=[]}if(!cur)cur={n:"",loop:false};ids.push(i)});fl();el.innerHTML=h}
  const now=document.querySelector("#tr-steps .now");if(now&&held)now.insertAdjacentHTML("beforeend",'<span class="bar"><i id="hb"></i></span>')}
