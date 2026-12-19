@@ -11,16 +11,16 @@ addEventListener("scroll",()=>{totopUpd();dnavUpd()},{passive:true});
 // Schwebender Speichern-Button im Build-Formular: nutzt den echten Submit (#n-s), spiegelt Status/Meldung
 function fsaveOn(){return !$("v-neu").classList.contains("hide")&&!$("nf").classList.contains("hide")}
 function fsaveUpd(){const on=fsaveOn();let off=false;if(on){const r=$("n-s").getBoundingClientRect();off=r.top>innerHeight-8||r.bottom<0}
- $("fsave-b").disabled=$("n-s").disabled;$("fsave-msg").textContent=off?$("n-msg").textContent:""}
-function fsaveGo(){if(!fsaveOn()||$("n-s").disabled)return;$("nf").requestSubmit($("n-s"))}
-$("fsave-b").onclick=fsaveGo;
+ $("fsave-b").disabled=$("fsave-d").disabled=$("n-s").disabled;$("fsave-msg").textContent=off?$("n-msg").textContent:""}
+function fsaveGo(d){if(!fsaveOn()||$("n-s").disabled)return;$("nf").requestSubmit(d&&entOk?$("n-sd"):$("n-s"))}
+$("fsave-b").onclick=()=>fsaveGo(false);$("fsave-d").onclick=()=>fsaveGo(true);
 new MutationObserver(fsaveUpd).observe($("n-msg"),{childList:true,characterData:true,subtree:true});
 new MutationObserver(fsaveUpd).observe($("n-s"),{attributes:true,attributeFilter:["disabled"]});
 new MutationObserver(fsaveUpd).observe($("v-neu"),{attributes:true,attributeFilter:["class"]});
 new MutationObserver(fsaveUpd).observe($("nf"),{attributes:true,attributeFilter:["class"]});
 if(window.ResizeObserver)new ResizeObserver(fsaveUpd).observe($("nf"));
 addEventListener("scroll",fsaveUpd,{passive:true});addEventListener("resize",fsaveUpd,{passive:true});
-addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="s"&&fsaveOn()){e.preventDefault();fsaveGo()}});
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="s"&&fsaveOn()){e.preventDefault();fsaveGo(formDraft)}});
 $("totop").onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});$("totop").blur()};
 function route(){setTimeout(gpWatch,0);
  const ok=user&&member;
