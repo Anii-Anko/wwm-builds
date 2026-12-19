@@ -40,11 +40,11 @@ Dir fehlt ein Build für einen Martial Path? Mit **+ Wunsch eintragen** wünschs
 - **Löschen**: Eigene Wünsche über den Mülleimer (zweimal klicken), Admins können alle löschen.
 
 ## Rotationen
-- **Anlegen**: Im Build-Formular oder unter *Meine Rotationen* (privat, nur du siehst sie). Aktionen oben anklicken oder in den markierten Abschnitt ziehen. Abschnitte sind *Einmalig* (z. B. Opener) oder *↻ Loop*.
+- **Anlegen**: Im Build-Formular oder im Trainer unter *Meine Rotationen* (privat, nur du siehst sie). Aktionen oben anklicken oder in den markierten Abschnitt ziehen. Abschnitte sind *Einmalig* (z. B. Opener) oder *↻ Loop*.
 
 ![Der Rotations-Editor: oben die Aktionen, darunter die Abschnitte mit Schritten und Erklärung](img/anleitung/de/rotation.webp)
 
-- **Meine Rotationen**: Liste mit *Trainieren* und *Bearbeiten*, weitere Aktionen (Umbenennen, Duplizieren, In Build übernehmen, Löschen) im Menü **⋯**. Im Editor oben: *Speichern* (auch Strg+S), *Änderungen verwerfen*, Status. Zurück zur Liste behält Ungespeichertes als Entwurf.
+- **Meine Rotationen** (Reiter im Trainer): Liste mit *Trainieren* und *Bearbeiten*, weitere Aktionen (Umbenennen, Duplizieren, In Build übernehmen, Löschen) im Menü **⋯**. Im Editor oben: *Speichern* (auch Strg+S), *Änderungen verwerfen*, Status. Zurück zur Liste behält Ungespeichertes als Entwurf.
 - **Mystic Skills 1–8**: Pro Rotation festlegen, welcher Skill auf welchem Slot liegt. Beim Übernehmen in einen Build werden sie mitgenommen, bei schon belegten Slots fragt die Seite nach.
 - **Tasten im Erklärtext**: Aktionen oder Schritte in die Erklärung eines Abschnitts ziehen (oder anklicken, während der Cursor im Text steht). Im Text steht dann z. B. `{deflect:c}`, angezeigt wird es jedem mit seiner eigenen Taste, z. B. *M4 Cancel Deflect*.
 - **Zeilenumbruch**: Mit ↵ oben links an einem Schritt beginnt dort eine neue Zeile (oder *Zeilenumbruch* aus der Leiste auf einen Schritt ziehen). Nur Anzeige, der Trainer übt unverändert.

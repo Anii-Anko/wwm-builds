@@ -20,7 +20,7 @@ const nwNew=(x,s)=>new Date(x.zeit).getTime()>s&&!(user&&x.user_id===user.id);
 function nwBadge(){const el=$("nw-n");if(!el)return;const s=nwSeen(),n=nwData?nwAll().filter(x=>nwNew(x,s)).length:0;
  el.textContent=n>99?"99+":String(n);el.classList.toggle("hide",!n);el.title=T("{0} new",n)+" "+T("since your last visit")}
 // Seiten-Update: passenden Bereich der Seite aus dem PR-Titel raten (kein Link zu GitHub); ohne Treffer nur Text
-const NW_PG=[[/profil|abzeichen/i,""],[/news|neuigkeit/i,"#news"],[/feedback/i,"#feedback/liste"],[/video/i,"#videos"],[/trainer/i,"#trainer"],[/lexikon|lexicon/i,"#lexikon"],[/rotation/i,"#rotationen"],[/einstellung|tasten|controller|gamepad/i,"#einstellungen"],[/anleitung/i,"#anleitung"],[/wunsch|wünsche|build|cheatsheet/i,"#builds"]];
+const NW_PG=[[/profil|abzeichen/i,""],[/news|neuigkeit/i,"#news"],[/feedback/i,"#feedback/liste"],[/video/i,"#videos"],[/meine rotation|my rotation/i,"#trainer/rotationen"],[/trainer/i,"#trainer"],[/lexikon|lexicon/i,"#lexikon"],[/rotation/i,"#trainer/rotationen"],[/einstellung|tasten|controller|gamepad/i,"#einstellungen"],[/anleitung/i,"#anleitung"],[/wunsch|wünsche|build|cheatsheet/i,"#builds"]];
 const nwPage=t=>(NW_PG.find(([r])=>r.test(t||""))||[])[1]||"";
 const nwQ=s=>`„${esc(s)}“`;
 const nwSnip=s=>{s=String(s||"").replace(/\s+/g," ").trim();return s?`<p class="nw-s">${esc(s.length>140?s.slice(0,140)+"…":s)}</p>`:""};

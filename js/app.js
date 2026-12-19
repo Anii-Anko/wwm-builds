@@ -34,10 +34,11 @@ function route(){setTimeout(gpWatch,0);
  $("help-b0").classList.toggle("on",location.hash==="#anleitung");$("help-b")?.classList.toggle("on",location.hash==="#anleitung");
  if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderHelp();return}
  if(!ok){vgClose(true);["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
- const h=location.hash.slice(1)||"builds";
+ if(location.hash==="#rotationen"){location.replace("#trainer/rotationen");return}
+ const h=location.hash==="#trainer/rotationen"?"rotationen":location.hash.slice(1)||"builds";
  const v=h.startsWith("build-")?"detail":h==="videos"||h.startsWith("videos/")?"videos":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":h.startsWith("feedback/")?"feedback":h==="raids"||h.startsWith("raids/")?"raids":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].includes(h)?h:"builds";
  ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
- document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v)));
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v==="rotationen"?"trainer":v)));
  $("set-b")?.classList.toggle("on",v==="einstellungen");
  cap=null;on=false;held=null;goBtn();$("capov").classList.add("hide");
  if(v!=="neu"&&v!=="detail")editId=null;
@@ -62,6 +63,8 @@ function showSetTab(t){if(!$("set-"+t))t="tasten";setTab=t;document.querySelecto
 // Feedback: Reiter „Neues Feedback“ (#feedback) und „Eingereicht“ (#feedback/liste)
 function showFbTab(t){t=t==="liste"?"liste":"neu";document.querySelectorAll("#fb-tabs [data-ft]").forEach(b=>{const on=b.dataset.ft===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});$("fb-p-neu").classList.toggle("hide",t!=="neu");$("fb-p-liste").classList.toggle("hide",t!=="liste")}
 $("fb-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-ft]");if(b)location.hash=b.dataset.ft==="liste"?"#feedback/liste":"#feedback"});
+// Trainer: Reiter „Üben“ (#trainer) und „Meine Rotationen“ (#trainer/rotationen, alt: #rotationen)
+document.querySelectorAll(".trtabs").forEach(t=>t.addEventListener("click",e=>{const b=e.target.closest("[data-tt]");if(b)location.hash=b.dataset.tt==="rotationen"?"#trainer/rotationen":"#trainer"}));
 $("set-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b)location.hash="#einstellungen/"+b.dataset.st});
 $("fb-form").addEventListener("submit",async e=>{e.preventDefault();const t=$("fb-t").value.trim();if(t.length<3){alertMsg(T("Please write a bit more."));return}
  $("fb-s").disabled=true;const paths=[];
