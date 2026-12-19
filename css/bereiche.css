@@ -366,3 +366,5 @@ button.rd-s.rd-open{width:100%;justify-content:space-between;cursor:pointer;font
 @media (hover:none){.rd-open .rd-add{opacity:1}}
 .rd-pick{border-style:solid;border-color:var(--rc,var(--acc));flex-wrap:nowrap;gap:6px;padding:4px}.rd-pick select{flex:1 1 auto;min-width:0;min-height:30px;padding:2px 26px 2px 8px;font-size:13px}.rd-pick .btn{flex:none}.rd-pick .rd-x{margin-left:0;flex:none}
 .rd-me .rd-pick{display:inline-flex;min-width:280px}
+/* Build-Ansicht: Martial Art über die volle Breite, Gear-Sets getrennt nach Waffe/Accessory und Rüstung */
+.ma-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:24px}.gs-h{display:flex;align-items:center;gap:8px}.gs-h svg{width:20px;height:20px;flex-shrink:0}
