@@ -77,7 +77,7 @@ function vgForm(id,bid){const x=id?vgData.find(v=>v.id===id):null;
  $("vg-fh").textContent=x?T("Edit video"):T("Add video");$("vg-s").textContent=x?T("Save"):T("Add video");$("vg-msg").textContent="";
  $("vg-url").value=x?.url||"";$("vg-ti").value=x?.titel||"";$("vg-ds").value=x?.beschreibung||"";$("vg-im").value=x?.bild||"";vgImHint();
  const sel=x?x.build_id:(bid&&vgBuild(bid)?bid:"");
- $("vg-bd").innerHTML=`<option value="">${T("No build")}</option>`+all().slice().sort((a,b)=>a.titel.localeCompare(b.titel)).map(b=>`<option value="${esc(b.id)}"${b.id===sel?" selected":""}>${esc(b.titel)}${b.quelle==="import"?"":" · "+esc(b.autor)}</option>`).join("");
+ $("vg-bd").innerHTML=`<option value="">${T("No build")}</option>`+all().filter(b=>!b.entwurf).sort((a,b)=>a.titel.localeCompare(b.titel)).map(b=>`<option value="${esc(b.id)}"${b.id===sel?" selected":""}>${esc(b.titel)}${b.quelle==="import"?"":" · "+esc(b.autor)}</option>`).join("");
  vgUrlHint();setTimeout(()=>{f.scrollIntoView({block:"nearest"});$(x?"vg-ti":"vg-url").focus()},0)}
 function vgImHint(){const el=$("vg-im"),raw=el.value.trim(),ok=!raw||vgImgOk(raw);el.classList.toggle("bad",!ok);$("vg-im-h").classList.toggle("err",!ok);
  const p=$("vg-im-p");if(p.dataset.k!==raw){p.dataset.k=raw;p.innerHTML=raw&&ok?`<img src="${esc(raw)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=T('Image could not be loaded. Check the link.')">`:""}}
