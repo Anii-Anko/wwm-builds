@@ -6,7 +6,7 @@
 // #raids/guides, #raids/guide/<id>, #raids/guide-neu, #raids/guide-bearbeiten/<id>
 let rdRaids=null,rdAnm=[],rdGuides=[],rdRollen=new Map(),rdPlaner=false,rdAt=0,rdErr="",rdSub="",rdKom=[],rdKomFor=null,rdKomCnt={},rdForm=false,rdPend="";
 const RD_ROLES=[["tank","Tank","🛡️"],["heal","Heal","💚"],["dps","DPS","⚔️"]];
-const RD_DEF={tank:2,heal:2,dps:6},RD_MAX=10;
+const RD_DEF={tank:1,heal:2,dps:7},RD_MAX=10;
 const rdRN=r=>T((RD_ROLES.find(x=>x[0]===r)||[,r])[1]);
 const rdRI=r=>(RD_ROLES.find(x=>x[0]===r)||[,,""])[2];
 const rdNorm=s=>String(s||"").trim().toLowerCase();
@@ -95,7 +95,8 @@ function rdRaidForm(id){const r=id?rdRaids.find(x=>x.id===id):null;
  const last=rdRaids[rdRaids.length-1];
  // Neuer Termin: eine Woche nach dem letzten, mindestens in der Zukunft; ohne Raids morgen 20 Uhr
  let d;if(r)d=new Date(r.termin);else if(last){d=new Date(new Date(last.termin).getTime()+7*864e5);while(d.getTime()<Date.now())d=new Date(d.getTime()+7*864e5)}else{d=new Date();d.setDate(d.getDate()+1);d.setHours(20,0,0,0)}
- const S=r?r.slots:(last?last.slots:null),cnt=k=>S?S.filter(s=>s.r===k).length:RD_DEF[k];
+ // Neue Raids starten immer mit 1 Tank, 2 Heal, 7 DPS; beim Bearbeiten zählen die gespeicherten Plätze
+ const S=r?r.slots:null,cnt=k=>S?S.filter(s=>s.r===k).length:RD_DEF[k];
  const bosses=[...new Set([...rdGuides.map(g=>g.boss),...rdRaids.map(x=>x.boss)])].sort((a,b)=>a.localeCompare(b));
  return `<form class="card rd-f" id="rd-f" data-id="${r?r.id:""}" autocomplete="off"><h2>${r?T("Edit raid"):T("Plan raid")}</h2>
 <div class="two"><div><label for="rd-boss">${T("Boss")}</label><input id="rd-boss" maxlength="80" required list="rd-bl" value="${esc(r?r.boss:last?last.boss:"")}" placeholder="${esc(T("Name of the boss"))}"><datalist id="rd-bl">${bosses.map(b=>`<option value="${esc(b)}">`).join("")}</datalist><p class="small" id="rd-gh"></p></div>
