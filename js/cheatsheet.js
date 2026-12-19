@@ -15,8 +15,9 @@ function csHtml(b){
  const sCol=(sd,att,ic)=>{const l=b.sets.filter(x=>x&&x.name&&(SETCAT[x.name]==="Armor"?"a":"w")===sd);return l.length||att?`<div class="cs-sc"><div>${l.map(setR).join("")}</div>${att?`<div class="cs-att"><span class="meta">Attunement</span><span>${ic}${esc(GT(att))}</span></div>`:""}</div>`:""};
  const sets=sCol("w",b.roll.waffe,GICO.wa)+sCol("a",b.roll.ruestung,GICO.ruestung);
  const bp=st.werte.map(t=>`<span class="cs-bp"><span>${esc(GT(t.n))}</span>${zielTxt(t)}</span>`).join("");
- const pr=st.liste.length?`<div class="cs-gd"><span class="meta">${T("Good")}:</span> ${st.liste.map(v=>`<span class="cs-gi">${esc(GT(v))}</span>`).join(", ")}</div>`:"";
- const no=st.nicht.length?`<div class="cs-no"><span class="meta">${T("Avoid")}:</span> ${st.nicht.map(v=>esc(GT(v))).join(", ")}</div>`:"";
+ const ga=ausrAffixe(b.ausr),af=ga.length?ga:(st.affixe||[]);
+ const pr=af.length?`<div class="cs-gd"><span class="meta">${T("Affixes")} (${T("{0} total",affSum(st))}):</span> ${af.map(t=>`<span class="cs-gi">${esc(GT(t.n))} ×${t.x}</span>`).join(", ")}</div>`:st.liste.length?`<div class="cs-gd"><span class="meta">${T("Good")}:</span> ${st.liste.map(v=>`<span class="cs-gi">${esc(GT(v))}</span>`).join(", ")}</div>`:"";
+ const no=!af.length&&st.nicht.length?`<div class="cs-no"><span class="meta">${T("Avoid")}:</span> ${st.nicht.map(v=>esc(GT(v))).join(", ")}</div>`:"";
  return `<article class="cs" style="--pc:${PCOL[pf]||"#6a6a6a"}">
  <div class="cs-hd"><div class="cs-hl"><div class="cs-path">${pathsB(bPaths(b),1)}</div><h2 class="cs-ttl">${esc(b.titel)}</h2><div class="cs-meta">${b.autor?esc(T("by {0}",b.autor))+" · ":""}Patch ${esc(b.patch)}</div></div>
  <div class="cs-ws">${ws.map(w=>`<div class="cs-w">${maI(w,"mab")||wSvg(wTyp(w))}<span><b>${esc(GT(w))}</b><small>${esc(GT(wTyp(w)))}</small></span></div>`).join("")}</div></div>

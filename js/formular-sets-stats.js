@@ -5,7 +5,7 @@ function updAttune(keep){const ws=[$("n-w1").value,$("n-w2").value];
   if(cur&&!ok){if(keep!==undefined){extra=`<optgroup label="${esc(T("Saved"))}" data-saved>${opt(cur,GT(cur)+" ("+T("doesn’t fit the weapon")+")",true)}</optgroup>`;msg=T("The saved value doesn’t fit the chosen weapons.");h.classList.add("warn")}else{msg=T("“{0}” doesn’t fit the chosen weapon and was reset.",GT(cur));h.classList.add("warn")}}
   el.innerHTML=opt("",T("Not specified"),!cur||(!ok&&keep===undefined))+extra+gr.map(([l,v])=>`<optgroup label="${esc(l)}">${v.map(n=>opt(n,n,n===cur)).join("")}</optgroup>`).join("");h.textContent=msg})}
 ["n-rw","n-ra"].forEach(i=>$(i).addEventListener("change",()=>{const h=$(i+"-h");if(h.classList.contains("warn")&&!$(i).querySelector("optgroup[data-saved] option:checked")){h.textContent="";h.classList.remove("warn")}}));
-["n-w1","n-w2"].forEach(i=>$(i).addEventListener("change",()=>{updPath();updAttune();drawStats();drawWerte();drawSpecial();drawRots()}));
+["n-w1","n-w2"].forEach(i=>$(i).addEventListener("change",()=>{updPath();updAttune();drawStats();drawWerte();drawSpecial();drawAffixe();fAusr=readAusr();drawAusr();drawRots()}));
 let fSets=[],fStats={};
 const SIDE=n=>SETCAT[n]==="Armor"?"a":"w";
 const setOpts=(sel,side)=>opt("",T("Choose set"),!sel)+Object.entries(SETS).filter(([c])=>c!=="Bow/Ring"&&(c==="Armor")===(side==="a")).map(([c,o])=>`<optgroup label="${esc(GT(c))}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
@@ -45,6 +45,21 @@ function drawSpecial(){const l=fStats.special=fStats.special||[],ws=statWs();
  swOrd($("n-special"),l,drawSpecial);
  $("n-special").querySelector(".sw-add").onclick=()=>{l.push({n:"",t:""});drawSpecial();const x=[...$("n-special").querySelectorAll(".sw-n")].pop();x&&x.focus()};
 }
+function drawAffixe(){const l=fStats.affixe=fStats.affixe||[],ws=statWs(),sum=l.reduce((s,t)=>s+(+t.x>0?+t.x:0),0);
+ $("n-affixe").innerHTML=l.map((t,i)=>`<div class="row sw-row${stRowBad(t.n,ws)}" data-i="${i}">${swGrip(i)}<select class="sw-n" aria-label="Affix ${i+1}">${statOpts(t.n,T("Choose stat"),ws)}</select><span class="sw-dash">×</span><input class="sw-x" type="number" min="1" max="99" step="1" value="${esc(t.x??"")}" aria-label="${esc(T("Count"))} ${i+1}">${swMv(i,l.length)}<button type="button" class="x sw-del" aria-label="${esc(T("Remove entry"))}">×</button></div>`).join("")+`${l.length?`<p class="small af-sum">${T("{0} total",sum)}</p>`:""}<button type="button" class="st-add sw-add">+ Affix</button>`;
+ $("n-affixe").querySelectorAll(".sw-row").forEach(r=>{const t=l[+r.dataset.i];
+  r.querySelector(".sw-n").onchange=e=>{t.n=e.target.value;drawAffixe()};
+  r.querySelector(".sw-x").oninput=e=>{t.x=e.target.value===""?"":Math.round(+e.target.value);const s=$("n-affixe").querySelector(".af-sum");if(s)s.textContent=T("{0} total",l.reduce((s,t)=>s+(+t.x>0?+t.x:0),0))};
+  r.querySelector(".sw-del").onclick=()=>{l.splice(+r.dataset.i,1);drawAffixe()};
+ });
+ swOrd($("n-affixe"),l,drawAffixe);
+ $("n-affixe").querySelector(".sw-add").onclick=()=>{l.push({n:"",x:1});drawAffixe();const x=[...$("n-affixe").querySelectorAll(".sw-n")].pop();x&&x.focus()};
+}
+let fAusr=[];
+function drawAusr(){const ws=statWs(),get=k=>fAusr.find(t=>t.s===k)||null;
+ $("n-ausr").innerHTML=GSLOTS.map(([k,n])=>{const t=get(k)||{sub:[]},sub=Array.from({length:GSUBN},(_,i)=>t.sub[i]||{n:"",w:""});return `<section class="svcol ausr-p" data-s="${k}"><h4>${esc(T(n))}</h4>${sub.map((x,i)=>`<div class="row ausr-r"><select class="au-n" data-i="${i}" aria-label="${esc(T(n))} ${i+1}">${statOpts(x.n,T("Choose stat"),ws)}</select><input class="au-w" data-i="${i}" type="text" maxlength="16" value="${esc(x.w)}" placeholder="${esc(T("Value"))}" aria-label="${esc(T("Value"))} ${i+1}"></div>`).join("")}<p class="meta ausr-at">Attunement</p><div class="row ausr-r"><input class="au-an" type="text" maxlength="80" value="${esc(t.att?.n||"")}" placeholder="Attunement" aria-label="${esc(T(n))} Attunement"><input class="au-aw" type="text" maxlength="16" value="${esc(t.att?.w||"")}" placeholder="${esc(T("Value"))}" aria-label="${esc(T(n))} Attunement ${esc(T("Value"))}"></div></section>`}).join("");
+}
+const readAusr=()=>normAusr([...$("n-ausr").querySelectorAll(".ausr-p")].map(c=>({s:c.dataset.s,sub:[...c.querySelectorAll(".au-n")].map(x=>({n:x.value,w:c.querySelector(`.au-w[data-i="${x.dataset.i}"]`).value})),att:{n:c.querySelector(".au-an").value,w:c.querySelector(".au-aw").value}})));
 function drawWerte(){const l=fStats.werte=fStats.werte||[];
  const ws=statWs();$("n-werte").innerHTML=l.map((t,i)=>`<div class="row sw-row${stRowBad(t.n,ws)}" data-i="${i}">${swGrip(i)}<select class="sw-n" aria-label="Substat ${i+1}">${statOpts(t.n,T("Choose stat"),ws)}</select><input class="sw-w${t.w!==""&&isNaN(+String(t.w).replace(",","."))?" bad":""}" type="text" inputmode="decimal" maxlength="12" placeholder="${esc(T("e.g. {0}",t.e?"75":"1200"))}" value="${esc(LANG==="de"?String(t.w||"").replace(".",","):String(t.w||""))}" aria-label="${esc(T("Value"))} ${i+1}">${t.m==="bis"?`<span class="sw-dash">–</span><input class="sw-b${t.b!==undefined&&t.b!==""&&(isNaN(+String(t.b).replace(",","."))||+String(t.b).replace(",",".")<+String(t.w).replace(",","."))?" bad":""}" type="text" inputmode="decimal" maxlength="12" placeholder="${esc(T("e.g. {0}",t.e?"80":"1500"))}" value="${esc(LANG==="de"?String(t.b||"").replace(".",","):String(t.b||""))}" aria-label="${esc(T("Value to"))} ${i+1}" title="${esc(T("Value to"))}">`:""}<select class="sw-e" aria-label="${esc(T("Unit"))} ${i+1}"><option value="%" ${t.e?"selected":""}>%</option><option value="" ${t.e?"":"selected"}>${T("Number")}</option></select><select class="sw-m" aria-label="${esc(T("Min, Max or range"))} ${i+1}"><option value="">–</option><option value="min" ${t.m==="min"?"selected":""}>Min</option><option value="max" ${t.m==="max"?"selected":""}>Max</option><option value="bis" ${t.m==="bis"?"selected":""}>${T("Min–Max")}</option></select>${swMv(i,l.length)}<button type="button" class="x sw-del" aria-label="${esc(T("Remove value"))}">×</button></div>`).join("")+'<button type="button" class="st-add sw-add">+ Breakpoint</button>';
  $("n-werte").querySelectorAll(".sw-row").forEach(r=>{const t=l[+r.dataset.i];
@@ -91,7 +106,7 @@ function fillForm(b){
  $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
  $("n-ms").innerHTML=[0,1,2,3,4,5,6,7].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();msSet(1+Math.max(3,...[0,1,2,3,4,5,6,7].filter(i=>b?.ms?.[i]?.name||b?.ms?.[i]?.alt)));
  fSets=b?JSON.parse(JSON.stringify(b.sets)):[{name:"",teile:4,side:"w"},{name:"",teile:4,side:"a"}];drawSets();
- fStats=b?normStats(b.stats):{liste:[],nicht:[],werte:[],special:[]};drawStats();drawWerte();drawSpecial();$("n-werte").closest(".fs").querySelector('.sv-tabs [data-sv="bp"]').click();
+ fStats=b?normStats(b.stats):{liste:[],nicht:[],werte:[],special:[],affixe:[]};drawStats();drawWerte();drawSpecial();drawAffixe();fAusr=b?(b.ausr||[]):[];drawAusr();$("n-werte").closest(".fs").querySelector('.sv-tabs [data-sv="bp"]').click();
  rots=b?JSON.parse(JSON.stringify(b.rot)):[NEWROT()];drawRots();
 }
 function renderForm(){
@@ -122,7 +137,7 @@ $("nf").addEventListener("submit",async e=>{
  const vRaw=$("n-vid").value.trim();if(vRaw&&!parseVid(vRaw)){$("n-msg").textContent=T("The video link is invalid. Please fix or clear it.");$("n-vid").focus();return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),...(rlvOf(r)?{lv:r.lv}:{}),s:cleanRot(r.s)})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||T("Member"),martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
-  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),video:vRaw,link:formLink,kb:readKbSel()}};
+  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),ausr:readAusr(),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),video:vRaw,link:formLink,kb:readKbSel()}};
  if(editId&&!canEdit(builds.find(x=>x.id===editId))){$("n-msg").textContent=T("This is not your build.");return}
  if(entOk)row.entwurf=e.submitter?.dataset.draft==="1";
  $("n-s").disabled=$("n-sd").disabled=true;$("n-msg").textContent=T("Saving …");
