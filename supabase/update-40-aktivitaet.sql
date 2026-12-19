@@ -1,4 +1,4 @@
--- Update 39: Aktivitäts-Log („Neuigkeiten“). Trigger schreiben mit, was auf der Seite passiert:
+-- Update 40: Aktivitäts-Log („Neuigkeiten“). Trigger schreiben mit, was auf der Seite passiert:
 -- neue/geänderte/gelöschte Builds, neues Feedback und Status-Änderungen, Videos, Build-Wünsche (neu/erfüllt), Kommentare.
 -- Nur Aktionen angemeldeter Nutzer (auth.uid() gesetzt): Importe, Migrationen und Kaskaden beim Löschen eines Kontos erscheinen nicht.
 -- Build-Änderungen derselben Person am selben Build werden 30 Minuten lang zusammengefasst (nicht jedes Speichern ein Eintrag).
