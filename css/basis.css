@@ -357,3 +357,6 @@ details.card summary{cursor:pointer}
 
 a.brand{color:inherit;text-decoration:none;cursor:pointer;border-radius:8px}a.brand:hover{color:var(--acc)}a.brand:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .bc-ent,.tag.ent{font-weight:600;color:var(--acc2t);border:1px dashed color-mix(in srgb,var(--acc2) 55%,transparent);border-radius:999px;padding:1px 8px;font-size:12px;background:color-mix(in srgb,var(--acc2) 10%,transparent)}
+
+.slotrow .s-mv{display:flex;gap:4px;grid-column:-2;grid-row:1}.slotrow{grid-template-columns:32px minmax(0,1.4fr) auto minmax(0,1fr) auto}.slotrow[data-k=iw]{grid-template-columns:32px minmax(0,1.4fr) 118px auto minmax(0,1fr) 118px auto}.slotrow.dragging{opacity:.4}.slotrow.over{outline:2px dashed var(--acc);outline-offset:2px;border-radius:10px}.slotrow .num.st-grip{cursor:grab}.slotrow .num img{pointer-events:none}
+@media(max-width:760px){.slotrow,.slotrow[data-k=iw]{grid-template-columns:32px minmax(0,1fr)}.slotrow .s-mv{grid-column:1;grid-row:2/span 2;flex-direction:column;align-self:start;gap:6px}.slotrow .s-mv .st-mv{width:32px;min-width:0;height:32px;min-height:0;padding:0}}
