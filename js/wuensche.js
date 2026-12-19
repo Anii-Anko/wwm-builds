@@ -1,6 +1,6 @@
 // wuensche.js: Build-Wünsche, eigener Tab „Wünsche“ auf der Builds-Seite. Wer einen Build für einen Martial Path vermisst, wünscht ihn sich (Pfad + optionaler Kommentar).
 // Klick auf einen Wunsch öffnet das Build-Formular mit passenden Waffen; beim Speichern wird der Wunsch mit dem neuen Build verknüpft (erfüllt).
-// Tabelle build_wuensche (SQL-Update 34, build_id aus 35), Herzchen in build_wunsch_herzen (36), Reservieren (claim_*) über RPC wunsch_claimen (42). Lesen/Anlegen/Erfüllen: Mitglieder. Löschen: eigene Wünsche, Admins alle (auch per RLS erzwungen).
+// Tabelle build_wuensche (SQL-Update 34, build_id aus 35), Herzchen in build_wunsch_herzen (36), Reservieren (claim_*) über RPC wunsch_claimen (42), Entwurf zum Wunsch (claim_build) über RPC wunsch_entwurf (49). Lesen/Anlegen/Erfüllen: Mitglieder. Löschen: eigene Wünsche, Admins alle (auch per RLS erzwungen).
 let bwData=null,bwAt=0,bwErr="",bwForm=false,bwFor=null,bwHz=null;
 const bwMine=x=>!!(user&&x&&x.user_id===user.id);
 async function bwLoad(force){if(!sb||!user||!member)return;if(bwData&&!force&&Date.now()-bwAt<60000)return;
@@ -28,13 +28,15 @@ function bwCard(x){const done=bwDone(x),b=done&&all().find(y=>y.id===x.build_id)
 <div class="bw-h"><span class="path">${pathB(x.pfad)}</span>${bwHeart(x,done)}${bwMine(x)||isAdmin?`<button type="button" class="vg-kd bw-d" data-id="${x.id}" title="${esc(T(bwMine(x)?"Delete your wish":"Delete wish (admin)"))}" aria-label="${esc(T("Delete wish"))}">${BIN_SVG}</button>`:""}</div>
 ${x.kommentar?`<p>${esc(x.kommentar)}</p>`:""}
 <span class="small">${T("Wished by {0}",mpN(x.user_id,x.autor))} · ${new Date(x.erstellt_am).toLocaleDateString(LOC,{dateStyle:"medium"})}</span>
-${done?`<a class="bw-ok" href="#build-${esc(b.id)}">✓ ${T("Fulfilled")}: ${esc(b.titel)}</a>`:`${bwClaim(x)}<span class="bw-go">${T("Create build")} →</span>`}</div>`}
+${done?`<a class="bw-ok" href="#build-${esc(b.id)}">✓ ${T("Fulfilled")}: ${esc(b.titel)}</a>`:`${bwClaim(x)}<span class="bw-go">${T(bwMyDraft(x)?"Continue draft":"Create build")} →</span>`}</div>`}
 // Reservieren („Ich baue das“, SQL-Update 42): zeigt anderen, dass jemand den Build schon plant. Fehlt die Spalte, bleibt es aus.
 const bwCm=x=>!!(user&&x.claim_user===user.id);
+// Eigener Entwurf zu diesem Wunsch (claim_build, SQL-Update 49): Klick auf die Karte öffnet ihn statt eines neuen Builds
+const bwMyDraft=x=>bwCm(x)&&x.claim_build&&all().some(b=>b.id===x.claim_build)?x.claim_build:null;
 function bwClaim(x){if(!("claim_user" in x))return"";
- if(!x.claim_user)return `<div class="bw-c"><button type="button" class="btn sm bw-cb" data-cl="${x.id}" data-on="1" title="${esc(T("Reserve this wish so others know you are building it"))}">🔨 ${T("I'll build this")}</button></div>`;
+ if(!x.claim_user)return `<div class="bw-c"><button type="button" class="btn sm bw-cb" data-cl="${x.id}" data-on="1" title="${esc(T("Reserve this wish so others know you are building it"))}">📌 ${T("I'll build this")}</button></div>`;
  const me=bwCm(x),rel=me||isAdmin?`<button type="button" class="btn sm bw-cb" data-cl="${x.id}" data-on="0" title="${esc(T(me?"Release your reservation":"Release reservation (admin)"))}">${T("Release")}</button>`:"";
- return `<div class="bw-c claimed${me?" me":""}"${x.claim_am?` title="${esc(T("since {0}",new Date(x.claim_am).toLocaleDateString(LOC,{dateStyle:"medium"})))}"`:""}><span class="bw-ct">🔨 ${me?T("You are building this"):T("{0} is building this",mpN(x.claim_user,x.claim_name))}</span>${rel}</div>`}
+ return `<div class="bw-c claimed${me?" me":""}"${x.claim_am?` title="${esc(T("since {0}",new Date(x.claim_am).toLocaleDateString(LOC,{dateStyle:"medium"})))}"`:""}><span class="bw-ct">${x.claim_build?`🔨 ${me?T("You are building this"):T("{0} is building this",mpN(x.claim_user,x.claim_name))}`:`📌 ${me?T("Claimed by you"):T("Claimed by {0}",mpN(x.claim_user,x.claim_name))}`}</span>${rel}</div>`}
 function bwDraw(){const w=$("bw");if(!w||!bwData)return;
  const open=bwData.filter(x=>!bwDone(x)).sort((a,b)=>bwHn(b.id)-bwHn(a.id)||new Date(b.erstellt_am)-new Date(a.erstellt_am)),done=bwData.filter(bwDone);
  w.innerHTML=`<div class="bw-top"><p class="meta">${T("Missing a build? Wish for one. Click a wish to create the build for it.")}${bwHz?" "+T("Want one too? Click the heart, the most wanted are on top."):""}</p></div>
@@ -76,6 +78,7 @@ function bwOpenForm(){bwForm=true;favTab=false;wishTab=true;sessionStorage.setIt
 $("bw-add").addEventListener("click",bwOpenForm);
 // Wunsch → neues Build-Formular (Pfad über die zwei Waffen des Pfads vorbelegt)
 function bwStart(id){const x=bwData?.find(y=>y.id===id);if(!x)return;
+ const d=bwMyDraft(x);if(d){location.hash="build-"+d;return}
  editId=null;formFor=undefined;location.hash="neu";bwFor={...x,filled:false}}
 function bwPrefill(){const n=$("n-bw");if(!n)return;
  if(!bwFor||editId){n.classList.add("hide");n.innerHTML="";return}
@@ -88,3 +91,14 @@ async function bwFulfill(bid){const x=bwFor;bwFor=null;if(!x)return;
  if(error){console.warn("build_wuensche:",error.message);return}
  const y=bwData?.find(z=>z.id===x.id);if(y)y.build_id=bid}
 setInterval(()=>{if(!document.hidden&&user&&member)bwLoad(true).then(()=>{if(wishTab&&!$("v-builds").classList.contains("hide")&&!bwForm)bwDraw()})},180000);
+// Entwurf aus einem Wunsch gespeichert: Wunsch reservieren + Entwurf merken („X is building“). Fehler (z. B. schon von anderen reserviert) nur in der Konsole.
+async function bwDraft(bid){const x=bwFor;bwFor=null;if(!x||!sb)return;
+ const {data,error}=await sb.rpc("wunsch_entwurf",{p_id:x.id,p_build:bid});
+ if(error){console.warn("wunsch_entwurf:",error.message);return}
+ const y=bwData?.find(z=>z.id===x.id);if(y&&data)Object.assign(y,data)}
+// Entwurf veröffentlicht: verknüpften offenen Wunsch erfüllen
+async function bwPublished(bid){if(!sb||!user||!member)return;await bwLoad(true);
+ const x=bwData?.find(z=>z.claim_build===bid&&!z.build_id);if(!x)return;
+ const {error}=await sb.from("build_wuensche").update({build_id:bid}).eq("id",x.id);
+ if(error){console.warn("build_wuensche:",error.message);return}
+ x.build_id=bid}
