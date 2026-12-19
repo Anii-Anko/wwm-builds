@@ -1,5 +1,5 @@
 // raids.js: Reiter „Raids“ (#raids). Wochenplan für 10er-Raids und Raid-Guides pro Boss (SQL-Update 41).
-// Tabellen: raids (Boss, Termin, Notiz, slots = [{r:"tank|heal|dps",b:build-id|null}]), raid_anmeldungen (Kandidaten, slot = fester Platz),
+// Tabellen: raids (Boss, Termin, Notiz, slots = [{r:"tank|heal|dps"}]), raid_anmeldungen (Kandidaten mit Rolle und Martial Path, slot = fester Platz),
 // raid_rollen (allgemeine Rollen je Mitglied, Einstellungen → Raid-Rollen), raid_guides (Video + Text als Markdown), raid_guide_kommentare.
 // Planen, Plätze vergeben und Guides schreiben dürfen nur Raid-Planer (Admins + Tabelle raid_planer, RPC ist_raid_planer). Eintragen dürfen alle Mitglieder.
 // Ansichten: #raids (Termine), #raids/raid/<id> (Termin anspringen), #raids/neu, #raids/bearbeiten/<id>,
@@ -11,7 +11,6 @@ const rdRN=r=>T((RD_ROLES.find(x=>x[0]===r)||[,r])[1]);
 const rdRI=r=>(RD_ROLES.find(x=>x[0]===r)||[,,""])[2];
 const rdNorm=s=>String(s||"").trim().toLowerCase();
 const rdGuideFor=boss=>rdGuides.find(g=>rdNorm(g.boss)===rdNorm(boss))||null;
-const rdBuild=id=>id?all().find(b=>b.id===id):null;
 const rdName=id=>{const m=mpGet(id);if(m)return m.name;const a=rdAnm.find(x=>x.user_id===id);return a?a.name:"?"};
 const rdWhen=d=>new Date(d).toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"})+" · "+new Date(d).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"});
 const rdPast=r=>new Date(r.termin).getTime()<Date.now()-6*36e5;
@@ -57,6 +56,9 @@ function rdDraw(){rdTabs();rdForm=false;const s=rdSub,B=$("rd-body"),top=$("rd-t
  if(s==="guides"){rdGuideList();return}
  rdPlan();m=/^raid\/(\d+)$/.exec(s);if(m)setTimeout(()=>{const c=$("rd-"+m[1]);if(c){c.scrollIntoView({block:"start"});c.classList.add("rd-hl")}},0)}
 // ===== Wochenplan =====
+// Path einer Anmeldung (SQL-Update 45) und eigener gespeicherter Path (erster aus den Raid-Rollen, optional für eine Rolle)
+const rdPP=a=>a&&a.pfad?`<span class="rd-pp">${esc(GT(a.pfad))}</span>`:"";
+const rdMyPath=k=>{const e=(rdRollen.get(user.id)||[]).filter(x=>x.p&&(!k||x.r===k));return e.length?e[0].p:""};
 function rdPlan(){const B=$("rd-body"),up=rdRaids.filter(r=>!rdPast(r)),past=rdRaids.filter(rdPast).reverse().slice(0,20);
  const my=rdRollen.get(user.id)||[];
  B.innerHTML=`<p class="meta rd-intro">${T("Weekly 10-player raids. Sign up for a role, the planners pick who is in.")}</p>
@@ -66,17 +68,17 @@ ${past.length?`<details class="rd-past"><summary>${T("Past raids ({0})",past.len
  mpFill()}
 function rdCard(r){const st=rdState(r),g=rdGuideFor(r.boss),me=user.id,past=rdPast(r),mine=st.A.filter(x=>x.user_id===me),fixedMe=st.S.find(s=>s.a&&s.a.user_id===me);
  const slotH=RD_ROLES.map(([k,l,ic])=>{const ss=st.S.filter(s=>s.r===k);if(!ss.length)return "";
-  return `<div class="rd-grp rd-${k}"><div class="rd-gh"><span aria-hidden="true">${ic}</span><b>${esc(T(l))}</b><span class="small">${ss.filter(s=>s.a).length}/${ss.length}</span></div><div class="rd-sl">${ss.map(s=>{const b=rdBuild(s.b);
-   return `<div class="rd-s${s.a?" on":""}${s.a&&s.a.user_id===me?" me":""}">${s.a?`<span class="rd-sn">${mpN(s.a.user_id,s.a.name)}</span>`:`<span class="rd-sn free">${T("open")}</span>`}${b?`<a class="rd-sb" href="#build-${esc(b.id)}" title="${esc(T("Recommended build"))}">${esc(b.titel)}</a>`:""}${rdPlaner&&s.a&&!past?`<button type="button" class="rd-x" data-un="${s.a.id}" title="${esc(T("Back to candidates"))}" aria-label="${esc(T("Back to candidates"))}">×</button>`:""}</div>`}).join("")}</div></div>`}).join("");
+  return `<div class="rd-grp rd-${k}"><div class="rd-gh"><span aria-hidden="true">${ic}</span><b>${esc(T(l))}</b><span class="small">${ss.filter(s=>s.a).length}/${ss.length}</span></div><div class="rd-sl">${ss.map(s=>{
+   return `<div class="rd-s${s.a?" on":""}${s.a&&s.a.user_id===me?" me":""}">${s.a?`<span class="rd-sn">${mpN(s.a.user_id,s.a.name)}</span>`:`<span class="rd-sn free">${T("open")}</span>`}${s.a?rdPP(s.a):""}${rdPlaner&&s.a&&!past?`<button type="button" class="rd-x" data-un="${s.a.id}" title="${esc(T("Back to candidates"))}" aria-label="${esc(T("Back to candidates"))}">×</button>`:""}</div>`}).join("")}</div></div>`}).join("");
  // Kandidaten (eingetragen, aber nicht fest)
  const candH=RD_ROLES.map(([k,l,ic])=>{const c=st.cand[k].filter(x=>!st.fixed.has(x.user_id)||rdPlaner);if(!c.length)return "";
-  return `<div class="rd-cr"><span class="rd-cl"><span aria-hidden="true">${ic}</span>${esc(T(l))}</span>${c.map(x=>`<span class="rd-ca${x.user_id===me?" me":""}${st.fixed.has(x.user_id)?" fx":""}">${mpN(x.user_id,x.name)}${rdPlaner&&!past&&!st.fixed.has(x.user_id)?`<button type="button" class="rd-pk" data-pick="${x.id}" title="${esc(T("Put in a fixed slot"))}">${T("+ Slot")}</button>`:""}${rdPlaner&&!past&&x.user_id!==me?`<button type="button" class="rd-x" data-del="${x.id}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))}">×</button>`:""}</span>`).join("")}</div>`}).join("");
+  return `<div class="rd-cr"><span class="rd-cl"><span aria-hidden="true">${ic}</span>${esc(T(l))}</span>${c.map(x=>`<span class="rd-ca${x.user_id===me?" me":""}${st.fixed.has(x.user_id)?" fx":""}">${mpN(x.user_id,x.name)}${rdPP(x)}${rdPlaner&&!past&&!st.fixed.has(x.user_id)?`<button type="button" class="rd-pk" data-pick="${x.id}" title="${esc(T("Put in a fixed slot"))}">${T("+ Slot")}</button>`:""}${rdPlaner&&!past&&x.user_id!==me?`<button type="button" class="rd-x" data-del="${x.id}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))}">×</button>`:""}</span>`).join("")}</div>`}).join("");
  // Vorschläge für Planer: Mitglieder mit passender allgemeiner Rolle, die noch nicht eingetragen sind
  let sugH="";if(rdPlaner&&!past&&st.miss.length){const inR=new Set(st.A.map(x=>x.user_id));
   sugH=st.miss.map(([k])=>{const u=[...rdRollen].filter(([id,ro])=>ro.some(x=>x.r===k)&&!inR.has(id)).map(([id])=>id);if(!u.length)return "";
    return `<div class="rd-cr"><span class="rd-cl"><span aria-hidden="true">${rdRI(k)}</span>${esc(rdRN(k))}</span>${u.map(id=>`<span class="rd-ca sug">${mpN(id,rdName(id))}${rdPathsOf(id,k)}<button type="button" class="rd-pk" data-sug="${esc(id)}|${k}" title="${esc(T("Put in a fixed slot"))}">${T("+ Slot")}</button></span>`).join("")}</div>`}).join("")}
  // Eigene Anmeldung
- const meH=past?"":`<div class="rd-me"><span class="small">${fixedMe?T("You are in as {0}.",rdRN(fixedMe.r)):mine.length?T("You signed up. The planners decide."):T("Sign up as:")}</span>${RD_ROLES.filter(([k])=>st.S.some(s=>s.r===k)).map(([k,l,ic])=>{const on=mine.some(x=>x.rolle===k);
+ const meH=past?"":`<div class="rd-me"><span class="small">${fixedMe?T("You are in as {0}.",rdRN(fixedMe.r)):mine.length?T("You signed up. The planners decide."):T("Sign up as:")}</span>${mine.length?"":`<select class="rd-psel" data-psel aria-label="${esc(T("Martial Path"))}"><option value="">${T("Choose path …")}</option>${PATHS.map(p=>opt(p,p,p===rdMyPath())).join("")}</select>`}${RD_ROLES.filter(([k])=>st.S.some(s=>s.r===k)).map(([k,l,ic])=>{const on=mine.some(x=>x.rolle===k);
   return `<button type="button" class="btn sm rd-role${on?" on":""}" data-role="${k}" aria-pressed="${on}" title="${esc(on?T("Sign out as {0}",T(l)):T("Sign up as {0}",T(l)))}"><span aria-hidden="true">${ic}</span>${esc(T(l))}${on?" ✓":""}</button>`}).join("")}</div>`;
  return `<article class="card rd-c${past?" past":""}" id="rd-${r.id}" data-raid="${r.id}">
 <div class="rd-hd"><div><h2>${esc(r.boss)}</h2><p class="meta rd-when"><time datetime="${esc(r.termin)}">${esc(rdWhen(r.termin))}</time>${g?` · <a href="#raids/guide/${g.id}">📖 ${T("Raid guide")}</a>`:""}</p></div>
@@ -102,20 +104,13 @@ function rdRaidForm(id){const r=id?rdRaids.find(x=>x.id===id):null;
 <div class="two"><div><label for="rd-boss">${T("Boss")}</label><input id="rd-boss" maxlength="80" required list="rd-bl" value="${esc(r?r.boss:last?last.boss:"")}" placeholder="${esc(T("Name of the boss"))}"><datalist id="rd-bl">${bosses.map(b=>`<option value="${esc(b)}">`).join("")}</datalist><p class="small" id="rd-gh"></p></div>
 <div><label for="rd-dt">${T("Date and time")}</label><input id="rd-dt" type="datetime-local" required value="${rdLocal(d)}"><p class="small">${T("In your time zone. Everyone sees it in their own.")}</p></div></div>
 <div><label>${T("Slots (max. {0})",RD_MAX)}</label><div class="rd-cnt">${RD_ROLES.map(([k,l,ic])=>`<label class="rd-n"><span aria-hidden="true">${ic}</span>${esc(T(l))}<input type="number" min="0" max="${RD_MAX}" data-cnt="${k}" value="${cnt(k)}"></label>`).join("")}<span class="small" id="rd-sum"></span></div></div>
-<div><label>${T("Recommended build per slot (optional)")}</label><div id="rd-sr" class="rd-sr" data-old="${esc(JSON.stringify(S||[]))}"></div></div>
 <div><label for="rd-nz">${T("Note (optional)")}</label><textarea id="rd-nz" rows="2" maxlength="1000" placeholder="${esc(T("e.g. meeting point, voice channel, food buffs"))}">${esc(r?r.notiz:"")}</textarea></div>
 <div class="row"><button class="pri" type="submit" id="rd-s">${r?T("Save"):T("Plan raid")}</button><a class="btn" href="#raids${r?"/raid/"+r.id:""}">${T("Cancel")}</a><span class="small" id="rd-fm" aria-live="polite"></span></div></form>`}
 // Zeilen je Slot mit Build-Auswahl; vorhandene Auswahl bleibt beim Ändern der Anzahl erhalten (je Rolle der n-te Slot)
-function rdSlotRows(){const box=$("rd-sr");if(!box)return;
- const cur={};box.querySelectorAll("[data-sb]").forEach(s=>{const [k,i]=s.dataset.sb.split("|");(cur[k]=cur[k]||[])[+i]=s.value});
- if(!box.dataset.init){box.dataset.init=1;const old=JSON.parse(box.dataset.old||"[]");old.forEach(s=>{(cur[s.r]=cur[s.r]||[]).push(s.b||"")})}
- const opts=all().filter(b=>!b.entwurf).sort((a,b)=>a.titel.localeCompare(b.titel));
- let h="",tot=0;RD_ROLES.forEach(([k,l,ic])=>{const n=Math.max(0,Math.min(RD_MAX,+(document.querySelector(`[data-cnt="${k}"]`)?.value)||0));tot+=n;
-  for(let i=0;i<n;i++){const v=(cur[k]||[])[i]||"";h+=`<div class="rd-srow rd-${k}"><span><span aria-hidden="true">${ic}</span>${esc(T(l))} ${i+1}</span><select data-sb="${k}|${i}" aria-label="${esc(T(l)+" "+(i+1))}"><option value="">${T("No build")}</option>${opts.map(b=>`<option value="${esc(b.id)}"${b.id===v?" selected":""}>${esc(b.titel)}${b.quelle==="import"?"":" · "+esc(b.autor)}</option>`).join("")}</select></div>`}});
- box.innerHTML=h||`<p class="small">${T("No slots yet.")}</p>`;
- const sum=$("rd-sum");sum.textContent=T("{0} of {1}",tot,RD_MAX);sum.classList.toggle("err",tot>RD_MAX||tot<1);rdBossHint()}
+function rdSlotRows(){const sum=$("rd-sum");if(!sum)return;let tot=0;RD_ROLES.forEach(([k])=>{tot+=Math.max(0,Math.min(RD_MAX,+(document.querySelector(`[data-cnt="${k}"]`)?.value)||0))});
+ sum.textContent=T("{0} of {1}",tot,RD_MAX);sum.classList.toggle("err",tot>RD_MAX||tot<1);rdBossHint()}
 function rdBossHint(){const el=$("rd-gh");if(!el)return;const g=rdGuideFor($("rd-boss").value);el.innerHTML=g?T("Guide found, it will be linked: {0}",`<a href="#raids/guide/${g.id}">${esc(g.boss)}</a>`):$("rd-boss").value.trim()?T("No guide for this boss yet. As soon as one exists, it is linked automatically."):""}
-function rdSlotsFromForm(){const S=[];RD_ROLES.forEach(([k])=>{document.querySelectorAll(`[data-sb^="${k}|"]`).forEach(s=>S.push({r:k,b:s.value||null}))});return S}
+function rdSlotsFromForm(){const S=[];RD_ROLES.forEach(([k])=>{const n=Math.max(0,Math.min(RD_MAX,+(document.querySelector(`[data-cnt="${k}"]`)?.value)||0));for(let i=0;i<n;i++)S.push({r:k})});return S}
 async function rdSaveRaid(f){const id=+f.dataset.id||null,boss=$("rd-boss").value.trim(),dt=$("rd-dt").value,notiz=$("rd-nz").value.trim(),slots=rdSlotsFromForm(),m=$("rd-fm");
  if(!boss){$("rd-boss").focus();return}if(!dt){$("rd-dt").focus();return}
  if(slots.length<1||slots.length>RD_MAX){m.textContent=T("Between 1 and {0} slots, please.",RD_MAX);return}
@@ -138,7 +133,10 @@ async function rdClick(e){const t=e.target.closest("button");if(!t||!$("v-raids"
  const run=async(p,okMsg)=>{t.disabled=true;const {error}=await p;t.disabled=false;if(error){rdMsg(T("That did not work: ")+error.message);return false}await rdLoad(true);rdRedraw();if(okMsg)rdMsg(okMsg);return true};
  if(t.dataset.role&&r){const k=t.dataset.role,mine=rdAnm.find(x=>x.raid_id===rid&&x.user_id===user.id&&x.rolle===k);
   if(mine)return run(sb.from("raid_anmeldungen").delete().eq("id",mine.id),T("Signed out as {0}.",rdRN(k)));
-  return run(sb.from("raid_anmeldungen").insert({raid_id:rid,user_id:user.id,rolle:k}),T("Signed up as {0}.",rdRN(k)))}
+  // Path: Auswahl am Raid, sonst der erste gespeicherte Path für diese Rolle (Einstellungen → Raid-Rollen)
+  const pfad=card.querySelector("[data-psel]")?.value||rdMyPath(k);
+  if(!pfad){rdMsg(T("Please choose your Martial Path first."));card.querySelector("[data-psel]")?.focus();return}
+  return run(sb.from("raid_anmeldungen").insert({raid_id:rid,user_id:user.id,rolle:k,pfad}),T("Signed up as {0}.",rdRN(k)))}
  if(t.dataset.pick&&r){const a=rdAnm.find(x=>x.id===+t.dataset.pick);if(!a)return;const st=rdState(r),fr=st.S.find(s=>s.r===a.rolle&&!s.a);
   if(!fr){rdMsg(T("No open {0} slot left.",rdRN(a.rolle)));return}
   return run(sb.from("raid_anmeldungen").update({slot:fr.i}).eq("id",a.id),T("{0} is in as {1}.",a.name,rdRN(a.rolle)))}

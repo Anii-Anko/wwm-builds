@@ -348,3 +348,9 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .trtabs{margin:4px 0 14px}
 #fsave-d{min-height:34px;padding:4px 12px;font-size:14px;margin-right:8px}
 @media print{#fsave-d{display:none}}
+.rd-psel{width:auto;min-height:34px;padding:4px 30px 4px 10px;font-size:13.5px}
+/* Tank und Heal sind meist 1–2 Plätze: schmale Spalten, nicht gestreckt; DPS breiter mit zwei Spalten */
+.rd-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);align-items:start}
+.rd-grp.rd-dps .rd-sl{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.rd-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rd-grp.rd-dps{grid-column:1/-1}}
+@media(max-width:600px){.rd-grid{grid-template-columns:minmax(0,1fr)}.rd-grp.rd-dps .rd-sl{grid-template-columns:minmax(0,1fr)}}
