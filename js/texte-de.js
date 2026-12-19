@@ -61,3 +61,4 @@ Object.assign(I18N_DE,{"My drafts":"Meine Entwürfe","No drafts":"Keine Entwürf
 Object.assign(I18N_DE,{"Delete entry (admin)":"Eintrag löschen (Admin)","Click again to delete":"Zum Löschen nochmal klicken"});
 Object.assign(I18N_DE,{"Rotation level":"Rotations-Stufe","Optional: mark as Basic or Advanced rotation. Click again to remove.":"Optional: als Basic- oder Advanced-Rotation markieren. Nochmal klicken entfernt die Markierung."});
 Object.assign(I18N_DE,{"Claimed by you":"Von dir reserviert","Claimed by {0}":"Reserviert von {0}","Continue draft":"Entwurf weiterbearbeiten"});
+Object.assign(I18N_DE,{"Repeated {0} times":"{0}-mal wiederholt","Number of repetitions":"Anzahl Wiederholungen","Remove one repetition":"Eine Wiederholung entfernen"});
