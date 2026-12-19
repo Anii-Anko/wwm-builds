@@ -276,6 +276,22 @@ a.card.vg-t.nw{border-color:color-mix(in srgb,var(--hot) 45%,var(--line))}
 .mp-op{margin-top:10px}.mp-op summary{cursor:pointer;font-size:13px;color:var(--mute)}.mp-op .mp-al{margin-top:8px}
 .mp-bl{margin:0;padding-left:18px;font-size:14px}.mp-bl li{margin:2px 0}
 .mp-th{margin:16px 0 0;text-align:center}
+/* News (neuigkeiten.js) */
+.nw-f{flex-wrap:wrap;margin:0 0 14px}
+.nw-list{display:grid;gap:6px;max-width:900px}
+.nw-d{margin:14px 0 2px;font-size:14px;color:var(--mute);font-weight:600;text-transform:none;letter-spacing:0}
+.nw-d:first-child{margin-top:0}
+.nw-i{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:9px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card)}
+.nw-i.nw-new{border-color:color-mix(in srgb,var(--hot) 45%,transparent);box-shadow:inset 3px 0 0 var(--hot)}
+.nw-tag{min-width:72px;text-align:center;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:9px;margin-top:1px;background:color-mix(in srgb,var(--nc,var(--acc)) 16%,transparent);color:var(--nc,var(--acc))}
+.nw-build{--nc:var(--acc)}.nw-feedback{--nc:var(--hot)}.nw-video{--nc:var(--acc2t,var(--acc2))}.nw-wunsch{--nc:var(--warnt)}.nw-kommentar{--nc:var(--mute)}.nw-seite{--nc:var(--ok)}
+.nw-b{min-width:0;line-height:1.45;overflow-wrap:anywhere}
+.nw-s{margin:3px 0 0;color:var(--mute);font-size:13.5px}
+.nw-p{font-size:13px;color:var(--mute)}
+.nw-i time{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw-st{font-weight:700}.nw-st-erledigt{color:var(--ok)}.nw-st-in-Arbeit{color:var(--acc)}
+.nw-more{margin-top:8px;justify-self:start}
+@media (max-width:600px){.nw-i{grid-template-columns:1fr auto}.nw-tag{grid-column:1;justify-self:start;min-width:0}.nw-i time{grid-column:2;grid-row:1}.nw-b{grid-column:1/-1}}
 /* Mini-Profile: angezeigtes Abzeichen wählen (eigenes Profil) */
 .mp-a.pk{cursor:pointer}.mp-a.pk:hover,.mp-a.pk:focus-visible{outline:none;border-color:var(--acc)}
 .mp-a.sel{border-width:2px;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
