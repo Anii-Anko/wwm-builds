@@ -32,9 +32,8 @@ async function rdLoad(force){if(!sb||!user||!member)return;if(rdRaids&&!force&&D
 function rdState(r){const S=(r.slots||[]).map((s,i)=>({...s,i,a:null})),A=rdAnm.filter(x=>x.raid_id===r.id);
  A.forEach(x=>{if(x.slot!=null&&S[x.slot]&&S[x.slot].r===x.rolle&&!S[x.slot].a)S[x.slot].a=x});
  const fixed=new Set(S.filter(s=>s.a).map(s=>s.a.user_id));
- const cand={};RD_ROLES.forEach(([k])=>{cand[k]=A.filter(x=>x.rolle===k&&!(x.slot!=null&&S[x.slot]?.a===x))});
  const miss=RD_ROLES.map(([k])=>[k,S.filter(s=>s.r===k&&!s.a).length]).filter(x=>x[1]);
- return {S,A,fixed,cand,miss,n:S.filter(s=>s.a).length}}
+ return {S,A,fixed,miss,n:S.filter(s=>s.a).length}}
 function rdFillTxt(st){if(!st.miss.length)return T("Full");
  return T("missing: {0}",st.miss.map(([k,n])=>n+" "+rdRN(k)).join(", "))}
 function rdMsg(t){const el=$("rd-msg");if(el)el.textContent=t}
@@ -70,7 +69,7 @@ const rdPickH=(k,rid)=>{const v=(rdAnm.find(a=>a.raid_id===rid&&a.user_id===user
 const rdMyPath=k=>{const e=(rdRollen.get(user.id)||[]).filter(x=>x.p&&(!k||x.r===k));return e.length?e[0].p:""};
 function rdPlan(){const B=$("rd-body"),up=rdRaids.filter(r=>!rdPast(r)),past=rdRaids.filter(rdPast).reverse().slice(0,20);
  const my=rdRollen.get(user.id)||[];
- B.innerHTML=`<p class="meta rd-intro">${T("Weekly 10-player raids. Sign up for a role, the planners pick who is in.")}</p>
+ B.innerHTML=`<p class="meta rd-intro">${T("Weekly 10-player raids. Click an open slot, choose your path, and you are in.")}</p>
 ${my.length?"":`<p class="hint rd-hint">${T("Tip: in {0} you can say which roles you can play in general. Planners then see you as a suggestion for open slots.",`<a href="#einstellungen/raids">${T("Settings → Raid roles")}</a>`)}</p>`}
 ${up.length?up.map(rdCard).join(""):`<div class="card empty"><p class="meta">${T("No raid planned yet.")}</p>${rdPlaner?`<a class="btn pri" href="#raids/neu">${T("+ Plan raid")}</a>`:""}</div>`}
 ${past.length?`<details class="rd-past"><summary>${T("Past raids ({0})",past.length)}</summary>${past.map(rdCard).join("")}</details>`:""}`;
@@ -80,25 +79,20 @@ function rdCard(r){const st=rdState(r),g=rdGuideFor(r.boss),me=user.id,past=rdPa
   return `<div class="rd-grp rd-${k}"><div class="rd-gh"><span aria-hidden="true">${ic}</span><b>${esc(T(l))}</b><span class="small">${ss.filter(s=>s.a).length}/${ss.length}</span></div><div class="rd-sl">${ss.map(s=>{
    if(!s.a&&!past&&rdPick===r.id+"|"+s.i)return `<div class="rd-s rd-pick">${rdPickH(s.r,r.id)}</div>`;
    if(!s.a&&!past)return `<button type="button" class="rd-s rd-open" data-slot="${s.i}" title="${esc(T("Sign up as {0}",rdRN(s.r)))}"><span class="rd-sn free">${T("open")}</span><span class="rd-add">+ ${T("Sign up")}</span></button>`;
-   return `<div class="rd-s${s.a?" on":""}${s.a&&s.a.user_id===me?" me":""}">${s.a?`<span class="rd-sn">${mpN(s.a.user_id,s.a.name)}</span>`:`<span class="rd-sn free">${T("open")}</span>`}${s.a?rdPP(s.a):""}${rdPlaner&&s.a&&!past?`<button type="button" class="rd-x" data-un="${s.a.id}" title="${esc(T("Back to candidates"))}" aria-label="${esc(T("Back to candidates"))}">×</button>`:""}</div>`}).join("")}</div></div>`}).join("");
- // Kandidaten (eingetragen, aber nicht fest)
- const candH=RD_ROLES.map(([k,l,ic])=>{const c=st.cand[k].filter(x=>!st.fixed.has(x.user_id)||rdPlaner);if(!c.length)return "";
-  return `<div class="rd-cr"><span class="rd-cl"><span aria-hidden="true">${ic}</span>${esc(T(l))}</span>${c.map(x=>`<span class="rd-ca${x.user_id===me?" me":""}${st.fixed.has(x.user_id)?" fx":""}">${mpN(x.user_id,x.name)}${rdPP(x)}${rdPlaner&&!past&&!st.fixed.has(x.user_id)?`<button type="button" class="rd-pk" data-pick="${x.id}" title="${esc(T("Put in a fixed slot"))}">${T("+ Slot")}</button>`:""}${rdPlaner&&!past&&x.user_id!==me?`<button type="button" class="rd-x" data-del="${x.id}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))}">×</button>`:""}</span>`).join("")}</div>`}).join("");
+   return `<div class="rd-s${s.a?" on":""}${s.a&&s.a.user_id===me?" me":""}">${s.a?`<span class="rd-sn">${mpN(s.a.user_id,s.a.name)}</span>`:`<span class="rd-sn free">${T("open")}</span>`}${s.a?rdPP(s.a):""}${(rdPlaner||s.a&&s.a.user_id===me)&&s.a&&!past?`<button type="button" class="rd-x" data-del="${s.a.id}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))}">×</button>`:""}</div>`}).join("")}</div></div>`}).join("");
  // Vorschläge für Planer: Mitglieder mit passender allgemeiner Rolle, die noch nicht eingetragen sind
  let sugH="";if(rdPlaner&&!past&&st.miss.length){const inR=new Set(st.A.map(x=>x.user_id));
   sugH=st.miss.map(([k])=>{const u=[...rdRollen].filter(([id,ro])=>ro.some(x=>x.r===k)&&!inR.has(id)).map(([id])=>id);if(!u.length)return "";
    return `<div class="rd-cr"><span class="rd-cl"><span aria-hidden="true">${rdRI(k)}</span>${esc(rdRN(k))}</span>${u.map(id=>`<span class="rd-ca sug">${mpN(id,rdName(id))}${rdPathsOf(id,k)}<button type="button" class="rd-pk" data-sug="${esc(id)}|${k}" title="${esc(T("Put in a fixed slot"))}">${T("+ Slot")}</button></span>`).join("")}</div>`}).join("")}
  // Eigene Anmeldung
  // Eigene Anmeldung: Eintragen per Klick auf einen freien Platz; ist eine Rolle voll, als Ersatz. Austragen hier.
- const full=RD_ROLES.filter(([k])=>st.S.some(s=>s.r===k)&&!st.S.some(s=>s.r===k&&!s.a)&&!mine.some(x=>x.rolle===k));
- const resPick=rdPick&&rdPick.startsWith(r.id+"|r")?rdPick.slice(String(r.id).length+2):"";
- const meH=past?"":`<div class="rd-me"><span class="small">${fixedMe?T("You are in as {0}.",rdRN(fixedMe.r)):mine.length?T("You signed up. The planners decide."):T("Click an open slot to sign up.")}</span>${mine.map(x=>`<button type="button" class="btn sm rd-role on" data-role="${x.rolle}" title="${esc(T("Sign out as {0}",rdRN(x.rolle)))}"><span aria-hidden="true">${rdRI(x.rolle)}</span>${esc(rdRN(x.rolle))} · ${T("Sign out")}</button>`).join("")}${resPick?`<span class="rd-s rd-pick">${rdPickH(resPick,r.id)}</span>`:full.map(([k,l,ic])=>`<button type="button" class="btn sm" data-res="${k}" title="${esc(T("All {0} slots are taken. Sign up as a substitute.",T(l)))}"><span aria-hidden="true">${ic}</span>+ ${T("Substitute {0}",T(l))}</button>`).join("")}</div>`;
+ // Eigene Anmeldung: Klick auf einen freien Platz trägt direkt ein, hier nur Hinweis und Austragen
+ const meH=past?"":`<div class="rd-me"><span class="small">${fixedMe?T("You are in as {0}.",rdRN(fixedMe.r)):T("Click an open slot to sign up.")}</span>${mine.map(x=>`<button type="button" class="btn sm rd-role on" data-role="${x.rolle}" title="${esc(T("Sign out as {0}",rdRN(x.rolle)))}"><span aria-hidden="true">${rdRI(x.rolle)}</span>${esc(rdRN(x.rolle))} · ${T("Sign out")}</button>`).join("")}</div>`;
  return `<article class="card rd-c${past?" past":""}" id="rd-${r.id}" data-raid="${r.id}">
 <div class="rd-hd"><div><h2>${esc(r.boss)}</h2><p class="meta rd-when"><time datetime="${esc(r.termin)}">${esc(rdWhen(r.termin))}</time>${g?` · <a href="#raids/guide/${g.id}">📖 ${T("Raid guide")}</a>`:""}</p></div>
 <div class="rd-fill${st.miss.length?"":" full"}" title="${esc(T("Fixed slots"))}"><b>${st.n}/${st.S.length}</b><span>${esc(rdFillTxt(st))}</span></div></div>
 ${r.notiz?`<p class="rd-nz">${esc(r.notiz)}</p>`:""}
 <div class="rd-grid">${slotH}</div>
-${candH?`<div class="rd-cand"><h3>${T("Candidates")}</h3>${candH}</div>`:""}
 ${sugH?`<div class="rd-cand rd-sug"><h3>${T("Suggestions")} <span class="small">${T("can play this role (from their settings)")}</span></h3>${sugH}</div>`:""}
 ${meH}
 ${rdPlaner?`<div class="row rd-act"><a class="btn sm" href="#raids/bearbeiten/${r.id}">${T("Edit")}</a><button type="button" class="btn sm" data-copy="${r.id}">${T("Copy to next week")}</button><button type="button" class="btn sm dng" data-rdel="${r.id}">${T("Delete")}</button></div>`:""}
@@ -132,10 +126,12 @@ async function rdSaveRaid(f){const id=+f.dataset.id||null,boss=$("rd-boss").valu
  if(id){const r=rdRaids.find(x=>x.id===id),old=r?r.slots:[];
   // Feste Plätze mitnehmen: je Rolle der n-te Slot bleibt der n-te Slot
   const map={},nOld={},nNew={},idxNew={};old.forEach((s,i)=>{nOld[s.r]=(nOld[s.r]||0);map[i]=[s.r,nOld[s.r]++]});slots.forEach((s,i)=>{nNew[s.r]=(nNew[s.r]||0);idxNew[s.r+"|"+nNew[s.r]++]=i});
+  // Anmeldungen vorher löschen und mit neuem Platz wieder anlegen (sonst löscht die Datenbank Plätze, die sich verschoben haben)
   const fx=rdAnm.filter(a=>a.raid_id===id&&a.slot!=null);
-  if(fx.length){const {error}=await sb.from("raid_anmeldungen").update({slot:null}).eq("raid_id",id).not("slot","is",null);if(error){$("rd-s").disabled=false;m.textContent=T("Saving failed: ")+error.message;return}}
+  if(fx.length){const {error}=await sb.from("raid_anmeldungen").delete().eq("raid_id",id);if(error){$("rd-s").disabled=false;m.textContent=T("Saving failed: ")+error.message;return}}
   res=await sb.from("raids").update({boss,termin,notiz,slots}).eq("id",id).select().maybeSingle();
-  if(!res.error)for(const a of fx){const o=map[a.slot],ni=o&&o[0]===a.rolle?idxNew[o[0]+"|"+o[1]]:undefined;if(ni!=null)await sb.from("raid_anmeldungen").update({slot:ni}).eq("id",a.id)}}
+  const back=fx.map(a=>{const o=map[a.slot],ni=o&&o[0]===a.rolle?idxNew[o[0]+"|"+o[1]]:undefined;return ni==null?null:{raid_id:id,user_id:a.user_id,rolle:a.rolle,pfad:a.pfad||"",slot:ni}}).filter(Boolean);
+  if(back.length){const {error}=await sb.from("raid_anmeldungen").insert(back);if(error&&!res.error)res={error}}}
  else res=await sb.from("raids").insert({boss,termin,notiz,slots}).select().single();
  $("rd-s").disabled=false;
  if(res.error||!res.data){m.textContent=T("Saving failed: ")+(res.error?.message||T("not allowed"));return}
@@ -146,24 +142,18 @@ async function rdClick(e){const t=e.target.closest("button");if(!t||!$("v-raids"
  const run=async(p,okMsg)=>{t.disabled=true;const {error}=await p;t.disabled=false;if(error){rdMsg(T("That did not work: ")+error.message);return false}await rdLoad(true);rdRedraw();if(okMsg)rdMsg(okMsg);return true};
  if(t.dataset.role&&r){const k=t.dataset.role,mine=rdAnm.find(x=>x.raid_id===rid&&x.user_id===user.id&&x.rolle===k);
   if(mine)return run(sb.from("raid_anmeldungen").delete().eq("id",mine.id),T("Signed out as {0}.",rdRN(k)));return}
- if((t.dataset.slot||t.dataset.res)&&r){rdPick=rid+"|"+(t.dataset.slot||"r"+t.dataset.res);rdRedraw();rdMsg("");$("rd-"+rid)?.querySelector("[data-pp]")?.focus();return}
+ if(t.dataset.slot&&r){rdPick=rid+"|"+t.dataset.slot;rdRedraw();rdMsg("");$("rd-"+rid)?.querySelector("[data-pp]")?.focus();return}
  if(t.dataset.pcan!=null){rdPick=null;rdRedraw();return}
- if(t.dataset.pok!=null&&r&&rdPick&&rdPick.startsWith(rid+"|")){const x=rdPick.slice(String(rid).length+1),res=x[0]==="r",i=res?null:+x,k=res?x.slice(1):r.slots[i]?.r,pfad=t.parentNode.querySelector("[data-pp]")?.value;
+ if(t.dataset.pok!=null&&r&&rdPick&&rdPick.startsWith(rid+"|")){const i=+rdPick.slice(String(rid).length+1),k=r.slots[i]?.r,pfad=t.parentNode.querySelector("[data-pp]")?.value;
   if(!k)return;if(!pfad){rdMsg(T("Please choose your Martial Path first."));t.parentNode.querySelector("[data-pp]")?.focus();return}
-  const row={raid_id:rid,user_id:user.id,rolle:k,pfad};
-  // Schon für diese Rolle eingetragen (Kandidat oder anderer Platz): alte Anmeldung ersetzen (neuer Path, neuer Platz)
-  const old=rdAnm.find(a=>a.raid_id===rid&&a.user_id===user.id&&a.rolle===k);
-  if(old){const {error}=await sb.from("raid_anmeldungen").delete().eq("id",old.id);if(error){rdMsg(T("That did not work: ")+error.message);return}rdAnm=rdAnm.filter(a=>a.id!==old.id)}
-  // Planer tragen sich direkt fest auf den Platz ein (vorher eigenen anderen festen Platz freigeben), alle anderen werden Kandidat
-  if(rdPlaner&&i!=null){row.slot=i;const fx=rdAnm.find(a=>a.raid_id===rid&&a.user_id===user.id&&a.slot!=null);if(fx){const {error}=await sb.from("raid_anmeldungen").update({slot:null}).eq("id",fx.id);if(error){rdMsg(T("That did not work: ")+error.message);return}}}
-  rdPick=null;return run(sb.from("raid_anmeldungen").insert(row),row.slot!=null?T("You are in as {0}.",rdRN(k)):T("Signed up as {0}.",rdRN(k)))}
- if(t.dataset.pick&&r){const a=rdAnm.find(x=>x.id===+t.dataset.pick);if(!a)return;const st=rdState(r),fr=st.S.find(s=>s.r===a.rolle&&!s.a);
-  if(!fr){rdMsg(T("No open {0} slot left.",rdRN(a.rolle)));return}
-  return run(sb.from("raid_anmeldungen").update({slot:fr.i}).eq("id",a.id),T("{0} is in as {1}.",a.name,rdRN(a.rolle)))}
+  // Direkt auf den Platz; eigene andere Anmeldung in diesem Raid (andere Rolle oder anderer Platz) vorher entfernen
+  const row={raid_id:rid,user_id:user.id,rolle:k,pfad,slot:i};
+  for(const o of rdAnm.filter(a=>a.raid_id===rid&&a.user_id===user.id)){const {error}=await sb.from("raid_anmeldungen").delete().eq("id",o.id);if(error){rdMsg(T("That did not work: ")+error.message);return}}
+  rdAnm=rdAnm.filter(a=>!(a.raid_id===rid&&a.user_id===user.id));
+  rdPick=null;return run(sb.from("raid_anmeldungen").insert(row),T("You are in as {0}.",rdRN(k)))}
  if(t.dataset.sug&&r){const [uid,k]=t.dataset.sug.split("|"),st=rdState(r),fr=st.S.find(s=>s.r===k&&!s.a);
   if(!fr){rdMsg(T("No open {0} slot left.",rdRN(k)));return}
-  return run(sb.from("raid_anmeldungen").insert({raid_id:rid,user_id:uid,rolle:k,slot:fr.i}),T("{0} is in as {1}.",rdName(uid),rdRN(k)))}
- if(t.dataset.un)return run(sb.from("raid_anmeldungen").update({slot:null}).eq("id",+t.dataset.un),T("Moved back to candidates."));
+  return run(sb.from("raid_anmeldungen").insert({raid_id:rid,user_id:uid,rolle:k,slot:fr.i,pfad:((rdRollen.get(uid)||[]).find(x=>x.r===k&&x.p)||{}).p||""}),T("{0} is in as {1}.",rdName(uid),rdRN(k)))}
  if(t.dataset.del){if(!t.classList.contains("arm")){t.classList.add("arm");rdMsg(T("Click × again to remove."));return}
   return run(sb.from("raid_anmeldungen").delete().eq("id",+t.dataset.del),T("Removed."))}
  if(t.dataset.copy&&r){const termin=new Date(new Date(r.termin).getTime()+7*864e5).toISOString();t.disabled=true;
