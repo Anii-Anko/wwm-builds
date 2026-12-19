@@ -66,7 +66,7 @@ function rdDraw(){rdTabs();rdForm=false;const s=rdSub,B=$("rd-body"),top=$("rd-t
 const rdPP=a=>a&&a.pfad?`<span class="rd-pp">${esc(GT(a.pfad))}</span>`:"";
 // Offene Path-Auswahl: "<raid-id>|<slot>" (Klick auf freien Platz) oder "<raid-id>|r<rolle>" (als Ersatz, wenn die Rolle voll ist)
 let rdPick=null;
-const rdPickH=k=>{const v=rdMyPath(k)||rdMyPath();return `<select data-pp aria-label="${esc(T("Martial Path")+" ("+rdRN(k)+")")}"><option value="">${T("Choose path …")}</option>${PATHS.map(p=>opt(p,p,p===v)).join("")}</select><button type="button" class="btn sm pri" data-pok>${T("Sign up")}</button><button type="button" class="rd-x" data-pcan title="${esc(T("Cancel"))}" aria-label="${esc(T("Cancel"))}">×</button>`};
+const rdPickH=(k,rid)=>{const v=(rdAnm.find(a=>a.raid_id===rid&&a.user_id===user.id&&a.rolle===k)||{}).pfad||rdMyPath(k)||rdMyPath();return `<select data-pp aria-label="${esc(T("Martial Path")+" ("+rdRN(k)+")")}"><option value="">${T("Choose path …")}</option>${PATHS.map(p=>opt(p,p,p===v)).join("")}</select><button type="button" class="btn sm pri" data-pok>${T("Sign up")}</button><button type="button" class="rd-x" data-pcan title="${esc(T("Cancel"))}" aria-label="${esc(T("Cancel"))}">×</button>`};
 const rdMyPath=k=>{const e=(rdRollen.get(user.id)||[]).filter(x=>x.p&&(!k||x.r===k));return e.length?e[0].p:""};
 function rdPlan(){const B=$("rd-body"),up=rdRaids.filter(r=>!rdPast(r)),past=rdRaids.filter(rdPast).reverse().slice(0,20);
  const my=rdRollen.get(user.id)||[];
@@ -78,8 +78,8 @@ ${past.length?`<details class="rd-past"><summary>${T("Past raids ({0})",past.len
 function rdCard(r){const st=rdState(r),g=rdGuideFor(r.boss),me=user.id,past=rdPast(r),mine=st.A.filter(x=>x.user_id===me),fixedMe=st.S.find(s=>s.a&&s.a.user_id===me);
  const slotH=RD_ROLES.map(([k,l,ic])=>{const ss=st.S.filter(s=>s.r===k);if(!ss.length)return "";
   return `<div class="rd-grp rd-${k}"><div class="rd-gh"><span aria-hidden="true">${ic}</span><b>${esc(T(l))}</b><span class="small">${ss.filter(s=>s.a).length}/${ss.length}</span></div><div class="rd-sl">${ss.map(s=>{
-   if(!s.a&&!past&&rdPick===r.id+"|"+s.i)return `<div class="rd-s rd-pick">${rdPickH(s.r)}</div>`;
-   if(!s.a&&!past&&!mine.some(x=>x.rolle===s.r))return `<button type="button" class="rd-s rd-open" data-slot="${s.i}" title="${esc(T("Sign up as {0}",rdRN(s.r)))}"><span class="rd-sn free">${T("open")}</span><span class="rd-add">+ ${T("Sign up")}</span></button>`;
+   if(!s.a&&!past&&rdPick===r.id+"|"+s.i)return `<div class="rd-s rd-pick">${rdPickH(s.r,r.id)}</div>`;
+   if(!s.a&&!past)return `<button type="button" class="rd-s rd-open" data-slot="${s.i}" title="${esc(T("Sign up as {0}",rdRN(s.r)))}"><span class="rd-sn free">${T("open")}</span><span class="rd-add">+ ${T("Sign up")}</span></button>`;
    return `<div class="rd-s${s.a?" on":""}${s.a&&s.a.user_id===me?" me":""}">${s.a?`<span class="rd-sn">${mpN(s.a.user_id,s.a.name)}</span>`:`<span class="rd-sn free">${T("open")}</span>`}${s.a?rdPP(s.a):""}${rdPlaner&&s.a&&!past?`<button type="button" class="rd-x" data-un="${s.a.id}" title="${esc(T("Back to candidates"))}" aria-label="${esc(T("Back to candidates"))}">×</button>`:""}</div>`}).join("")}</div></div>`}).join("");
  // Kandidaten (eingetragen, aber nicht fest)
  const candH=RD_ROLES.map(([k,l,ic])=>{const c=st.cand[k].filter(x=>!st.fixed.has(x.user_id)||rdPlaner);if(!c.length)return "";
@@ -92,7 +92,7 @@ function rdCard(r){const st=rdState(r),g=rdGuideFor(r.boss),me=user.id,past=rdPa
  // Eigene Anmeldung: Eintragen per Klick auf einen freien Platz; ist eine Rolle voll, als Ersatz. Austragen hier.
  const full=RD_ROLES.filter(([k])=>st.S.some(s=>s.r===k)&&!st.S.some(s=>s.r===k&&!s.a)&&!mine.some(x=>x.rolle===k));
  const resPick=rdPick&&rdPick.startsWith(r.id+"|r")?rdPick.slice(String(r.id).length+2):"";
- const meH=past?"":`<div class="rd-me"><span class="small">${fixedMe?T("You are in as {0}.",rdRN(fixedMe.r)):mine.length?T("You signed up. The planners decide."):T("Click an open slot to sign up.")}</span>${mine.map(x=>`<button type="button" class="btn sm rd-role on" data-role="${x.rolle}" title="${esc(T("Sign out as {0}",rdRN(x.rolle)))}"><span aria-hidden="true">${rdRI(x.rolle)}</span>${esc(rdRN(x.rolle))} · ${T("Sign out")}</button>`).join("")}${resPick?`<span class="rd-s rd-pick">${rdPickH(resPick)}</span>`:full.map(([k,l,ic])=>`<button type="button" class="btn sm" data-res="${k}" title="${esc(T("All {0} slots are taken. Sign up as a substitute.",T(l)))}"><span aria-hidden="true">${ic}</span>+ ${T("Substitute {0}",T(l))}</button>`).join("")}</div>`;
+ const meH=past?"":`<div class="rd-me"><span class="small">${fixedMe?T("You are in as {0}.",rdRN(fixedMe.r)):mine.length?T("You signed up. The planners decide."):T("Click an open slot to sign up.")}</span>${mine.map(x=>`<button type="button" class="btn sm rd-role on" data-role="${x.rolle}" title="${esc(T("Sign out as {0}",rdRN(x.rolle)))}"><span aria-hidden="true">${rdRI(x.rolle)}</span>${esc(rdRN(x.rolle))} · ${T("Sign out")}</button>`).join("")}${resPick?`<span class="rd-s rd-pick">${rdPickH(resPick,r.id)}</span>`:full.map(([k,l,ic])=>`<button type="button" class="btn sm" data-res="${k}" title="${esc(T("All {0} slots are taken. Sign up as a substitute.",T(l)))}"><span aria-hidden="true">${ic}</span>+ ${T("Substitute {0}",T(l))}</button>`).join("")}</div>`;
  return `<article class="card rd-c${past?" past":""}" id="rd-${r.id}" data-raid="${r.id}">
 <div class="rd-hd"><div><h2>${esc(r.boss)}</h2><p class="meta rd-when"><time datetime="${esc(r.termin)}">${esc(rdWhen(r.termin))}</time>${g?` · <a href="#raids/guide/${g.id}">📖 ${T("Raid guide")}</a>`:""}</p></div>
 <div class="rd-fill${st.miss.length?"":" full"}" title="${esc(T("Fixed slots"))}"><b>${st.n}/${st.S.length}</b><span>${esc(rdFillTxt(st))}</span></div></div>
@@ -151,6 +151,9 @@ async function rdClick(e){const t=e.target.closest("button");if(!t||!$("v-raids"
  if(t.dataset.pok!=null&&r&&rdPick&&rdPick.startsWith(rid+"|")){const x=rdPick.slice(String(rid).length+1),res=x[0]==="r",i=res?null:+x,k=res?x.slice(1):r.slots[i]?.r,pfad=t.parentNode.querySelector("[data-pp]")?.value;
   if(!k)return;if(!pfad){rdMsg(T("Please choose your Martial Path first."));t.parentNode.querySelector("[data-pp]")?.focus();return}
   const row={raid_id:rid,user_id:user.id,rolle:k,pfad};
+  // Schon für diese Rolle eingetragen (Kandidat oder anderer Platz): alte Anmeldung ersetzen (neuer Path, neuer Platz)
+  const old=rdAnm.find(a=>a.raid_id===rid&&a.user_id===user.id&&a.rolle===k);
+  if(old){const {error}=await sb.from("raid_anmeldungen").delete().eq("id",old.id);if(error){rdMsg(T("That did not work: ")+error.message);return}rdAnm=rdAnm.filter(a=>a.id!==old.id)}
   // Planer tragen sich direkt fest auf den Platz ein (vorher eigenen anderen festen Platz freigeben), alle anderen werden Kandidat
   if(rdPlaner&&i!=null){row.slot=i;const fx=rdAnm.find(a=>a.raid_id===rid&&a.user_id===user.id&&a.slot!=null);if(fx){const {error}=await sb.from("raid_anmeldungen").update({slot:null}).eq("id",fx.id);if(error){rdMsg(T("That did not work: ")+error.message);return}}}
   rdPick=null;return run(sb.from("raid_anmeldungen").insert(row),row.slot!=null?T("You are in as {0}.",rdRN(k)):T("Signed up as {0}.",rdRN(k)))}
