@@ -133,7 +133,17 @@ function vidForm(){const el=$("n-vid"),h=$("n-vid-h"),pv=$("n-vid-p"),raw=el.val
  h.textContent=!raw?T("YouTube, Vimeo, Twitch, Streamable or a video file (.mp4, .webm, .ogg) on your own webspace. Only https links."):bad?T("Invalid link: only https links to YouTube, Vimeo, Twitch, Streamable or video files (.mp4, .webm, .ogg)."):T("Detected: {0}",vidName(v))+(v.start?" · "+T("starts at {0}",Math.floor(v.start/60)+":"+String(v.start%60).padStart(2,"0")):"");
  const key=v?v.url:"";if(pv.dataset.k!==key){pv.dataset.k=key;pv.innerHTML=v?vidBox(v):""}}
 $("n-vid").addEventListener("input",vidForm);
-const rotsHtml=b=>b.rot.length?b.rot.map((r,i)=>`<div class="card rcard" style="margin-bottom:12px"><div class="row rc-h"><h3 style="margin:0">${esc(r.name)}</h3><div class="rc-r"><div class="dkb-slot"></div><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">${T("Practice")}</a></div></div>${i?"":'<div class="dkb-info"></div>'}<div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join(""):`<p class="meta">${T("No rotation entered.")}</p>`;
+// Basic/Advanced: Hat ein Build beide Stufen, schaltet ein Umschalter zwischen ihnen (Rotationen ohne Stufe bleiben immer sichtbar). Auswahl in localStorage "wwm-rlv".
+let rlvSel=localStorage.getItem("wwm-rlv")==="a"?"a":"b";
+const rlvBoth=b=>["b","a"].every(l=>b.rot.some(r=>rlvOf(r)===l));
+const rlvHid=(b,r)=>rlvBoth(b)&&rlvOf(r)&&rlvOf(r)!==rlvSel;
+const rotsHtml=b=>{if(!b.rot.length)return `<p class="meta">${T("No rotation entered.")}</p>`;const fi=Math.max(0,b.rot.findIndex(r=>!rlvHid(b,r)));
+ return (rlvBoth(b)?`<div class="seg rlv-sw" role="group" aria-label="${esc(T("Rotation level"))}">${["b","a"].map(l=>`<button type="button" data-lv="${l}" class="${l===rlvSel?"on":""}" aria-pressed="${l===rlvSel}">${RLV[l]}</button>`).join("")}</div>`:"")+
+ b.rot.map((r,i)=>`<div class="card rcard" data-lv="${rlvOf(r)}" style="margin-bottom:12px"${rlvHid(b,r)?" hidden":""}><div class="row rc-h"><h3 style="margin:0">${esc(r.name)}${rlvB(r)}</h3><div class="rc-r"><div class="dkb-slot"></div><a class="btn pri" href="#trainer" data-tr="${esc(b.id)}|${i}">${T("Practice")}</a></div></div>${i!==fi?"":'<div class="dkb-info"></div>'}<div style="margin-top:14px">${rotView(r.s,b)}</div></div>`).join("")};
+document.addEventListener("click",e=>{const t=e.target.closest(".rlv-sw button[data-lv]");if(!t)return;const box=t.closest("#d-rots");rlvSel=t.dataset.lv;localStorage.setItem("wwm-rlv",rlvSel);
+ box.querySelectorAll(".rlv-sw button").forEach(x=>{const on=x.dataset.lv===rlvSel;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
+ box.querySelectorAll(".rcard").forEach(c=>c.hidden=!!c.dataset.lv&&c.dataset.lv!==rlvSel);
+ const inf=box.querySelector(".dkb-info"),f=box.querySelector(".rcard:not([hidden]) .rc-h");if(inf&&f)f.after(inf)});
 const bindTr=r=>r.querySelectorAll("[data-tr]").forEach(a=>a.addEventListener("click",()=>{pick=a.dataset.tr}));
 function renderDetail(id){
  const [bid,mode]=String(id).split("/");id=bid;

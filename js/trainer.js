@@ -2,7 +2,7 @@
 // Trainer
 let cdU=0,seq=[],pos=0,t0=0,on=false,streak=0,best=null,fails=0,held=null,wheelT=0,raf=0;
 function fillSel(){
- const opts=[],mine=pRots.filter(r=>r.id&&onlySteps(r.s).length).map(r=>["p|"+r.id,r.name]);all().forEach(b=>b.rot.forEach((r,i)=>opts.push([b.id+"|"+i,b.titel+": "+r.name])));
+ const opts=[],mine=pRots.filter(r=>r.id&&onlySteps(r.s).length).map(r=>["p|"+r.id,r.name]);all().forEach(b=>b.rot.forEach((r,i)=>opts.push([b.id+"|"+i,b.titel+": "+r.name+(rlvOf(r)?" ("+RLV[r.lv]+")":"")])));
  const o2=o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`;
  $("tr-sel").innerHTML=(mine.length?`<optgroup label="${esc(T("My rotations (private)"))}">${mine.map(o2).join("")}</optgroup>`:"")+`<optgroup label="Builds">${opts.map(o2).join("")}</optgroup>`;
  opts.push(...mine);
