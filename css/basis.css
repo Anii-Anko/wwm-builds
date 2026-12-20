@@ -372,3 +372,4 @@ a.brand{color:inherit;text-decoration:none;cursor:pointer;border-radius:8px}a.br
 .ausr>summary,#fs-gear summary{cursor:pointer;list-style:none}.ausr>summary h3,#fs-gear summary h3{display:inline}.ausr>summary::before,#fs-gear summary::before{content:"▸ ";color:var(--acc)}.ausr[open]>summary::before,#fs-gear details[open]>summary::before{content:"▾ "}.ausr-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px}.ausr-p h4{text-transform:uppercase;letter-spacing:.06em;font-size:14px}.ausr-at{margin:6px 0 0}.ausr-r{gap:6px;flex-wrap:nowrap}.ausr-r select,.ausr-r .au-an{flex:1 1 auto;min-width:0}.ausr-r .au-w,.ausr-r .au-aw{width:80px;flex:0 0 auto}
 #n-ausr{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .sv-afx .sw-t td.afx{text-align:right;padding-right:12px;color:var(--acc)}
+.sv-att .sw-t td.att-i{width:1%;padding-right:10px;white-space:nowrap}
