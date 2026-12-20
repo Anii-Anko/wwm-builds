@@ -24,7 +24,7 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 | `js/wuensche.js` | Build-Wünsche: Tab „Wünsche“ auf der Builds-Seite (Martial Path + optionaler Kommentar), Klick öffnet das Build-Formular mit passenden Waffen, beim Speichern wird der Wunsch erfüllt. Tabelle `build_wuensche` aus SQL-Update 34/35. Herzchen („Will ich auch“, wie Feedback-Likes, nicht für eigene Wünsche, sortiert offene Wünsche) in `build_wunsch_herzen` aus Update 36. Reservieren („Ich baue das“, Spalten `claim_user`/`claim_name`/`claim_am`, RPC `wunsch_claimen`) aus Update 42. Entwurf zum Wunsch (`claim_build`, RPC `wunsch_entwurf`, „is building“ statt „Claimed“, Veröffentlichen erfüllt) aus Update 49 |
 | `js/cheatsheet.js` | Cheatsheet, Tastenprofil-Auswahl, Bild-Export, alte Teilen-Links |
 | `js/formular.js` | Build-Formular: Inner-Way-Tier, Mystic-Slots, Path |
-| `js/rotation-editor.js` | Rotations-Editor (Aktionsleiste, Abschnitte, Schritte) |
+| `js/rotation-editor.js` | Rotations-Editor (Aktionsleiste, Abschnitte, Schritte). Im Build-Formular Knopf „Duplizieren“ je Rotation (`rotDup`: Kopie einer Basic-Rotation wird Advanced, auch im Namen) |
 | `js/meine-rotationen.js` | Private Rotationen (Reiter „Meine Rotationen“ im Trainer, `#trainer/rotationen`; alter Link `#rotationen` leitet um): Liste, Editor-Kopf, Speichern, In Build übernehmen |
 | `js/formular-sets-stats.js` | Build-Formular: Attunement, Sets, Stats, Breakpoints/Special, empfohlene Belegung, Speichern |
 | `js/einstellungen.js` | Tastenbelegung, Erfassen, Controller, Gamepad, Belegungen anderer |
