@@ -73,6 +73,9 @@ function statFits(n,w){const p=W2P[w]||"",fam=p.split(" - ")[0];
  if(n==="Body"||n==="Max HP")return p==="Stonesplit - Might"||p==="Silkbind - Deluge";
  if(n==="Precision Rate")return p!=="Silkbind - Deluge";
  return true}
+// Waffen-Boost (z. B. Mo Blade DMG Boost) rollt nur auf der passenden Waffe: Hinweis „nur auf <Waffe>“
+const stOnly=(v,b)=>{if(!BOOSTSTAT.has(v))return "";const w=(b.waffen||[]).find(w=>(WBOOST[WEAP[w]?.[0]]||[]).includes(v));return w?`<span class="sto" title="${esc(T("This boost can only roll on this weapon"))}">${esc(T("only on {0}",GT(w)))}</span>`:""};
+const stBadO=(v,b)=>stBad(v,b)||stOnly(v,b);
 const stBad=(v,b)=>{const ws=(b.waffen||[]).filter(w=>W2P[w]);return STATPOOL.includes(v)&&!statOk(v,ws)?`<span class="stx" title="${esc(T("Cannot roll on these weapons or has no effect"))}">${T("doesn’t fit the weapon")}</span>`:""};
 const statWs=()=>[$("n-w1").value,$("n-w2").value].filter(w=>W2P[w]);
 const statOk=(n,ws)=>!ws.length||ws.some(w=>statFits(n,w));
@@ -94,10 +97,10 @@ const normStats=x=>{const u=a=>[...new Set((a||[]).filter(Boolean))];if(Array.is
 // Build-Ansicht: Affixe (ersetzen Good/Avoid) / Substat Breakpoints / Special / Good / Avoid als Spalten nebeneinander (schmal: untereinander); leere Bereiche entfallen. Formular behält Reiter.
 const affSum=st=>(st.affixe||[]).reduce((s,t)=>s+t.x,0);
 const statView=(st,b)=>{const ga=ausrAffixe(b&&b.ausr);if(ga.length)st={...st,affixe:ga};const ro=(b&&b.roll)||{},at=[["wa",ro.waffe],["ruestung",ro.ruestung]].filter(x=>x[1]),hat=at.length;const af=st.affixe||[],hf=af.length,hp=hf?0:st.liste.length,ha=hf?0:st.nicht.length,hb=st.werte.length,hs=st.special.length;if(!hat&&!hf&&!hp&&!ha&&!hb&&!hs)return `<p class="meta">${T("Nothing entered.")}</p>`;const col=(k,n,c,h)=>`<section class="svcol sv-${k}"><h4>${n}${c?` <span class="svc">${c}</span>`:""}</h4>${h}</section>`;
- const pp=`<ul class="stats-l good">${st.liste.map(v=>`<li>${esc(GT(v))}${stBad(v,b)}</li>`).join("")}</ul>`,pa=`<ul class="stats-l nope">${st.nicht.map(v=>`<li>${esc(GT(v))}</li>`).join("")}</ul>`;
- const pb=`<table class="sw-t"><tbody>${st.werte.map(t=>`<tr><td>${esc(GT(t.n))}${stBad(t.n,b)}</td><td>${zielTxt(t)}</td></tr>`).join("")}</tbody></table>`;
- const ps=`<table class="sw-t"><tbody>${st.special.map(t=>`<tr><td><b>${esc(GT(t.n))}</b>${stBad(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
- const pf=`<table class="sw-t"><tbody>${af.map(t=>`<tr><td class="afx">${t.x}×</td><td>${esc(GT(t.n))}${stBad(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
+ const pp=`<ul class="stats-l good">${st.liste.map(v=>`<li>${esc(GT(v))}${stBadO(v,b)}</li>`).join("")}</ul>`,pa=`<ul class="stats-l nope">${st.nicht.map(v=>`<li>${esc(GT(v))}</li>`).join("")}</ul>`;
+ const pb=`<table class="sw-t"><tbody>${st.werte.map(t=>`<tr><td>${esc(GT(t.n))}${stBadO(t.n,b)}</td><td>${zielTxt(t)}</td></tr>`).join("")}</tbody></table>`;
+ const ps=`<table class="sw-t"><tbody>${st.special.map(t=>`<tr><td><b>${esc(GT(t.n))}</b>${stBadO(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
+ const pf=`<table class="sw-t"><tbody>${af.map(t=>`<tr><td class="afx">${t.x}×</td><td>${esc(GT(t.n))}${stBadO(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
  const pat=`<table class="sw-t"><tbody>${at.map(([g,v])=>`<tr><td class="att-i">${GICO[g]}</td><td>${esc(GT(v))}</td></tr>`).join("")}</tbody></table>`;
  const fr=[hat&&"minmax(0,1fr)",hf&&"minmax(0,1fr)",hb&&"minmax(0,1fr)",hp&&"minmax(0,1fr)",ha&&"minmax(0,1fr)",hs&&"minmax(0,1fr)"].filter(Boolean).join(" ");
  return `<div class="svcols" style="--svt:${fr}">${hat?col("att","Attunement","",pat):""}${hf?col("afx",T("Affixes"),T("{0} total",affSum(st)),pf):""}${hb?col("bp","Breakpoints",hb,pb):""}${hs?col("sp","Special",hs,ps):""}${hp?col("good",T("Good"),hp,pp):""}${ha?col("avoid",T("Avoid"),ha,pa):""}</div>`};
