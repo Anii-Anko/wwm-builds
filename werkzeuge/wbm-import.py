@@ -141,6 +141,7 @@ def conv_build(b):
         if it.get('attunement'): x['att']={"n":attName(it['attunement']['key']),"w":fmt(it['attunement']['key'],it['attunement']['value'])}
         ausr.append(x)
     return iw,sets,ausr,t,setup.get('bowRingSet')
+# Nur Pure-Builds übernehmen, keine Mixed-Varianten (Wunsch Nastja, 20.12.)
 CHOICE={
  'bamboocut-draught':('draught-full-max','draught-dummy-1-min-10ms'),
  'bamboocut-dust':('dust-full-min','dust-dummy-1-min'),
@@ -153,7 +154,7 @@ CHOICE={
  'silkbind-jade':('jade-graduate','jade-grounded'),
  'silkbind-wings':('wings-graduate','wings-dummy-1-min-dawnsun'),
  'stonesplit-might':('might-full-max','dummy-1-min'),
- 'stonesplit-strength':('mixed-full-min','mixed-dummy-1-min'),
+ 'stonesplit-strength':('pure-full-min','pure-dummy-1-min'),
 }
 PATHN={norm(p[0]):p[0] for p in G['paths']}
 out=[]
