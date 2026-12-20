@@ -97,7 +97,7 @@ const statView=(st,b)=>{const ga=ausrAffixe(b&&b.ausr);if(ga.length)st={...st,af
  const pp=`<ul class="stats-l good">${st.liste.map(v=>`<li>${esc(GT(v))}${stBad(v,b)}</li>`).join("")}</ul>`,pa=`<ul class="stats-l nope">${st.nicht.map(v=>`<li>${esc(GT(v))}</li>`).join("")}</ul>`;
  const pb=`<table class="sw-t"><tbody>${st.werte.map(t=>`<tr><td>${esc(GT(t.n))}${stBad(t.n,b)}</td><td>${zielTxt(t)}</td></tr>`).join("")}</tbody></table>`;
  const ps=`<table class="sw-t"><tbody>${st.special.map(t=>`<tr><td><b>${esc(GT(t.n))}</b>${stBad(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
- const pf=`<table class="sw-t"><tbody>${af.map(t=>`<tr><td>${esc(GT(t.n))}${stBad(t.n,b)}</td><td class="afx">×${t.x}</td></tr>`).join("")}</tbody></table>`;
+ const pf=`<table class="sw-t"><tbody>${af.map(t=>`<tr><td class="afx">${t.x}×</td><td>${esc(GT(t.n))}${stBad(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
  const fr=[hf&&"minmax(0,1fr)",hb&&"minmax(0,1fr)",hp&&"minmax(0,1fr)",ha&&"minmax(0,1fr)",hs&&"minmax(0,1fr)"].filter(Boolean).join(" ");
  return `<div class="svcols" style="--svt:${fr}">${hf?col("afx",T("Affixes"),T("{0} total",affSum(st)),pf):""}${hb?col("bp","Breakpoints",hb,pb):""}${hs?col("sp","Special",hs,ps):""}${hp?col("good",T("Good"),hp,pp):""}${ha?col("avoid",T("Avoid"),ha,pa):""}</div>`};
 // Reiter-Umschaltung für Stats (Formular)
