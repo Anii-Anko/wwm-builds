@@ -56,6 +56,17 @@ function drawAffixe(){const l=fStats.affixe=fStats.affixe||[],ws=statWs(),sum=l.
  $("n-affixe").querySelector(".sw-add").onclick=()=>{l.push({n:"",x:1});drawAffixe();const x=[...$("n-affixe").querySelectorAll(".sw-n")].pop();x&&x.focus()};
 }
 let fAusr=[];
+// Affix-Varianten im Formular: Affixe + Ausrüstung je Variante; neue Variante startet als Kopie der aktuellen
+let fVar=[{name:"",affixe:[],ausr:[]}],fVi=0;
+function varSync(){fVar[fVi].affixe=fStats.affixe||[];fVar[fVi].ausr=readAusr()}
+function varShow(i){fVi=i;fStats.affixe=fVar[i].affixe;fAusr=fVar[i].ausr;drawAffixe();drawAusr();drawVar()}
+function drawVar(){const mv=fVar.length>1,h=`<div class="vbar-r"><div class="seg vbar-s">${fVar.map((v,i)=>`<button type="button" data-vi="${i}"${i===fVi?' class="on"':""}>${esc(varNm(v,i))}</button>`).join("")}</div>${fVar.length<VARMAX?`<button type="button" class="st-add v-add" title="${esc(T("New variant as a copy of the current one"))}">+ ${T("Variant")}</button>`:""}</div>${mv?`<div class="row vbar-n"><input class="v-name" type="text" maxlength="30" value="${esc(fVar[fVi].name)}" placeholder="${esc(T("Name, e.g. Min or Max"))}" aria-label="${esc(T("Variant name"))}"><button type="button" class="x v-del" aria-label="${esc(T("Remove variant"))}" title="${esc(T("Remove variant"))}">×</button></div>`:""}`;
+ ["n-var","n-var-g"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML=h;
+  el.querySelectorAll("[data-vi]").forEach(b=>b.onclick=()=>{if(+b.dataset.vi===fVi)return;varSync();varShow(+b.dataset.vi)});
+  const a=el.querySelector(".v-add");if(a)a.onclick=()=>{varSync();fVar.push({...JSON.parse(JSON.stringify(fVar[fVi])),name:""});varShow(fVar.length-1);const n=$(id).querySelector(".v-name");n&&n.focus()};
+  const n=el.querySelector(".v-name");if(n)n.oninput=e=>{fVar[fVi].name=e.target.value;document.querySelectorAll(".vbar-s [data-vi=\""+fVi+"\"]").forEach(b=>b.textContent=varNm(fVar[fVi],fVi));document.querySelectorAll(".v-name").forEach(x=>{if(x!==e.target)x.value=e.target.value})};
+  const d=el.querySelector(".v-del");if(d)d.onclick=()=>{fVar.splice(fVi,1);varShow(Math.max(0,fVi-1))};
+ })}
 function drawAusr(){const ws=statWs(),get=k=>fAusr.find(t=>t.s===k)||null;
  $("n-ausr").innerHTML=GSLOTS.map(([k,n])=>{const t=get(k)||{sub:[]},sub=Array.from({length:GSUBN},(_,i)=>t.sub[i]||{n:"",w:""});return `<section class="svcol ausr-p" data-s="${k}"><h4>${esc(T(n))}</h4>${sub.map((x,i)=>`<div class="row ausr-r"><select class="au-n" data-i="${i}" aria-label="${esc(T(n))} ${i+1}">${statOpts(x.n,T("Choose stat"),ws)}</select><input class="au-w" data-i="${i}" type="text" maxlength="16" value="${esc(x.w)}" placeholder="${esc(T("Value"))}" aria-label="${esc(T("Value"))} ${i+1}"></div>`).join("")}<p class="meta ausr-at">Attunement</p><div class="row ausr-r"><input class="au-an" type="text" maxlength="80" value="${esc(t.att?.n||"")}" placeholder="Attunement" aria-label="${esc(T(n))} Attunement"><input class="au-aw" type="text" maxlength="16" value="${esc(t.att?.w||"")}" placeholder="${esc(T("Value"))}" aria-label="${esc(T(n))} Attunement ${esc(T("Value"))}"></div></section>`}).join("");
 }
@@ -106,7 +117,7 @@ function fillForm(b){
  $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
  $("n-ms").innerHTML=[0,1,2,3,4,5,6,7].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();msSet(1+Math.max(3,...[0,1,2,3,4,5,6,7].filter(i=>b?.ms?.[i]?.name||b?.ms?.[i]?.alt)));
  fSets=b?JSON.parse(JSON.stringify(b.sets)):[{name:"",teile:4,side:"w"},{name:"",teile:4,side:"a"}];drawSets();
- fStats=b?normStats(b.stats):{liste:[],nicht:[],werte:[],special:[],affixe:[]};drawStats();drawWerte();drawSpecial();drawAffixe();fAusr=b?(b.ausr||[]):[];drawAusr();$("n-werte").closest(".fs").querySelector('.sv-tabs [data-sv="bp"]').click();
+ fStats=b?normStats(b.stats):{liste:[],nicht:[],werte:[],special:[],affixe:[]};drawStats();drawWerte();drawSpecial();fVar=b&&b.var?JSON.parse(JSON.stringify(b.var)):[{name:"",affixe:[],ausr:[]}];fVi=0;fStats.affixe=fVar[0].affixe;drawAffixe();fAusr=fVar[0].ausr;drawAusr();drawVar();$("n-werte").closest(".fs").querySelector('.sv-tabs [data-sv="bp"]').click();
  rots=b?JSON.parse(JSON.stringify(b.rot)):[NEWROT()];drawRots();
 }
 function renderForm(){
@@ -136,8 +147,9 @@ $("nf").addEventListener("submit",async e=>{
  if(!w1||!w2){$("n-msg").textContent=T("Please choose both weapons.");return}
  const vRaw=$("n-vid").value.trim();if(vRaw&&!parseVid(vRaw)){$("n-msg").textContent=T("The video link is invalid. Please fix or clear it.");$("n-vid").focus();return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),...(rlvOf(r)?{lv:r.lv}:{}),s:cleanRot(r.s)})).filter(r=>r.s.length);
+ varSync();const vv=fVar.map(v=>({name:String(v.name||"").trim().slice(0,30),affixe:normAffixe(v.affixe),ausr:normAusr(v.ausr)}));
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||T("Member"),martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
-  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),ausr:readAusr(),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),video:vRaw,link:formLink,kb:readKbSel()}};
+  daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats({...fStats,affixe:vv[0].affixe}),ausr:vv[0].ausr,...(vv.length>1?{varianten:vv}:{}),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),video:vRaw,link:formLink,kb:readKbSel()}};
  {const ob=editId&&builds.find(x=>x.id===editId);if(ob?.quelle_url)row.daten.quelle_url=ob.quelle_url}
  if(editId&&!canEdit(builds.find(x=>x.id===editId))){$("n-msg").textContent=T("This is not your build.");return}
  if(entOk)row.entwurf=e.submitter?.dataset.draft==="1";
