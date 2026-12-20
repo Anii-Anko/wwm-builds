@@ -60,18 +60,14 @@ const gIco=(keys,label)=>`<span class="gi" role="img" aria-label="${esc(GT(label
 const GICO={waffe:gIco(["w"],"Weapon"),schmuck:gIco(["a"],"Accessory (Pendant, Disc)"),ruestung:gIco(["r"],"Armor"),wa:gIco(["w","a"],"Weapon/Accessory"),bogen:gIco(["b"],"Bow/Ring")};
 document.querySelectorAll(".setcol-h[data-g]").forEach(h=>h.insertAdjacentHTML("afterbegin",GICO[h.dataset.g]));
 const STATPOOL=[...new Set(STATGROUPS.flatMap(g=>g[1]))];
-// Substats je Waffe (Initial-/Tuning-Pools Lv. 96+, pathPools der Spieldaten über whereguildsmeet.org, erneut geprüft 16.12.):
-// Body/Max HP nur Stonesplit - Might + Silkbind - Deluge; Momentum und Agility auf allen Waffen möglich (Where Builds Meet, data/gear.json: baseAffixes aller Waffen, 20.12.);
-// Affinity Rate überall: rollt im Tuning zwar nur bei Bellstrike, kommt aber fest auf Waffen (alle Paths), über Sets und als Breakpoint-Gesamtwert vor;
-// Precision Rate nicht bei Silkbind - Deluge; Min/Max <Familie> Attack (Accessory/Armor) und <Familie> Penetration nur passende Familie;
-// Waffen-Boosts können überall rollen, wirken aber nur für den eigenen Waffentyp -> nur passende anbieten. Rest ohne Einschränkung.
+// Substats je Waffe (Where Builds Meet, data/gear.json: baseAffixes/additionalAffixes + universalAdditionalAffixes, geprüft 20.12.):
+// Body, Max HP, Precision, Momentum, Agility usw. können bei jedem Build rollen (Waffe, Schmuck oder Rüstung) -> keine Einschränkung.
+// Einschränkung nur, wo der Wert sonst nichts bringt: Waffen-Boosts nur für den eigenen Waffentyp, <Familie> Attack/Penetration nur passende Familie.
 const WBOOST={"Sword":["Sword DMG Boost"],"Spear":["Spear DMG Boost"],"Mo Blade":["Mo Blade DMG Boost"],"Dual Blades":["Dual Blades DMG Boost"],"Rope Dart":["Art of Rope Dart DMG Boost"],"Fan":["Art of Fan Boost","Fan DMG Boost","Fan Healing Boost"],"Umbrella":["Art of Umbrella Boost","Art of Umbrella DMG Boost","Art of Umbrella Healing Boost"],"Heng Blade":["Art of Heng Blade DMG Boost"],"Gauntlets":["Gauntlets Martial Art DMG Boost"],"Waist Drum":["Waist Drum Martial Art DMG Boost"]};
 const BOOSTSTAT=new Set(Object.values(WBOOST).flat());
 function statFits(n,w){const p=W2P[w]||"",fam=p.split(" - ")[0];
  if(BOOSTSTAT.has(n))return (WBOOST[WEAP[w]?.[0]]||[]).includes(n);
  const m=n.match(/^(?:Min |Max )?(Bellstrike|Stonesplit|Silkbind|Bamboocut) (?:Attack|Penetration)$/);if(m)return m[1]===fam;
- if(n==="Body"||n==="Max HP")return p==="Stonesplit - Might"||p==="Silkbind - Deluge";
- if(n==="Precision Rate")return p!=="Silkbind - Deluge";
  return true}
 // Waffen-Boost (z. B. Mo Blade DMG Boost) rollt nur auf der passenden Waffe: Hinweis „nur auf <Waffe>“
 const stOnly=(v,b)=>{if(!BOOSTSTAT.has(v))return "";const w=(b.waffen||[]).find(w=>(WBOOST[WEAP[w]?.[0]]||[]).includes(v));return w?`<span class="sto" title="${esc(T("This boost can only roll on this weapon"))}">${esc(T("only on {0}",GT(w)))}</span>`:""};
