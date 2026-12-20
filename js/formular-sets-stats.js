@@ -138,6 +138,7 @@ $("nf").addEventListener("submit",async e=>{
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),...(rlvOf(r)?{lv:r.lv}:{}),s:cleanRot(r.s)})).filter(r=>r.s.length);
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||T("Member"),martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
   daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats(fStats),ausr:readAusr(),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),video:vRaw,link:formLink,kb:readKbSel()}};
+ {const ob=editId&&builds.find(x=>x.id===editId);if(ob?.quelle_url)row.daten.quelle_url=ob.quelle_url}
  if(editId&&!canEdit(builds.find(x=>x.id===editId))){$("n-msg").textContent=T("This is not your build.");return}
  if(entOk)row.entwurf=e.submitter?.dataset.draft==="1";
  $("n-s").disabled=$("n-sd").disabled=true;$("n-msg").textContent=T("Saving …");

@@ -69,3 +69,4 @@ Object.assign(I18N_DE,{"Example of how the affixes can be spread across the gear
 Object.assign(I18N_DE,{"Duplicate rotation":"Rotation duplizieren","Duplicate rotation, e.g. to turn a Basic into an Advanced version":"Rotation duplizieren, z. B. um aus Basic eine Advanced-Version zu machen"});
 
 Object.assign(I18N_DE,{"Bow / Ring Set":"Bow / Ring-Set","Bow and ring sets only have a 2-piece bonus.":"Bogen- und Ring-Sets haben nur einen 2er-Bonus."});
+Object.assign(I18N_DE,{"Draft · shared with you":"Entwurf · mit dir geteilt","Draft · shared":"Entwurf · geteilt","Draft: only you and the shared members can see this build":"Entwurf: nur du und die freigegebenen Mitglieder sehen diesen Build"});
