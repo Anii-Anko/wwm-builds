@@ -67,3 +67,5 @@ Object.assign(I18N_DE,{"Equipped gear":"Ausrüstung","Left Weapon":"Linke Waffe"
 Object.assign(I18N_DE,{"only on {0}":"nur auf {0}","This boost can only roll on this weapon":"Dieser Boost kann nur auf dieser Waffe rollen"});
 Object.assign(I18N_DE,{"Example of how the affixes can be spread across the gear pieces.":"Beispielhafte Darstellung, wie sich die Affixe auf die Ausrüstungsteile verteilen können."});
 Object.assign(I18N_DE,{"Duplicate rotation":"Rotation duplizieren","Duplicate rotation, e.g. to turn a Basic into an Advanced version":"Rotation duplizieren, z. B. um aus Basic eine Advanced-Version zu machen"});
+
+Object.assign(I18N_DE,{"Bow / Ring Set":"Bow / Ring-Set","Bow and ring sets only have a 2-piece bonus.":"Bogen- und Ring-Sets haben nur einen 2er-Bonus."});
