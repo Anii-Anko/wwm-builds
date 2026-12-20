@@ -1,7 +1,7 @@
 // kern.js: Nutzer/Rechte, Helfer ($, esc), Schrittformat, Rotations-Abschnitte und -Anzeige, Tasten-/Controller-Symbole
 let user=null,member=false,dname="";
 // Bearbeiten/Löschen: nur eigene Builds (Import-Builds nur Admins), Admins alle – wird zusätzlich per RLS erzwungen
-const canEdit=b=>!!(b&&user&&member&&(isAdmin||(b.owner===user.id&&b.quelle!=="import")));
+const canEdit=b=>!!(b&&user&&member&&(isAdmin||(b.owner===user.id&&b.quelle!=="import")||(b.entwurf&&(b.fuer||[]).includes(user.id))));
 const all=()=>builds;
 let authReady=false;
 const $=id=>document.getElementById(id);
