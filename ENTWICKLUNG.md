@@ -51,3 +51,4 @@ Kein Build-Werkzeug: GitHub Pages liefert die Dateien direkt aus. Nach dem Verö
 - Schriften: `index.html` lädt nur die des Standard-Stils Tusche & Gold, die Stile Klar/Neon laden ihre per Script nach. Das Siegel-Zeichen 风 kommt als Ausschnitt (`text=`); bei neuen chinesischen Zeichen den `text=`-Parameter ergänzen.
 - PRs in `website` erscheinen automatisch als „Seiten-Update“ in den News. Reine Korrekturen, Bugfixes und Technik-Änderungen bekommen beim Erstellen das Label `intern`, dann bleiben sie draußen. Neue Funktionen ohne Label.
 - SQL-Updates und Edge Function liegen im Branch `main` (Ordner `supabase/`), nicht hier im Branch `website`.
+- Alle `js/`- und `css/`-Einträge in `index.html` tragen `?v=<Version>`, damit Browser nach einem Update nicht die alten Dateien aus dem Cache nehmen. Bei jeder Änderung an JS/CSS die Version überall auf einmal erhöhen, z. B. `sed -i -E 's/\?v=[0-9]+/?v=2026122102/g' index.html`.
