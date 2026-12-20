@@ -166,7 +166,7 @@ function renderDetail(id){
  <div class="dbar">${dmode}<span class="dsep" aria-hidden="true"></span><div class="dnav" id="dnav" role="navigation" aria-label="${esc(T("Jump to section"))}">${[["ma","Martial Art"],["gs","Gear-Sets"],["iw","Inner Ways"],["ms","Mystic Skills"],["st","Stats"],["rot",T("Rotations")],...(vid?[["vid",T("Video")]]:[]),...(b.tipp?[["tip",T("Explanation")]]:[])].map(([k,l])=>`<button type="button" data-ds="${k}">${l}</button>`).join("")}</div></div>
  <div class="two">
   <div class="card dsec" id="ds-ma" style="grid-column:1/-1"><h3>Martial Art</h3><div class="ma-row">${ps.length?`<div class="path">${pathsB(ps,1)}</div>`:""}${b.waffen.filter(Boolean).map((w,i)=>`<div class="ma-w" title="${esc(i?T("Second weapon"):T("Main weapon"))}">${maI(w)||skI(w,"martial")?`<div class="maw">${maI(w,"mab")||skI(w,"martial")}<b>${esc(GT(w))}</b><span class="meta">${esc(GT(wTyp(w)))}</span></div>`:`<b>${wNm(w)}</b>`}${mx&&W2P[w]?`<div class="path wp">${pathB(W2P[w],1)}</div>`:""}</div>`).join("")}</div></div>
-  <div class="card dsec" id="ds-gs"><h3 class="gs-h">${GICO.wa}${T("Weapon / Accessory Sets")}</h3>${gsSide("w")}</div>
+  <div class="card dsec" id="ds-gs"><h3 class="gs-h">${GICO.wa}${T("Weapon / Accessory Sets")}</h3>${gsSide("w")}${b.sets.some(x=>SIDE(x.name)==="b")?`<h3 class="gs-h gs-bow">${GICO.bogen}${T("Bow / Ring Set")}</h3>${gsSide("b")}`:""}</div>
   <div class="card"><h3 class="gs-h">${GICO.ruestung}${T("Armor Sets")}</h3>${gsSide("a")}</div>
   <div class="card dsec" id="ds-iw"><h3>Inner Ways</h3>${slotCards(b.iw,"iw")}</div>
   <div class="card dsec" id="ds-ms"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>

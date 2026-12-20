@@ -7,12 +7,12 @@ function updAttune(keep){const ws=[$("n-w1").value,$("n-w2").value];
 ["n-rw","n-ra"].forEach(i=>$(i).addEventListener("change",()=>{const h=$(i+"-h");if(h.classList.contains("warn")&&!$(i).querySelector("optgroup[data-saved] option:checked")){h.textContent="";h.classList.remove("warn")}}));
 ["n-w1","n-w2"].forEach(i=>$(i).addEventListener("change",()=>{updPath();updAttune();drawStats();drawWerte();drawSpecial();drawAffixe();fAusr=readAusr();drawAusr();drawRots()}));
 let fSets=[],fStats={};
-const SIDE=n=>SETCAT[n]==="Armor"?"a":"w";
-const setOpts=(sel,side)=>opt("",T("Choose set"),!sel)+Object.entries(SETS).filter(([c])=>c!=="Bow/Ring"&&(c==="Armor")===(side==="a")).map(([c,o])=>`<optgroup label="${esc(GT(c))}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
+const SIDE=n=>SETCAT[n]==="Armor"?"a":SETCAT[n]==="Bow/Ring"?"b":"w";
+const setOpts=(sel,side)=>opt("",T("Choose set"),!sel)+Object.entries(SETS).filter(([c])=>side==="b"?c==="Bow/Ring":c!=="Bow/Ring"&&(c==="Armor")===(side==="a")).map(([c,o])=>`<optgroup label="${esc(GT(c))}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
 function drawSets(){
  fSets.forEach(x=>{if(x.name)x.side=SIDE(x.name);else x.side=x.side||"w"});
- for(const side of ["w","a"]){
-  $("n-sets-"+side).innerHTML=fSets.map((x,i)=>[x,i]).filter(([x])=>x.side===side).map(([x,i])=>{const bow=SETCAT[x.name]==="Bow/Ring";return `<div class="setrow" data-i="${i}"><select class="z-name" aria-label="Set">${setOpts(x.name,side)}</select><div class="seg">${[2,4].map(t=>`<button type="button" data-t="${t}" class="${x.teile==t?"on":""}" ${bow&&t==4?"disabled":""}>${T(t==2?"2-pc":"4-pc")}</button>`).join("")}</div><button type="button" class="x z-del" aria-label="${esc(T("Remove set"))}">×</button>${x.name?`<p class="setinfo">${ico("set:"+x.name)}<span class="sbw">${setInfo(x.name,x.teile)}</span></p>`:""}</div>`}).join("")||`<p class="meta">${T("No set chosen.")}</p>`;
+ for(const side of ["w","a","b"]){
+  $("n-sets-"+side).innerHTML=fSets.map((x,i)=>[x,i]).filter(([x])=>x.side===side).map(([x,i])=>{const bow=side==="b";return `<div class="setrow" data-i="${i}"><select class="z-name" aria-label="Set">${setOpts(x.name,side)}</select><div class="seg">${(bow?[2]:[2,4]).map(t=>`<button type="button" data-t="${t}" class="${x.teile==t?"on":""}">${T(t==2?"2-pc":"4-pc")}</button>`).join("")}</div><button type="button" class="x z-del" aria-label="${esc(T("Remove set"))}">×</button>${x.name?`<p class="setinfo">${ico("set:"+x.name)}<span class="sbw">${setInfo(x.name,x.teile)}</span></p>`:""}</div>`}).join("")||`<p class="meta">${T("No set chosen.")}</p>`;
  }
  document.querySelectorAll(".setrow").forEach(r=>{const x=fSets[+r.dataset.i];
   r.querySelector(".z-name").onchange=e=>{x.name=e.target.value;if(SETCAT[x.name]==="Bow/Ring")x.teile=2;drawSets()};
@@ -20,7 +20,7 @@ function drawSets(){
   r.querySelector(".z-del").onclick=()=>{fSets.splice(+r.dataset.i,1);drawSets()};
  });
 }
-document.querySelectorAll(".set-add").forEach(b=>b.addEventListener("click",()=>{fSets.push({name:"",teile:4,side:b.dataset.side});drawSets()}));
+document.querySelectorAll(".set-add").forEach(b=>b.addEventListener("click",()=>{fSets.push({name:"",teile:b.dataset.side==="b"?2:4,side:b.dataset.side});drawSets()}));
 let stDrag=null;
 const stRowBad=(v,ws)=>v&&STATPOOL.includes(v)&&!statOk(v,ws)?" st-bad":"";
 // Reihenfolge für Breakpoints/Special: Nummer zum Ziehen + ↑/↓ (Anzeige und Cheatsheet folgen der Reihenfolge)
