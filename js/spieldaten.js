@@ -61,7 +61,7 @@ const GICO={waffe:gIco(["w"],"Weapon"),schmuck:gIco(["a"],"Accessory (Pendant, D
 document.querySelectorAll(".setcol-h[data-g]").forEach(h=>h.insertAdjacentHTML("afterbegin",GICO[h.dataset.g]));
 const STATPOOL=[...new Set(STATGROUPS.flatMap(g=>g[1]))];
 // Substats je Waffe (Initial-/Tuning-Pools Lv. 96+, pathPools der Spieldaten über whereguildsmeet.org, erneut geprüft 16.12.):
-// Body/Max HP nur Stonesplit - Might + Silkbind - Deluge; Momentum nur Bellstrike, Agility alle außer Bellstrike;
+// Body/Max HP nur Stonesplit - Might + Silkbind - Deluge; Momentum und Agility auf allen Waffen möglich (Where Builds Meet, data/gear.json: baseAffixes aller Waffen, 20.12.);
 // Affinity Rate überall: rollt im Tuning zwar nur bei Bellstrike, kommt aber fest auf Waffen (alle Paths), über Sets und als Breakpoint-Gesamtwert vor;
 // Precision Rate nicht bei Silkbind - Deluge; Min/Max <Familie> Attack (Accessory/Armor) und <Familie> Penetration nur passende Familie;
 // Waffen-Boosts können überall rollen, wirken aber nur für den eigenen Waffentyp -> nur passende anbieten. Rest ohne Einschränkung.
@@ -71,8 +71,6 @@ function statFits(n,w){const p=W2P[w]||"",fam=p.split(" - ")[0];
  if(BOOSTSTAT.has(n))return (WBOOST[WEAP[w]?.[0]]||[]).includes(n);
  const m=n.match(/^(?:Min |Max )?(Bellstrike|Stonesplit|Silkbind|Bamboocut) (?:Attack|Penetration)$/);if(m)return m[1]===fam;
  if(n==="Body"||n==="Max HP")return p==="Stonesplit - Might"||p==="Silkbind - Deluge";
- if(n==="Momentum")return fam==="Bellstrike";
- if(n==="Agility")return fam!=="Bellstrike";
  if(n==="Precision Rate")return p!=="Silkbind - Deluge";
  return true}
 const stBad=(v,b)=>{const ws=(b.waffen||[]).filter(w=>W2P[w]);return STATPOOL.includes(v)&&!statOk(v,ws)?`<span class="stx" title="${esc(T("Cannot roll on these weapons or has no effect"))}">${T("doesn’t fit the weapon")}</span>`:""};
