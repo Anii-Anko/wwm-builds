@@ -111,10 +111,15 @@ function fillKbSel(){const sel=$("n-kb");if(!sel)return;const fk=formKb?ovKey(fo
 function kbSelHint(){const v=$("n-kb").value,h=$("n-kb-h");if(!v){h.textContent="";return}const o=v==="__keep"?normOv(formKb.ov):normOv((KP.profile.find(p=>p.id===v)||{}).ov);h.textContent=kbDesc(o)+"."}
 function readKbSel(){const v=$("n-kb").value;if(!v)return null;if(v==="__keep")return {name:formKb.name,ov:normOv(formKb.ov)};const p=KP.profile.find(x=>x.id===v);return p?{name:String(p.name||T("Profile")).slice(0,40),ov:normOv(p.ov)}:null}
 $("n-kb").addEventListener("change",kbSelHint);
+// Titel automatisch aus Use case: „Rolle - Group/Solo build“, solange man ihn nicht selbst geändert hat
+let autoTitle=null;
+function genTitle(){const tg=[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),r=["DPS","Heal","Tank","Support"].filter(t=>tg.includes(t)).join("/"),
+ m=["Group","Solo"].filter(t=>tg.includes(t+" build")),k=m.length?m.join("/")+" build":"";return [r,k].filter(Boolean).join(" - ")}
+$("n-tags").addEventListener("change",()=>{const t=$("n-t");if(autoTitle===null&&t.value.trim())return;if(autoTitle!==null&&t.value!==autoTitle)return;autoTitle=genTitle();t.value=autoTitle});
 function fillForm(b){
  $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";formAutor=b?b.autor:null;$("n-d").value=b?.tipp||"";if(typeof ndPrev==="function")ndPrev();$("n-vid").value=b?.video||"";vidForm();formLink=b?.link||"";formKb=b?.kb||null;fillKbSel();
  $("n-v").innerHTML=PATCHES.map(p=>opt(p,p,p===(b?.patch||PATCHES[0]))).join("");
- $("n-tags").innerHTML=TAGS.map(t=>`<label class="chk"><input type="checkbox" value="${t}" ${b?.tags.includes(t)?"checked":""}><span>${esc(GT(t))}</span></label>`).join("");
+ $("n-tags").innerHTML=TAGS.map(t=>`<label class="chk"><input type="checkbox" value="${t}" ${b?.tags.includes(t)?"checked":""}><span>${esc(GT(t))}</span></label>`).join("");autoTitle=b?null:"";
  $("n-w1").innerHTML=weaponOpts(b?.waffen[0]);$("n-w2").innerHTML=weaponOpts(b?.waffen[1]);updPath();updAttune({w:b?.roll?.waffe||"",a:b?.roll?.ruestung||""});
  $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
  $("n-ms").innerHTML=[0,1,2,3,4,5,6,7].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();msSet(1+Math.max(3,...[0,1,2,3,4,5,6,7].filter(i=>b?.ms?.[i]?.name||b?.ms?.[i]?.alt)));
