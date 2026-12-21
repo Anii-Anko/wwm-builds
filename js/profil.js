@@ -1,13 +1,15 @@
 // profil.js: Mini-Profile. Klick auf einen Namen (Builds, Feedback, Kommentare, Videos, Wünsche, Onlineliste) öffnet ein kleines Profil
 // mit Zahlen und Abzeichen; neben Namen steht das wichtigste Abzeichen klein. Nur Anerkennung: keine Punkte, keine Rangliste.
-// Daten: RPC mitglieder_profile (SQL-Update 38), einmal nach dem Login und beim Öffnen eines Profils (höchstens alle 30 s) neu geladen.
+// Daten: RPC mitglieder_profile (SQL-Update 38, Spalte daten ab Update 54), einmal nach dem Login und beim Öffnen eines Profils (höchstens alle 30 s) neu geladen.
 let mpData=null,mpAt=0,mpReq=null;
 // Reihenfolge = welches Abzeichen klein neben dem Namen steht (erstes verdientes). grp: von gestuften Abzeichen zählt nur das höchste.
 const MPB=[
  {k:"b10",grp:"b",e:"🏯",n:"Master builder",d:"Shared 10 builds",ok:s=>s.builds>=10},
+ {k:"d5",grp:"d",e:"📜",n:"Chronicler",d:"Helped 5 times with missing game data",ok:s=>s.daten>=5},
  {k:"wu",e:"🎁",n:"Wish granter",d:"Made a build another member wished for",ok:s=>s.wuensche_erfuellt>=1},
  {k:"fb",e:"🧩",n:"Co-creator",d:"Feedback that has been done",ok:s=>s.erledigt>=1},
  {k:"b5",grp:"b",e:"⚒️",n:"Builder",d:"Shared 5 builds",ok:s=>s.builds>=5},
+ {k:"d1",grp:"d",e:"🔎",n:"Tracker",d:"Helped with missing game data (names or icons)",ok:s=>s.daten>=1},
  {k:"hz",e:"💖",n:"Heart magnet",d:"Received 5 hearts or stars from others",ok:s=>s.herzen>=5},
  {k:"b1",grp:"b",e:"🛠️",n:"First build",d:"Shared a build",ok:s=>s.builds>=1},
  {k:"vid",e:"🎬",n:"Filmmaker",d:"Shared a video",ok:s=>s.videos>=1},

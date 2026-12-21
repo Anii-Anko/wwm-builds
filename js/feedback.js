@@ -112,9 +112,24 @@ const alertMsg=m=>{$("fb-msg").textContent=m;$("fb-msg2").textContent=m};
 // Icons (~600 KB) im Browser zwischenspeichern (localStorage). Mit Zwischenspeicher sofort anzeigen und im Hintergrund nur die Schlüsselliste prüfen:
 // neu geladen wird, wenn Schlüssel dazukommen/wegfallen, nach ICO_TTL oder wenn ICO_VER erhöht wird (nach SQL-Updates, die bestehende Icons ersetzen).
 const ICO_LS="wwm-icons",ICO_VER=1,ICO_TTL=3*864e5;
-const icoSync=()=>document.querySelectorAll(".isel").forEach(w=>w._sync&&w._sync());
+const icoSync=()=>{document.querySelectorAll(".isel").forEach(w=>w._sync&&w._sync());if(!$("fb-p-gesucht").classList.contains("hide"))drawGesucht()};
 async function icoFetch(){const {data,error}=await sb.from("icons").select("key,data");if(error||!data)return;ICONS=Object.fromEntries(data.map(r=>[r.key,r.data]));icoSync();try{localStorage.setItem(ICO_LS,JSON.stringify({v:ICO_VER,t:Date.now(),d:ICONS}))}catch(e){}}
 async function icoCheck(c){const {data,error}=await sb.from("icons").select("key");if(error||!data)return;if(data.length===Object.keys(c.d).length&&data.every(r=>r.key in c.d))return;await icoFetch()}
 async function loadIcons(){let c=null;try{c=JSON.parse(localStorage.getItem(ICO_LS)||"null")}catch(e){}
  if(!c||c.v!==ICO_VER||!c.d||Date.now()-c.t>ICO_TTL){await icoFetch();return}
  ICONS=c.d;icoSync();icoCheck(c)}
+// Reiter „Gesucht“ (#feedback/gesucht): fehlende deutsche Spielnamen (GAME_DE) und fehlende Icons (DB icons), automatisch aus den Spieldaten berechnet.
+// Klick auf einen Eintrag füllt „Neues Feedback“ vor (Kategorie „Daten fehlen/falsch“), Nutzer hängt einen Screenshot aus dem Spiel an.
+const gsUniq=a=>[...new Set(a.filter(Boolean))];
+const gsGroups=()=>[
+ ["Weapons","ma:",ALLW],["Weapon types","",gsUniq(ALLW.map(wTyp))],["Martial Paths","path:",gsUniq([...G.paths.map(p=>p[0]),...ATT_W_FAM])],
+ ["Inner Ways","iw:",gsUniq([...G.paths.flatMap(p=>p[2]),...G.iwAll])],["Mystic Skills","ms:",G.mystic],["Gear sets","set:",Object.keys(SETCAT)],
+ ["Stats","",gsUniq([...STATGROUPS.filter(g=>!/^Older/.test(g[0])).flatMap(g=>g[1]),...G.stats])]];
+function drawGesucht(){const ic=ICONS||{},nm=[],ik=[];
+ for(const[g,pre,a]of gsGroups()){const n=a.filter(x=>!GAME_DE[x]);if(n.length)nm.push([g,n]);if(pre){const i=a.filter(x=>!ic[pre+x]);if(i.length)ik.push([g,i])}}
+ const sk=ALLW.flatMap(w=>[...SKA].filter(a=>!ic[`wsk:${w}:${a}`]).map(a=>w+" – "+ANm(a)));if(sk.length)ik.push(["Weapon skills",sk]);
+ const sec=(k,h,d,l)=>`<section class="card gs-sec"><h3>${h}</h3><p class="small">${d}</p>${l.length?l.map(([g,a])=>`<h4>${esc(T(g))} <span class="small">(${a.length})</span></h4><div class="gs-l">${a.map(x=>`<button type="button" class="gs-i" data-gk="${k}" data-gg="${esc(g)}" data-gn="${esc(x)}">${esc(x)}</button>`).join("")}</div>`).join(""):`<p>${T("Nothing missing right now.")}</p>`}</section>`;
+ $("fb-gs").innerHTML=sec("n",T("German names"),T("Name as shown in the German version of the game. A screenshot with the German game language is enough."),nm)+sec("i",T("Icons"),T("Screenshot in which the icon is clearly visible."),ik)}
+$("fb-gs").addEventListener("click",e=>{const b=e.target.closest(".gs-i");if(!b)return;const g=T(b.dataset.gg),n=b.dataset.gn;
+ const line=b.dataset.gk==="n"?T("German name for “{0}” ({1}): ",n,g):T("Icon for “{0}” ({1})",n,g);
+ location.hash="#feedback";setTimeout(()=>{$("fb-k").value="Daten fehlen/falsch";$("fb-k").dispatchEvent(new Event("change"));const t=$("fb-t");if(!t.value.includes(line))t.value=(t.value.trim()?t.value.trim()+"\n":"")+line;t.focus();t.setSelectionRange(t.value.length,t.value.length);alertMsg(T("Please attach a screenshot from the game."))},80)});
