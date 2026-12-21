@@ -56,7 +56,7 @@ function mpDraw(id,name){
 ${s?`<div class="mp-st">${st}</div>`:`<p class="small">${mpData?T("No profile found."):T("Loading …")}</p>`}
 ${s?`<h4>${T("Badges")}</h4>${got.length?`${pick?`<p class="small mp-hint">${T("Tap a badge to show it next to your name.")}${s.abzeichen?` <button type="button" class="mp-auto">${T("Automatic")}</button>`:""}</p>`:""}<ul class="mp-al">${got.map(bd).join("")}</ul><p class="small mp-err" role="alert"></p>`:`<p class="small">${me?T("No badges yet. Share a build or write feedback to earn your first one."):T("No badges yet.")}</p>`}`:""}
 ${open.length?`<details class="mp-op"><summary>${T("Still open ({0})",open.length)}</summary><ul class="mp-al">${open.map(bd).join("")}</ul></details>`:""}
-${bl.length?`<h4>${T("Builds")}</h4><ul class="mp-bl">${bl.map(b=>`<li><a href="#build-${esc(b.id)}">${esc(b.titel)}</a></li>`).join("")}</ul>`:""}
+${bl.length?`<h4>${T("Builds")}</h4><ul class="mp-bl">${bl.map(b=>`<li><a href="#build-${esc(b.id)}">${mpPath(b)}${esc(b.titel)}</a></li>`).join("")}</ul>`:""}
 <p class="small mp-th">${T("Thank you for everything you contribute to the guild!")}</p></div>`;
  el.querySelector(".mp-x").onclick=mpClose;
  if(pick){el.querySelectorAll("[data-mpk]").forEach(li=>{li.onclick=()=>mpPick(id,name,li.dataset.mpk);li.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();li.click()}}});
@@ -70,3 +70,5 @@ async function mpPick(id,name,k){const s=mpGet(id);if(!s||!user||id!==user.id||(
 const mpHit=e=>{const t=e.target.closest&&e.target.closest("[data-mp]");if(!t)return;e.preventDefault();e.stopPropagation();mpOpen(t.dataset.mp,t.textContent)};
 document.addEventListener("click",e=>{const el=$("mpdlg");if(el&&e.target===el){mpClose();return}if(el&&!el.classList.contains("hide")&&e.target.closest&&e.target.closest("#mpdlg a"))mpClose();mpHit(e)},true);
 document.addEventListener("keydown",e=>{const d=$("mpdlg");if(e.key==="Escape"&&d&&!d.classList.contains("hide")){e.preventDefault();e.stopPropagation();mpClose();return}if((e.key==="Enter"||e.key===" ")&&e.target.dataset?.mp)mpHit(e)},true);
+// Path-Symbol(e) vor dem Build-Namen in der Profil-Liste (Farbe wie auf der Build-Karte, gemischt mit zwei Farben)
+const mpPath=b=>{const ps=bPaths(b);if(!ps.length)return "";const c=ps.map(p=>PCOL[p.split(" - ")[0]]||"#6a6a6a"),ic=ps.map(p=>ico("path:"+p)||ico("path:"+p.split(" - ")[0])).join("");return ic?`<span class="pb mp-pb${ps.length>1?" pmx":""}" style="--pc:${c[0]}${ps.length>1?`;--pc2:${c[1]}`:""}" title="${esc(pathsTxt(b))}">${ic}</span>`:""};
