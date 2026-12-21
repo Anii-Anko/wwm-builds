@@ -37,6 +37,7 @@ async function startLive(){
   .on("postgres_changes",{event:"*",schema:"public",table:"raid_anmeldungen"},()=>lvLater("r",rdLive))
   .on("postgres_changes",{event:"*",schema:"public",table:"raid_guides"},()=>lvLater("r",rdLive))
   .on("postgres_changes",{event:"*",schema:"public",table:"raid_rollen"},()=>lvLater("r",rdLive))
+  .on("postgres_changes",{event:"*",schema:"public",table:"raid_teams"},()=>lvLater("r",rdLive))
   .subscribe((s,err)=>{
    // Nach einer Verbindungsunterbrechung verpasste Änderungen nachladen
    if(s==="SUBSCRIBED"){if(lvJoined){lvLater("b",()=>lvBuilds());lvLater("w",lvWishes);lvLater("f",()=>lvFeedback(true));lvLater("n",nwRefresh);lvLater("r",rdLive)}lvJoined=true}
