@@ -16,7 +16,8 @@ function csHtml(b){
  const sets=sCol("w",b.roll.waffe,GICO.wa)+sCol("a",b.roll.ruestung,GICO.ruestung);
  const bp=st.werte.map(t=>`<span class="cs-bp"><span>${esc(GT(t.n))}</span>${zielTxt(t)}</span>`).join("");
  const ga=ausrAffixe(b.ausr),af=ga.length?ga:(st.affixe||[]);
- const pr=af.length?`<div class="cs-gd"><span class="meta">${T("Affixes")} (${T("{0} total",affSum(st))}):</span> ${af.map(t=>`<span class="cs-gi">${t.x}× ${esc(GT(t.n))}</span>`).join(", ")}</div>`:false?`<div class="cs-gd"><span class="meta">${T("Good")}:</span> ${st.liste.map(v=>`<span class="cs-gi">${esc(GT(v))}</span>`).join(", ")}</div>`:"";
+ const afMx=Math.max(1,...af.map(t=>t.x)),afSm=af.reduce((s,t)=>s+t.x,0);
+ const pr=af.length?`<div class="cs-gd"><div class="cs-ah"><span>${T("Affixes")}</span><span class="meta">${T("{0} total",afSm)}</span></div><div class="cs-al">${af.map(t=>`<div class="cs-ai" style="--p:${Math.round(t.x/afMx*100)}%"><b class="cs-an">${t.x}×</b><span class="cs-am">${esc(GT(t.n))}</span></div>`).join("")}</div></div>`:false?`<div class="cs-gd"><span class="meta">${T("Good")}:</span> ${st.liste.map(v=>`<span class="cs-gi">${esc(GT(v))}</span>`).join(", ")}</div>`:"";
  const no=false?`<div class="cs-no"><span class="meta">${T("Avoid")}:</span> ${st.nicht.map(v=>esc(GT(v))).join(", ")}</div>`:"";
  return `<article class="cs" style="--pc:${PCOL[pf]||"#6a6a6a"}">
  <div class="cs-hd"><div class="cs-hl"><div class="cs-path">${pathsB(bPaths(b),1)}</div><h2 class="cs-ttl">${esc(b.titel)}</h2><div class="cs-meta">${b.autor?esc(T("by {0}",b.autor))+" · ":""}Patch ${esc(b.patch)}</div></div>
