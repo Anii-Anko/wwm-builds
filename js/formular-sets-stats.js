@@ -5,7 +5,7 @@ function updAttune(keep){const ws=[$("n-w1").value,$("n-w2").value];
   if(cur&&!ok){if(keep!==undefined){extra=`<optgroup label="${esc(T("Saved"))}" data-saved>${opt(cur,GT(cur)+" ("+T("doesn’t fit the weapon")+")",true)}</optgroup>`;msg=T("The saved value doesn’t fit the chosen weapons.");h.classList.add("warn")}else{msg=T("“{0}” doesn’t fit the chosen weapon and was reset.",GT(cur));h.classList.add("warn")}}
   el.innerHTML=opt("",T("Not specified"),!cur||(!ok&&keep===undefined))+extra+gr.map(([l,v])=>`<optgroup label="${esc(l)}">${v.map(n=>opt(n,n,n===cur)).join("")}</optgroup>`).join("");h.textContent=msg})}
 ["n-rw","n-ra"].forEach(i=>$(i).addEventListener("change",()=>{const h=$(i+"-h");if(h.classList.contains("warn")&&!$(i).querySelector("optgroup[data-saved] option:checked")){h.textContent="";h.classList.remove("warn")}}));
-["n-w1","n-w2"].forEach(i=>$(i).addEventListener("change",()=>{updPath();updAttune();drawStats();drawWerte();drawSpecial();drawAffixe();fAusr=readAusr();drawAusr();drawRots()}));
+["n-w1","n-w2"].forEach(i=>$(i).addEventListener("change",()=>{updPath();updAttune();drawStats();drawWerte();drawSpecial();fAusr=readAusr();drawAusr();drawAffixe();drawRots()}));
 let fSets=[],fStats={};
 const SIDE=n=>SETCAT[n]==="Armor"?"a":SETCAT[n]==="Bow/Ring"?"b":"w";
 const setOpts=(sel,side)=>opt("",T("Choose set"),!sel)+Object.entries(SETS).filter(([c])=>side==="b"?c==="Bow/Ring":c!=="Bow/Ring"&&(c==="Armor")===(side==="a")).map(([c,o])=>`<optgroup label="${esc(GT(c))}">${Object.keys(o).map(n=>opt(n,n,n===sel)).join("")}</optgroup>`).join("");
@@ -46,6 +46,9 @@ function drawSpecial(){const l=fStats.special=fStats.special||[],ws=statWs();
  $("n-special").querySelector(".sw-add").onclick=()=>{l.push({n:"",t:""});drawSpecial();const x=[...$("n-special").querySelectorAll(".sw-n")].pop();x&&x.focus()};
 }
 function drawAffixe(){const l=fStats.affixe=fStats.affixe||[],ws=statWs(),sum=l.reduce((s,t)=>s+(+t.x>0?+t.x:0),0);
+ // Ist Ausrüstung eingetragen, kommen die Affixe daraus (wie in der Build-Ansicht): nur anzeigen, Änderung über „Ausrüstung“
+ const ga=ausrAffixe($("n-ausr").querySelector(".ausr-p")?readAusr():fAusr);
+ if(ga.length){$("n-affixe").innerHTML=`<p class="small af-calc">${T("Calculated from “Equipped gear”. To change them, edit the gear pieces there.")}</p><table class="sw-t"><tbody>${ga.map(t=>`<tr><td class="afx">${t.x}×</td><td>${esc(GT(t.n))}</td></tr>`).join("")}</tbody></table><p class="small af-sum">${T("{0} total",ga.reduce((s,t)=>s+t.x,0))}</p>`;return}
  $("n-affixe").innerHTML=l.map((t,i)=>`<div class="row sw-row${stRowBad(t.n,ws)}" data-i="${i}">${swGrip(i)}<select class="sw-n" aria-label="Affix ${i+1}">${statOpts(t.n,T("Choose stat"),ws)}</select><span class="sw-dash">×</span><input class="sw-x" type="number" min="1" max="99" step="1" value="${esc(t.x??"")}" aria-label="${esc(T("Count"))} ${i+1}">${swMv(i,l.length)}<button type="button" class="x sw-del" aria-label="${esc(T("Remove entry"))}">×</button></div>`).join("")+`${l.length?`<p class="small af-sum">${T("{0} total",sum)}</p>`:""}<button type="button" class="st-add sw-add">+ Affix</button>`;
  $("n-affixe").querySelectorAll(".sw-row").forEach(r=>{const t=l[+r.dataset.i];
   r.querySelector(".sw-n").onchange=e=>{t.n=e.target.value;drawAffixe()};
@@ -59,7 +62,7 @@ let fAusr=[];
 // Affix-Varianten im Formular: Affixe + Ausrüstung je Variante; neue Variante startet als Kopie der aktuellen
 let fVar=[{name:"",affixe:[],ausr:[]}],fVi=0;
 function varSync(){fVar[fVi].affixe=fStats.affixe||[];fVar[fVi].ausr=readAusr()}
-function varShow(i){fVi=i;fStats.affixe=fVar[i].affixe;fAusr=fVar[i].ausr;drawAffixe();drawAusr();drawVar()}
+function varShow(i){fVi=i;fStats.affixe=fVar[i].affixe;fAusr=fVar[i].ausr;drawAusr();drawAffixe();drawVar()}
 function drawVar(){const mv=fVar.length>1,h=`<div class="vbar-r"><div class="seg vbar-s">${fVar.map((v,i)=>`<button type="button" data-vi="${i}"${i===fVi?' class="on"':""}>${esc(varNm(v,i))}</button>`).join("")}</div>${fVar.length<VARMAX?`<button type="button" class="st-add v-add" title="${esc(T("New variant as a copy of the current one"))}">+ ${T("Variant")}</button>`:""}</div>${mv?`<div class="row vbar-n"><input class="v-name" type="text" maxlength="30" value="${esc(fVar[fVi].name)}" placeholder="${esc(T("Name, e.g. Min or Max"))}" aria-label="${esc(T("Variant name"))}"><button type="button" class="x v-del" aria-label="${esc(T("Remove variant"))}" title="${esc(T("Remove variant"))}">×</button></div>`:""}`;
  ["n-var","n-var-g"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML=h;
   el.querySelectorAll("[data-vi]").forEach(b=>b.onclick=()=>{if(+b.dataset.vi===fVi)return;varSync();varShow(+b.dataset.vi)});
@@ -117,7 +120,7 @@ function fillForm(b){
  $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
  $("n-ms").innerHTML=[0,1,2,3,4,5,6,7].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();msSet(1+Math.max(3,...[0,1,2,3,4,5,6,7].filter(i=>b?.ms?.[i]?.name||b?.ms?.[i]?.alt)));
  fSets=b?JSON.parse(JSON.stringify(b.sets)):[{name:"",teile:4,side:"w"},{name:"",teile:4,side:"a"}];drawSets();
- fStats=b?normStats(b.stats):{liste:[],nicht:[],werte:[],special:[],affixe:[]};drawStats();drawWerte();drawSpecial();fVar=b&&b.var?JSON.parse(JSON.stringify(b.var)):[{name:"",affixe:[],ausr:[]}];fVi=0;fStats.affixe=fVar[0].affixe;drawAffixe();fAusr=fVar[0].ausr;drawAusr();drawVar();$("n-werte").closest(".fs").querySelector('.sv-tabs [data-sv="bp"]').click();
+ fStats=b?normStats(b.stats):{liste:[],nicht:[],werte:[],special:[],affixe:[]};drawStats();drawWerte();drawSpecial();fVar=b&&b.var?JSON.parse(JSON.stringify(b.var)):[{name:"",affixe:[],ausr:[]}];fVi=0;fStats.affixe=fVar[0].affixe;fAusr=fVar[0].ausr;drawAusr();drawAffixe();drawVar();$("n-werte").closest(".fs").querySelector('.sv-tabs [data-sv="bp"]').click();
  rots=b?JSON.parse(JSON.stringify(b.rot)):[NEWROT()];drawRots();
 }
 function renderForm(){
@@ -162,3 +165,6 @@ $("nf").addEventListener("submit",async e=>{
  if(!editId&&bwFor)await(data.entwurf?bwDraft(data.id):bwFulfill(data.id));else if(wasDraft&&!data.entwurf)await bwPublished(data.id);
  editId=null;formFor=undefined;await loadBuilds();location.hash="build-"+data.id;
 });
+
+// Ausrüstung geändert: Affix-Zählung im Reiter „Affixe“ mitziehen
+$("n-ausr").addEventListener("change",e=>{if(e.target.matches(".au-n"))drawAffixe()});
