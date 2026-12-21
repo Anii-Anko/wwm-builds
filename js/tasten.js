@@ -37,9 +37,7 @@ const HOLD=400;
 // Trainer: Ausführungszeit je Aktion (ms). So lange nach einem richtigen Schritt werden weitere Eingaben ignoriert, wie ingame die Animation.
 const CDT={light:250,bow_shoot:250,heavy:400,defense:200,dodge:300,deflect:300,martial:450,special:450,dual:450,execute:350,swap:350,quick_swap:200,bow:250,still_water:400,lock:0,bow_aim:0};
 const cdOf=a=>a in CDT?CDT[a]:/^mystic_/.test(a)?500:/^team_/.test(a)?0:250;
-const def=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:null,m:null}]));
 const STD=()=>Object.fromEntries(ACTS.map(a=>[a[0],{k:a[2]?{in:a[2],hold:false}:null,m:a[3]?{in:a[3],hold:false}:null}]));
-const PL="https://www.wherewindsmeetgame.org/tools/build-planner";
 
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Eigene Belegung = nur geänderte Aktionen (ov). Alles andere kommt aus der Standardbelegung.
@@ -67,6 +65,5 @@ const pnorm=v=>{const t=String(v||"").split("+").filter(x=>PADB.includes(x));con
 let pkb={};
 function effPad(){const o=curG().ov;pkb=Object.fromEntries(ACTS.map(([a])=>{const v=a in o?pnorm(o[a]):(PSTDV[a]||"");return [a,v?{in:"P:"+v,hold:false}:null]}))}
 effPad();
-const isStd=()=>!ACTS.some(([a])=>ov[a]);
 const touch=a=>{if(!ov[a])ov[a]=JSON.parse(JSON.stringify(kb[a]));kb[a]=ov[a]};
 let builds=[];      // aus der Datenbank

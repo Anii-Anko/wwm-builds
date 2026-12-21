@@ -17,7 +17,6 @@ let trB=null,trRaw=[],trFull=[],trSec=[],trIdx=[],trWhole=true,trLoop=-1;
 const rsPos=p=>trLoop>=0&&p>=trLoop?trLoop:0;
 $("tr-abs").addEventListener("change",trW(setAbs));
 const secAt=i=>trSec.find(k=>k.from===trIdx[i]&&(trSec.length>1||k.n));
-const WACT=new Set(["light","heavy","special","martial","defense","deflect","execute"]);
 // Waffen-Icons (Inline-SVG, viewBox 24, Farbe über currentColor, Akzent über --wi-acc)
 const WICON={
 "Sword":'<path class="f" d="M20 4 18.7 6.7 9.7 15.7 8.3 14.3 17.3 5.3Z"/><path d="M6.4 12.4l5.2 5.2M9 15l-3.4 3.4"/><circle cx="4.9" cy="19.1" r="1"/><path class="a" d="M4.3 19.8c-1 .6-1.4 1.5-1.1 2.6M4.9 20.1c-.2 1-.1 1.7.4 2.3"/>',

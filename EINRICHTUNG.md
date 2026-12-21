@@ -35,8 +35,8 @@ Eine Zeile pro Rotation: `Name = aktion, aktion, aktion:h` (`:h` = halten).
 Aktionen: light, heavy, defense, dodge, deflect, martial, special, dual, execute, swap, bow, mystic_1–4, still_water, lock, bow_shoot, bow_aim, team_1–5.
 
 ## Update 2 (Import + Icons)
-`supabase/update-2-import-icons.sql` einmal im SQL Editor ausführen. Danach als Mitglied unter
-`#import` die Import-Datei hochladen (Icons und Standard-Builds; liegt nicht im Repo).
+`supabase/update-2-import-icons.sql` einmal im SQL Editor ausführen. Icons und
+Standard-Builds werden direkt über den SQL Editor eingespielt (siehe Update 4).
 
 ## Update 4 (Online-Anzeige, Import gesperrt)
 - `supabase/update-4-online-und-import-sperre.sql` im SQL Editor ausführen.

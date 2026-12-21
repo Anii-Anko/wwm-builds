@@ -81,7 +81,7 @@ Ein Klick auf eine Kachel öffnet das Video groß, rechts daneben stehen die Kom
 - Manche Webhoster blockieren das Abspielen ihrer Dateien auf fremden Seiten. Teste dein Video nach dem Hinzufügen.
 
 ## Feedback
-Zwei Reiter: **Neues Feedback** zum Melden von Wünschen, Bugs und falschen Daten, **Eingereicht** mit allen Einträgen (Zahl = offene). Alle sehen alle Einträge.
+Drei Reiter: **Neues Feedback** zum Melden von Wünschen, Bugs und falschen Daten, **Eingereicht** mit allen Einträgen (Zahl = offene) und **Gesucht** mit Namen und Icons, die auf der Seite noch fehlen. Alle sehen alle Einträge.
 
 ![Eingereichtes Feedback mit Likes, Status und aufgeklappten Kommentaren](img/anleitung/de/feedback.webp)
 

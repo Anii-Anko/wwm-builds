@@ -22,25 +22,28 @@ if(window.ResizeObserver)new ResizeObserver(fsaveUpd).observe($("nf"));
 addEventListener("scroll",fsaveUpd,{passive:true});addEventListener("resize",fsaveUpd,{passive:true});
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="s"&&fsaveOn()){e.preventDefault();fsaveGo(formDraft)}});
 $("totop").onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});$("totop").blur()};
+// Alle Ansichten (Abschnitte #v-<name>)
+const VIEWS=["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"];
+const hideViews=()=>VIEWS.forEach(x=>$("v-"+x).classList.add("hide"));
 function route(){setTimeout(gpWatch,0);
  const ok=user&&member;
  const shm=/^#s\/([0-9a-f]{32})$/.exec(location.hash);
  $("v-share").classList.toggle("hide",!(shm&&ok));
  {document.body.classList.remove("csp");if(document.title!=="Moonflower Builds · WWM")document.title="Moonflower Builds · WWM"}
- if(shm&&ok){$("nav").classList.remove("hide");$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderShare(shm[1]);return}
+ if(shm&&ok){$("nav").classList.remove("hide");$("v-gate").classList.add("hide");$("v-anleitung").classList.add("hide");hideViews();document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderShare(shm[1]);return}
  $("nav").classList.toggle("hide",!ok);
  $("v-gate").classList.toggle("hide",ok);
  $("v-anleitung").classList.toggle("hide",location.hash!=="#anleitung");
  $("help-b0").classList.toggle("on",location.hash==="#anleitung");$("help-b")?.classList.toggle("on",location.hash==="#anleitung");
- if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderHelp();return}
- if(!ok){vgClose(true);["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.add("hide"));renderGate();return}
+ if(location.hash==="#anleitung"){if(!ok)$("v-gate").classList.add("hide");hideViews();document.querySelectorAll("#nav a").forEach(a=>a.classList.remove("on"));$("set-b")?.classList.remove("on");cap=null;on=false;held=null;$("capov").classList.add("hide");vgClose(true);renderHelp();return}
+ if(!ok){vgClose(true);hideViews();renderGate();return}
  if(location.hash==="#rotationen"){location.replace("#trainer/rotationen");return}
  const h=location.hash==="#trainer/rotationen"?"rotationen":location.hash.slice(1)||"builds";
  document.querySelector('#nav a[href="#raids"]')?.classList.toggle("hide",!rdOn());document.querySelector('#set-tabs [data-st="raids"]')?.classList.toggle("hide",!rdOn());
  if(!rdReady){const p=rdInit();if(p&&!rdAsk.routed){rdAsk.routed=1;p.then(()=>route())}}
  if(!rdOn()&&(h==="raids"||h.startsWith("raids/")||h==="einstellungen/raids")){if(!rdReady)return;history.replaceState(null,"","#builds");return route()}
  const v=h.startsWith("build-")?"detail":h==="videos"||h.startsWith("videos/")?"videos":h==="tasten"||h.startsWith("einstellungen/")?"einstellungen":h.startsWith("feedback/")?"feedback":h==="raids"||h.startsWith("raids/")?"raids":["builds","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].includes(h)?h:"builds";
- ["builds","detail","neu","einstellungen","trainer","lexikon","feedback","rotationen","videos","news","raids"].forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
+ VIEWS.forEach(x=>$("v-"+x).classList.toggle("hide",x!==v));
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v==="rotationen"?"trainer":v)));
  $("set-b")?.classList.toggle("on",v==="einstellungen");
  cap=null;on=false;held=null;goBtn();$("capov").classList.add("hide");
