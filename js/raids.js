@@ -5,9 +5,9 @@
 // Ansichten: #raids (Rollen aller), #raids/teams, #raids/guides, #raids/guide/<id>, #raids/guide-neu, #raids/guide-bearbeiten/<id>.
 // Alte Links (#raids/raid/<id>, #raids/neu …) landen auf #raids. Tabellen raids/raid_anmeldungen (Update 41–48) werden nicht mehr genutzt.
 let rdOk=false,rdTeams=[],rdGuides=[],rdRollen=new Map(),rdPlaner=false,rdAt=0,rdErr="",rdSub="",rdKom=[],rdKomFor=null,rdKomCnt={},rdForm=false,rdPend="";
-// Vorschau: Raids sind vorerst nur für Admins und Raid-Planer (Hrucz) sichtbar (Reiter, Raid-Rollen in den Einstellungen, Einträge in den News).
-// Für alle freischalten: rdOn auf ()=>true setzen. Planer-Status (RPC ist_raid_planer) wird nach dem Login einmal geholt (rdInit, aus route()).
-const rdOn=()=>!!isAdmin||rdPlaner;
+// Raids sind für alle Mitglieder sichtbar (bis Dez. 2026 nur Admins und Raid-Planer). Zum Verstecken rdOn wieder auf ()=>!!isAdmin||rdPlaner setzen.
+// Planer-Status (RPC ist_raid_planer) wird nach dem Login einmal geholt (rdInit, aus route()).
+const rdOn=()=>true;
 let rdAsk=null,rdReady=false;
 function rdInit(){if(rdAsk||!sb||!user||!member)return rdAsk;rdAsk=sb.rpc("ist_raid_planer").then(({data})=>{rdPlaner=!!data;rdReady=true});return rdAsk}
 const rdNwHide=x=>x.art==="raid"||x.art==="guide"||(x.art==="kommentar"&&String(x.ref||"")[0]==="g");
