@@ -28,9 +28,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600&display=block&text=%E9%A3%8E" rel="stylesheet">
 <script>(()=>{let t="auto",st="ink";try{t=localStorage.getItem("wwm-theme")||"auto";localStorage.removeItem("wwm-style");const q=new URLSearchParams(location.search).get("stil");if(["klar","neon"].includes(q))st=q}catch(e){}
 const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+(st==="neon"?"Sora:wght@500;600;700&family=Inter:wght@400;500;600":"Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600")+"&display=swap";document.head.append(l)}d.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t})()</script>
-<link rel="stylesheet" href="css/basis.css?v=2026122124">
-<link rel="stylesheet" href="css/tusche-gold.css?v=2026122124">
-<link rel="stylesheet" href="css/bereiche.css?v=2026122124">
+<link rel="stylesheet" href="css/basis.css?v=2026122130">
+<link rel="stylesheet" href="css/tusche-gold.css?v=2026122130">
+<link rel="stylesheet" href="css/bereiche.css?v=2026122130">
 </head>
 <body>
 <header class="band">
@@ -131,9 +131,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 
 <div class="card fs dsec" id="fs-gs"><h3>Gear-Sets</h3><p class="small">Choose the sets and whether you mean the 2-piece or 4-piece bonus. The bonus is shown right away. The Attunement below depends on the chosen weapons.</p><div class="setcols"><div><p class="meta setcol-h" data-g="wa">Weapon / Accessory</p><div id="n-sets-w" class="slots"></div><button type="button" class="set-add" data-side="w">+ Weapon-Set</button><div class="attn"><label for="n-rw">Attunement (last value)</label><select id="n-rw"></select><p class="small attn-h" id="n-rw-h" aria-live="polite"></p></div></div><div><p class="meta setcol-h" data-g="ruestung">Armor</p><div id="n-sets-a" class="slots"></div><button type="button" class="set-add" data-side="a">+ Armor-Set</button><div class="attn"><label for="n-ra">Attunement (last value)</label><select id="n-ra"></select><p class="small attn-h" id="n-ra-h" aria-live="polite"></p></div></div><div class="setcol-b"><p class="meta setcol-h" data-g="bogen">Bow / Ring</p><p class="small">Bow and ring sets only have a 2-piece bonus.</p><div id="n-sets-b" class="slots"></div><button type="button" class="set-add" data-side="b">+ Bow-Set</button></div></div></div>
 
-<div class="card fs dsec" id="fs-st"><h3>Stats</h3><div class="seg lxtabs sv-tabs" role="tablist" aria-label="Stats"><button type="button" role="tab" data-sv="bp" class="on" aria-selected="true">Breakpoints</button><button type="button" role="tab" data-sv="afx" aria-selected="false">Affixes</button><button type="button" role="tab" data-sv="prio" aria-selected="false">Good / Avoid</button><button type="button" role="tab" data-sv="sp" aria-selected="false">Special</button></div><div class="sv-p" data-sv="bp" role="tabpanel"><p class="small">Only stats where a threshold matters: value (number or %), optionally as Min or Max or as a range Min–Max, e.g. “Precision Rate 100 % Min” or “Critical Rate 70–75 %”. Reorder with ↑ ↓ or by dragging the number.</p><div id="n-werte" class="swcol"></div></div><div class="sv-p" data-sv="afx" role="tabpanel" hidden><div id="n-var" class="vbar"></div><p class="small">Optional: with “+ Variant” you can offer several affix combinations, e.g. a Min and a Max build. Affixes and equipped gear are saved per variant, everything else applies to all.</p><p class="small">How many gear pieces carry each substat, e.g. “Max Physical Attack ×12”.</p><div id="n-affixe" class="swcol"></div></div><div class="sv-p" data-sv="prio" role="tabpanel" hidden><p class="small">Which substats are good for this build (without values), listed in the order you want. Reorder with ↑ ↓ or by dragging the handle. Under “Avoid” list substats you don’t want.</p><div id="n-stats" class="statgrid"></div></div><div class="sv-p" data-sv="sp" role="tabpanel" hidden><p class="small">Stats of the special line: All Martial Arts / All Mystic / Area or Single-Target Mystic, Boss, PvP and the weapon boosts of your weapons. Reorder with ↑ ↓ or by dragging the number.</p><div id="n-special" class="swcol"></div></div></div>
-
-<div class="card fs dsec" id="fs-gear"><details><summary><h3>Equipped gear</h3></summary><p class="small">Optional: the substats of each piece with their values and the attunement. Only an example of how the affixes can be spread, the affix list is set under Stats → Affixes.</p><div id="n-var-g" class="vbar"></div><div id="n-ausr" class="ausr-g"></div></details></div>
+<div class="card fs dsec" id="fs-st"><h3>Stats</h3><div class="seg lxtabs sv-tabs" role="tablist" aria-label="Stats"><button type="button" role="tab" data-sv="bp" class="on" aria-selected="true">Breakpoints</button><button type="button" role="tab" data-sv="afx" aria-selected="false">Affixes</button><button type="button" role="tab" data-sv="prio" aria-selected="false">Good / Avoid</button><button type="button" role="tab" data-sv="sp" aria-selected="false">Special</button></div><div class="sv-p" data-sv="bp" role="tabpanel"><p class="small">Only stats where a threshold matters: value (number or %), optionally as Min or Max or as a range Min–Max, e.g. “Precision Rate 100 % Min” or “Critical Rate 70–75 %”. Reorder with ↑ ↓ or by dragging the number.</p><div id="n-werte" class="swcol"></div></div><div class="sv-p" data-sv="afx" role="tabpanel" hidden><div id="n-var" class="vbar"></div><p class="small">Optional: with “+ Variant” you can offer several affix combinations, e.g. a Min and a Max build. Affixes are saved per variant, everything else applies to all.</p><p class="small">How many gear pieces carry each substat, e.g. “Max Physical Attack ×12”.</p><div id="n-affixe" class="swcol"></div></div><div class="sv-p" data-sv="prio" role="tabpanel" hidden><p class="small">Which substats are good for this build (without values), listed in the order you want. Reorder with ↑ ↓ or by dragging the handle. Under “Avoid” list substats you don’t want.</p><div id="n-stats" class="statgrid"></div></div><div class="sv-p" data-sv="sp" role="tabpanel" hidden><p class="small">Stats of the special line: All Martial Arts / All Mystic / Area or Single-Target Mystic, Boss, PvP and the weapon boosts of your weapons. Reorder with ↑ ↓ or by dragging the number.</p><div id="n-special" class="swcol"></div></div></div>
 
 <div class="card fs dsec" id="fs-kb"><h3>Recommended key bindings</h3><p class="small" data-ih>Optional: recommend one of your profiles from <a href="#tasten">Key bindings</a>. Others see it on the build and can adopt it with one click. Rotations still always show the viewer’s own keys.</p><select id="n-kb" aria-label="Recommended key bindings"></select><p class="small" id="n-kb-h" aria-live="polite"></p></div>
 
@@ -279,30 +277,30 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 
 <button type="button" id="totop" title="Back to top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script defer src="js/basis.js?v=2026122124"></script>
-<script defer src="js/texte-de.js?v=2026122124"></script>
-<script defer src="js/tasten.js?v=2026122124"></script>
-<script defer src="js/kern.js?v=2026122124"></script>
-<script defer src="js/datenbank.js?v=2026122124"></script>
-<script defer src="js/feedback.js?v=2026122124"></script>
-<script defer src="js/login.js?v=2026122124"></script>
-<script defer src="js/spieldaten.js?v=2026122124"></script>
-<script defer src="js/builds.js?v=2026122124"></script>
-<script defer src="js/wuensche.js?v=2026122124"></script>
-<script defer src="js/neuigkeiten.js?v=2026122124"></script>
-<script defer src="js/live.js?v=2026122124"></script>
-<script defer src="js/cheatsheet.js?v=2026122124"></script>
-<script defer src="js/formular.js?v=2026122124"></script>
-<script defer src="js/rotation-editor.js?v=2026122124"></script>
-<script defer src="js/meine-rotationen.js?v=2026122124"></script>
-<script defer src="js/formular-sets-stats.js?v=2026122124"></script>
-<script defer src="js/einstellungen.js?v=2026122124"></script>
-<script defer src="js/trainer.js?v=2026122124"></script>
-<script defer src="js/lexikon.js?v=2026122124"></script>
-<script defer src="js/anleitung.js?v=2026122124"></script>
-<script defer src="js/videos.js?v=2026122124"></script>
-<script defer src="js/raids.js?v=2026122124"></script>
-<script defer src="js/profil.js?v=2026122124"></script>
-<script defer src="js/app.js?v=2026122124"></script>
+<script defer src="js/basis.js?v=2026122130"></script>
+<script defer src="js/texte-de.js?v=2026122130"></script>
+<script defer src="js/tasten.js?v=2026122130"></script>
+<script defer src="js/kern.js?v=2026122130"></script>
+<script defer src="js/datenbank.js?v=2026122130"></script>
+<script defer src="js/feedback.js?v=2026122130"></script>
+<script defer src="js/login.js?v=2026122130"></script>
+<script defer src="js/spieldaten.js?v=2026122130"></script>
+<script defer src="js/builds.js?v=2026122130"></script>
+<script defer src="js/wuensche.js?v=2026122130"></script>
+<script defer src="js/neuigkeiten.js?v=2026122130"></script>
+<script defer src="js/live.js?v=2026122130"></script>
+<script defer src="js/cheatsheet.js?v=2026122130"></script>
+<script defer src="js/formular.js?v=2026122130"></script>
+<script defer src="js/rotation-editor.js?v=2026122130"></script>
+<script defer src="js/meine-rotationen.js?v=2026122130"></script>
+<script defer src="js/formular-sets-stats.js?v=2026122130"></script>
+<script defer src="js/einstellungen.js?v=2026122130"></script>
+<script defer src="js/trainer.js?v=2026122130"></script>
+<script defer src="js/lexikon.js?v=2026122130"></script>
+<script defer src="js/anleitung.js?v=2026122130"></script>
+<script defer src="js/videos.js?v=2026122130"></script>
+<script defer src="js/raids.js?v=2026122130"></script>
+<script defer src="js/profil.js?v=2026122130"></script>
+<script defer src="js/app.js?v=2026122130"></script>
 </body>
 </html>
