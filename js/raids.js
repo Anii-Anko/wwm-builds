@@ -79,24 +79,29 @@ ${ids.length?`<div class="card rd-tbl-w"><table class="rd-tbl"><thead><tr><th>${
 // ===== Teams =====
 // Vorschlag: rdGen = {g:Größe, comp:{rolle:Anzahl}, n:Teams, aus:Set(abgewählte Mitglieder), mix:Zufall, teams:[[{r,u,p}]], rest:[ids]}
 let rdGen=null;
-function rdGenNew(g){const ids=[...rdRollen.keys()];return {g,comp:{...RD_COMP[g]},n:0,aus:new Set(),mix:0,teams:[],rest:[],ids}}
+function rdGenNew(g){const ids=[...rdRollen.keys()];return {g,comp:{...RD_COMP[g]},n:0,aus:new Set(),mix:0,swap:true,teams:[],rest:[],ids}}
 // Zufallszahlen mit festem Startwert, damit „Neu mischen“ wiederholbar bleibt
-const rdRnd=seed=>{let x=seed||1;return ()=>(x=(x*1103515245+12345)%2147483648)/2147483648};
+const rdRnd=seed=>{let a=seed>>>0||1;return ()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}};
 // Verteilung: zuerst Tank, Heal, Support mit Menschen in ihrer Main-Rolle, dann dieselben Rollen mit Alternativen (bevorzugt Leute mit DPS-Main),
 // dann DPS (Main vor Alternative). Reihum über die Teams, damit alle gleich viele Menschen bekommen. Was leer bleibt, spielt eine AI.
 function rdGenRun(G){const size=RD_ROLES.reduce((s,[k])=>s+(+G.comp[k]||0),0),pool=[...rdRollen.keys()].filter(id=>!G.aus.has(id));
  const rnd=rdRnd(G.mix);const sh=a=>{const b=a.map(x=>[G.mix?rnd():0,x]);b.sort((p,q)=>p[0]-q[0]);return b.map(x=>x[1])};
  const n=G.n>0?G.n:Math.max(1,Math.ceil(pool.length/Math.max(1,size)));
  const teams=Array.from({length:n},()=>RD_ROLES.flatMap(([k])=>Array.from({length:+G.comp[k]||0},()=>({r:k,u:null,p:""}))));
- const used=new Set(),ent=id=>rdRollen.get(id)||[];
+ // Beim Mischen mit „Rollen tauschen“: jede Person bekommt zufällig eine ihrer Rollen als Hauptrolle für diesen Vorschlag (Main oder Alternative)
+ const swp=new Map();if(G.mix&&G.swap)pool.forEach(id=>{const e=[...(rdRollen.get(id)||[])],i=Math.floor(rnd()*e.length);if(i>0)e.unshift(e.splice(i,1)[0]);swp.set(id,e)});
+ const used=new Set(),ent=id=>swp.get(id)||rdRollen.get(id)||[];
  const fill=(r,cands)=>{for(let lvl=0;;lvl++){let any=false;for(const t of teams){const sl=t.filter(s=>s.r===r)[lvl];if(!sl)continue;any=true;if(sl.u)continue;
    const id=cands.find(c=>!used.has(c));if(!id)return;used.add(id);sl.u=id;sl.p=(ent(id).find(x=>x.r===r)||{}).p||""}if(!any)return}};
  const byName=a=>a.sort((x,y)=>rdName(x).localeCompare(rdName(y)));
  const pl=sh(byName(pool));
  RD_PRIO.forEach(r=>fill(r,pl.filter(id=>ent(id)[0].r===r)));
- RD_PRIO.forEach(r=>{const c=pl.filter(id=>!used.has(id)&&ent(id).slice(1).some(x=>x.r===r));
+ // Mit getauschten Rollen gilt die gewürfelte Rolle; Alternativen füllen dann erst ganz am Ende noch leere Plätze
+ if(!swp.size)RD_PRIO.forEach(r=>{const c=pl.filter(id=>!used.has(id)&&ent(id).slice(1).some(x=>x.r===r));
   c.sort((a,b)=>(ent(a)[0].r==="dps"?0:1)-(ent(b)[0].r==="dps"?0:1)||ent(a).findIndex(x=>x.r===r)-ent(b).findIndex(x=>x.r===r));fill(r,c)});
- fill("dps",pl.filter(id=>ent(id)[0].r==="dps"));fill("dps",pl.filter(id=>ent(id).some(x=>x.r==="dps")));
+ fill("dps",pl.filter(id=>ent(id)[0].r==="dps"));
+ if(swp.size)RD_PRIO.forEach(r=>fill(r,pl.filter(id=>ent(id).some(x=>x.r===r))));
+ fill("dps",pl.filter(id=>ent(id).some(x=>x.r==="dps")));
  G.teams=teams;G.rest=pl.filter(id=>!used.has(id));G.size=size}
 const rdSlotH=(s,edit)=>{const me=s.u===user.id;
  const sel=edit?`<select class="rd-ssel" data-ed="${edit}" aria-label="${esc(rdRN(s.r))}"><option value="">🤖 ${T("AI")}</option>${rdCandOpts(s.r,s.u)}</select>`:"";
@@ -120,7 +125,7 @@ ${saved||`<div class="card empty"><p class="meta">${T("No teams saved yet.")}${r
 ${G?`<div class="rd-cnt">${RD_ROLES.map(([k,l,ic])=>`<label class="rd-n"><span aria-hidden="true">${ic}</span>${esc(T(l))}<input type="number" min="0" max="${G.g}" data-gc="${k}" value="${G.comp[k]}"></label>`).join("")}
 <label class="rd-n">${T("Teams")}<input type="number" min="0" max="20" data-gn value="${G.n||""}" placeholder="${esc(T("auto"))}"></label><span class="small${G.size!==G.g?" err":""}" id="rd-gsum">${T("{0} of {1}",G.size,G.g)}</span></div>
 <details class="rd-who"><summary>${T("Who is playing? ({0} of {1})",G.ids.filter(id=>!G.aus.has(id)).length,G.ids.length)}</summary><div class="rd-whol">${G.ids.map(id=>`<button type="button" class="rd-wb${G.aus.has(id)?"":" on"}" data-gw="${esc(id)}" aria-pressed="${!G.aus.has(id)}">${esc(rdName(id))} <span aria-hidden="true">${rdRI(rdRollen.get(id)[0].r)}</span></button>`).join("")}</div></details>
-<div class="row rd-act"><button type="button" class="btn sm" data-gmix>${T("Shuffle")}</button>${rdPlaner?`<button type="button" class="btn sm pri" data-gsave>${T("Save as {0}-player teams",G.g)}</button>`:""}</div>
+<div class="row rd-act"><button type="button" class="btn sm" data-gmix>${T("Shuffle")}</button><label class="rd-swp"><input type="checkbox" data-gswap${G.swap?" checked":""}> ${T("Also swap main roles when shuffling")}</label>${rdPlaner?`<button type="button" class="btn sm pri" data-gsave>${T("Save as {0}-player teams",G.g)}</button>`:""}</div>
 <div class="rd-teams">${G.teams.map((t,i)=>rdTeamCard(T("Team {0}",i+1),t,{edit:rdPlaner?"g"+i:""})).join("")}</div>
 ${G.rest.length?`<p class="small rd-rest">${T("No fitting slot: {0}",G.rest.map(id=>esc(rdName(id))).join(", "))}</p>`:""}`
  :`<p class="small">${T("Choose a team size.")}</p>`}</section>`;
@@ -158,6 +163,7 @@ async function rdChange(e){const el=e.target;
  rdInput(e)}
 function rdInput(e){const el=e.target;
  if(rdGen&&(el.dataset.gc||el.dataset.gn!=null)){if(e.type!=="change")return;if(el.dataset.gc)rdGen.comp[el.dataset.gc]=Math.max(0,Math.min(10,+el.value||0));else rdGen.n=Math.max(0,Math.min(20,+el.value||0));rdGenRun(rdGen);rdRedraw();return}
+ if(rdGen&&el.dataset.gswap!=null){if(e.type!=="change")return;rdGen.swap=el.checked;if(rdGen.mix){rdGenRun(rdGen);rdRedraw()}return}
  if(el.id==="rd-gv")rdVidHint()}
 function rdSubmit(e){const f=e.target;if(f.id==="rd-gf"){e.preventDefault();rdSaveGuide(f)}else if(f.id==="rd-kf"){e.preventDefault();rdKSend()}}
 // Neu zeichnen ohne Sprung (nach Aktionen und Live-Updates); offene Formulare bleiben unberührt

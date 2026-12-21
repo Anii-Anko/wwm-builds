@@ -424,3 +424,4 @@ button.rd-s.rd-open{width:100%;justify-content:space-between;cursor:pointer;font
 .rd-th h3{white-space:nowrap}.rd-th .small{flex:1 1 auto}.rd-th .rd-x{margin-left:auto}
 .rd-team .rd-sl{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .rd-team .rd-s.on .rd-sn{flex:0 0 auto;max-width:45%}.rd-team .rd-s .rd-pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-team .rd-s .rd-rg{margin-left:auto}
+.rd-swp{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13.5px;font-weight:400;color:var(--mute)}.rd-swp input{width:auto;min-height:0}
