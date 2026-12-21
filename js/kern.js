@@ -106,7 +106,7 @@ function emoPlace(p,b){p.style.left=p.style.top="0px";const o=p.getBoundingClien
 function emoClose(){document.querySelectorAll(".emo-p").forEach(p=>{p.previousElementSibling?.setAttribute("aria-expanded","false");p.remove()})}
 document.addEventListener("click",e=>{
  const b=e.target.closest(".emo-b"),pk=e.target.closest(".emo-p button");
- if(pk){const bt=pk.closest(".emo-p").previousElementSibling,ta=(bt&&bt.dataset.ta&&$(bt.dataset.ta))||pk.closest("form")?.querySelector("textarea");if(ta){const u=ta.dataset.cur!=null,s=u?ta.selectionStart:ta.value.length,en=u?ta.selectionEnd:s,v=pk.textContent;
+ if(pk){const bt=pk.closest(".emo-p").previousElementSibling;if(bt&&bt.dataset.rx&&typeof rxPick==="function"){emoClose();rxPick(bt.dataset.rx,pk.textContent);return}const ta=(bt&&bt.dataset.ta&&$(bt.dataset.ta))||pk.closest("form")?.querySelector("textarea");if(ta){const u=ta.dataset.cur!=null,s=u?ta.selectionStart:ta.value.length,en=u?ta.selectionEnd:s,v=pk.textContent;
   if(ta.maxLength>0&&ta.value.length-(en-s)+v.length>ta.maxLength)return;
   ta.setRangeText(v,s,en,"end");ta.dispatchEvent(new Event("input",{bubbles:true}));ta.focus({preventScroll:true})}return}
  if(b){const open=b.nextElementSibling?.classList.contains("emo-p");emoClose();if(open)return;

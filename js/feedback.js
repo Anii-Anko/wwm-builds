@@ -31,7 +31,7 @@ async function loadFeedback(){
  const {data,error}=await sb.from("feedback").select("*").order("erstellt_am",{ascending:false});
  if(error){$("fb-list").innerHTML=`<p class="meta">${T("Entries could not be loaded: ")}${esc(error.message)}</p>`;return}
  fbData=data||[];
- const [lk,km]=await Promise.all([sb.from("feedback_likes").select("feedback_id,user_id"),sb.from("feedback_kommentare").select("*").order("erstellt_am",{ascending:true})]);
+ const [lk,km]=await Promise.all([sb.from("feedback_likes").select("feedback_id,user_id"),sb.from("feedback_kommentare").select("*").order("erstellt_am",{ascending:true}),rxLoad()]);
  fbKom=km.error?null:km.data||[];
  fbLikes=lk.error?null:lk.data||[];$("fb-so-w").classList.toggle("hide",!fbLikes);
  fbUrls={};const all=fbData.filter(f=>isAdmin||f.user_id===user?.id).flatMap(f=>f.bilder||[]);if(all.length){const {data:su}=await sb.storage.from(FBB).createSignedUrls(all,3600);(su||[]).forEach(x=>{if(x.signedUrl)fbUrls[x.path]=x.signedUrl})}
@@ -63,7 +63,7 @@ let fbData=[],fbLikes=null,fbDoneOpen=false,fbKom=null;const fbKOpen=new Set();
 const fbKOf=id=>fbKom?fbKom.filter(k=>k.feedback_id===id):[];
 function fbKomHtml(f){if(!fbKom)return"";const L=fbKOf(f.id),me=k=>!!user&&k.user_id===user.id;
  return `<details class="fb-k" data-id="${f.id}"${fbKOpen.has(f.id)?" open":""}><summary>${T("Comments")}${L.length?` (${L.length})`:""}</summary>
-<div class="fb-kl">${L.length?L.map(k=>`<div class="vg-k${me(k)?" own":""}"><div class="vg-kt"><b>${mpN(k.user_id,k.autor)}</b><span class="small">${new Date(k.erstellt_am).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</span>${me(k)||isAdmin?`<button type="button" class="vg-kd fb-kd" data-id="${k.id}" title="${esc(T(me(k)?"Delete your comment":"Delete comment (admin)"))}" aria-label="${esc(T("Delete comment"))}">${BIN_SVG}</button>`:""}</div><p>${esc(k.text)}</p></div>`).join(""):`<p class="small">${T("No comments yet.")}</p>`}</div>
+<div class="fb-kl">${L.length?L.map(k=>`<div class="vg-k${me(k)?" own":""}"><div class="vg-kt"><b>${mpN(k.user_id,k.autor)}</b><span class="small">${new Date(k.erstellt_am).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</span>${me(k)||isAdmin?`<button type="button" class="vg-kd fb-kd" data-id="${k.id}" title="${esc(T(me(k)?"Delete your comment":"Delete comment (admin)"))}" aria-label="${esc(T("Delete comment"))}">${BIN_SVG}</button>`:""}</div><p>${esc(k.text)}</p>${rxBar("k",k.id)}</div>`).join(""):`<p class="small">${T("No comments yet.")}</p>`}</div>
 <form class="vg-kf fb-kf" data-id="${f.id}"><label class="vh" for="fb-kt-${f.id}">${T("Write a comment")}</label><textarea id="fb-kt-${f.id}" rows="2" maxlength="1000" required placeholder="${esc(T("Write a comment …"))}"></textarea><div class="row"><button type="submit" class="btn pri sm">${T("Send")}</button>${EMO_BTN()}<span class="small fb-km" aria-live="polite"></span></div></form></details>`}
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
 const fbCnt=id=>fbLikes?fbLikes.filter(l=>l.feedback_id===id).length:0;
@@ -75,7 +75,7 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
  const own=fbLikes?fbData.filter(f=>f.user_id===user?.id):[],got=own.reduce((s,f)=>s+fbCnt(f.id),0);
  $("fb-sum").classList.toggle("hide",!own.length);if(own.length)$("fb-sum").innerHTML=`${HEART}<span>${got===1?T("Your entries received {0} like from other members.","<b>1</b>"):T("Your entries received {0} likes from other members.",`<b>${got}</b>`)}</span>${fa?"":`<button type="button" class="btn sm" id="fb-sum-me">${T("Show mine")}</button>`}`;
  if($("fb-sum-me"))$("fb-sum-me").onclick=()=>{$("fb-fa").value="me";drawFeedback()};
- const card=f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(fbKat(f.kategorie))}</span> <span class="meta">${mpN(f.user_id,f.autor)}${f.user_id===user?.id?" ("+T("you")+")":""} · ${new Date(f.erstellt_am).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</span></span><span class="fb-r">${likeBtn(f)}${isAdmin?`<select class="fb-st st-${FBST.indexOf(f.status)}" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,fbSt(x),x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(fbSt(f.status))}</span>`}${isAdmin||f.user_id===user?.id?`<button type="button" class="fb-del dng" data-id="${f.id}" title="${esc(T(isAdmin?"Delete ticket (admin only)":"Delete your entry"))}">${T("Delete")}</button>`:""}</span></div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p>${fbPicsHtml(f)}${fbKomHtml(f)}</div>`;
+ const card=f=>`<div class="card fbi"><div class="row" style="justify-content:space-between"><span><span class="tag">${esc(fbKat(f.kategorie))}</span> <span class="meta">${mpN(f.user_id,f.autor)}${f.user_id===user?.id?" ("+T("you")+")":""} · ${new Date(f.erstellt_am).toLocaleString(LOC,{dateStyle:"short",timeStyle:"short"})}</span></span><span class="fb-r">${likeBtn(f)}${isAdmin?`<select class="fb-st st-${FBST.indexOf(f.status)}" data-id="${f.id}" aria-label="Status">${FBST.map(x=>opt(x,fbSt(x),x===f.status)).join("")}</select>`:`<span class="tag st-${FBST.indexOf(f.status)}">${esc(fbSt(f.status))}</span>`}${isAdmin||f.user_id===user?.id?`<button type="button" class="fb-del dng" data-id="${f.id}" title="${esc(T(isAdmin?"Delete ticket (admin only)":"Delete your entry"))}">${T("Delete")}</button>`:""}</span></div><p style="white-space:pre-line;margin:10px 0 0">${esc(f.text)}</p>${fbPicsHtml(f)}${rxBar("f",f.id)}${fbKomHtml(f)}</div>`;
  // Erledigte nicht verstecken: eigener aufklappbarer Bereich „Erledigt (n)“ unter den offenen; bei Suche oder Status-Filter „Erledigt“ automatisch offen
  const LO=L.filter(f=>f.status!=="erledigt"),LD=L.filter(f=>f.status==="erledigt"),dOpen=fbDoneOpen||!!q||fs==="erledigt";
  const nO=fbData.filter(f=>f.status!=="erledigt").length;$("fb-cnt").textContent=fbData.length?T("{0} entries · {1} open · {2} done",fbData.length,nO,fbData.length-nO):"";
@@ -92,7 +92,7 @@ function drawFeedback(){const q=$("fb-q").value.trim().toLowerCase(),fk=$("fb-fk
   b.disabled=true;const pics=(fbData.find(f=>f.id===id)?.bilder)||[];const {data:del,error}=await sb.from("feedback").delete().eq("id",id).select("id");if(!error&&del?.length&&pics.length)await sb.storage.from(FBB).remove(pics);b.disabled=false;delete b.dataset.arm;b.textContent=T("Delete");
   if(error){alertMsg(T("Delete failed: ")+error.message);return}
   if(!del?.length){alertMsg(T("Deleting not possible yet: database update 12 (delete feedback) has not been run."));return}
-  fbData=fbData.filter(f=>f.id!==id);if(fbKom)fbKom=fbKom.filter(k=>k.feedback_id!==id);if(fbLikes)fbLikes=fbLikes.filter(l=>l.feedback_id!==id);fbBadge(fbUnread());drawFeedback();alertMsg(T("Ticket deleted."))});
+  fbData=fbData.filter(f=>f.id!==id);if(fbKom)fbKom=fbKom.filter(k=>k.feedback_id!==id);if(fbLikes)fbLikes=fbLikes.filter(l=>l.feedback_id!==id);if(fbRx)fbRx=fbRx.filter(r=>r.feedback_id!==id);fbBadge(fbUnread());drawFeedback();alertMsg(T("Ticket deleted."))});
  $("fb-list").querySelectorAll(".fb-k").forEach(d=>d.ontoggle=()=>{const id=+d.dataset.id;d.open?fbKOpen.add(id):fbKOpen.delete(id)});
  $("fb-list").querySelectorAll(".fb-kf").forEach(fm=>{const ta=fm.querySelector("textarea"),bt=fm.querySelector("button"),m=fm.querySelector(".fb-km");
   ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();fm.requestSubmit()}};
@@ -135,3 +135,26 @@ function drawGesucht(){const ic=ICONS||{},nm=[],ik=[];
 $("fb-gs").addEventListener("click",e=>{const b=e.target.closest(".gs-i,.gs-all");if(!b)return;if(b.classList.contains("gs-all"))e.preventDefault();const g=T(b.dataset.gg),n=b.dataset.gn;
  const line=b.classList.contains("gs-all")?(b.dataset.gk==="n"?T("German names: {0} ({1} missing), screenshot attached",g,b.dataset.gc):T("Icons: {0} ({1} missing), screenshot attached",g,b.dataset.gc)):b.dataset.gk==="n"?T("German name for “{0}” ({1}): ",n,g):T("Icon for “{0}” ({1})",n,g);
  location.hash="#feedback";setTimeout(()=>{$("fb-k").value="Daten fehlen/falsch";$("fb-k").dispatchEvent(new Event("change"));const t=$("fb-t");if(!t.value.includes(line))t.value=(t.value.trim()?t.value.trim()+"\n":"")+line;t.focus();t.setSelectionRange(t.value.length,t.value.length);alertMsg(T("Please attach a screenshot from the game."))},80)});
+// Emoji-Reaktionen (SQL-Update 55) auf Einträge („f“) und Kommentare („k“), wie bei Discord: gleiche Emojis gestapelt mit Zähler,
+// Tippen schaltet die eigene Reaktion an/aus, „+“ öffnet die Emoji-Auswahl. Wer reagiert hat: Tooltip, auf dem Handy lange drücken.
+let fbRx=null;
+async function rxLoad(){if(!sb)return;const {data,error}=await sb.from("feedback_reaktionen").select("id,feedback_id,kommentar_id,user_id,autor,emoji").order("id",{ascending:true});fbRx=error?null:data||[]}
+const rxOf=(t,id)=>fbRx?fbRx.filter(r=>(t==="f"?r.feedback_id:r.kommentar_id)===id):[];
+const rxNames=L=>L.map(r=>r.user_id===user?.id?T("you"):(r.autor||"?")).join(", ");
+function rxBar(t,id){if(!fbRx||!user)return "";const L=rxOf(t,id),g=new Map();L.forEach(r=>{if(!g.has(r.emoji))g.set(r.emoji,[]);g.get(r.emoji).push(r)});
+ return `<div class="rx-bar">${[...g].map(([e,rs])=>{const on=rs.some(r=>r.user_id===user.id),w=e+" "+rxNames(rs);return `<button type="button" class="rx${on?" on":""}" data-rx="${t}:${id}" data-e="${esc(e)}" aria-pressed="${on}" title="${esc(w)}" aria-label="${esc(w)}">${esc(e)}<span>${rs.length}</span></button>`}).join("")}<span class="emo-w"><button type="button" class="ib emo-b rx-add" data-rx="${t}:${id}" aria-haspopup="true" aria-expanded="false" title="${esc(T("Add reaction"))}" aria-label="${esc(T("Add reaction"))}">${L.length?"+":"🙂+"}</button></span></div>`}
+async function rxToggle(key,e){if(!fbRx||!user||!sb)return;const [t,n]=key.split(":"),id=+n,col=t==="f"?"feedback_id":"kommentar_id",mine=fbRx.find(r=>r[col]===id&&r.user_id===user.id&&r.emoji===e),bak=fbRx.slice();
+ if(mine){fbRx=fbRx.filter(r=>r!==mine);drawFeedback();const {error}=await sb.from("feedback_reaktionen").delete().eq("id",mine.id);if(error){fbRx=bak;drawFeedback();alertMsg(T("Reaction failed: ")+error.message)}return}
+ const tmp={id:-Date.now(),feedback_id:t==="f"?id:null,kommentar_id:t==="k"?id:null,user_id:user.id,autor:"",emoji:e};fbRx=[...fbRx,tmp];drawFeedback();
+ const {data,error}=await sb.from("feedback_reaktionen").insert({[col]:id,emoji:e}).select("id,feedback_id,kommentar_id,user_id,autor,emoji").single();
+ if(error){fbRx=bak;drawFeedback();alertMsg(T("Reaction failed: ")+error.message);return}fbRx=fbRx.map(r=>r===tmp?data:r);drawFeedback()}
+// Auswahl aus dem Emoji-Feld (kern.js ruft rxPick, wenn der Knopf data-rx trägt)
+function rxPick(key,e){const [t,n]=key.split(":"),col=t==="f"?"feedback_id":"kommentar_id";if(fbRx&&fbRx.some(r=>r[col]===+n&&r.user_id===user?.id&&r.emoji===e))return;rxToggle(key,e)}
+// Lange drücken (Handy): Namen zeigen statt umschalten
+let rxLp=null,rxLpDone=false;
+function rxTip(b){rxTipClose();const p=document.createElement("div");p.className="rx-tip";p.setAttribute("role","status");p.textContent=b.title;document.body.appendChild(p);emoPlace(p,b)}
+function rxTipClose(){document.querySelectorAll(".rx-tip").forEach(x=>x.remove())}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button.rx");rxTipClose();if(!b||e.pointerType==="mouse")return;rxLpDone=false;clearTimeout(rxLp);rxLp=setTimeout(()=>{rxLpDone=true;rxTip(b)},450)});
+["pointerup","pointercancel","scroll"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(rxLp),true));
+document.addEventListener("contextmenu",e=>{if(e.target.closest("button.rx"))e.preventDefault()});
+document.addEventListener("click",e=>{const b=e.target.closest("button.rx");if(!b)return;if(rxLpDone){rxLpDone=false;return}rxToggle(b.dataset.rx,b.dataset.e)});
