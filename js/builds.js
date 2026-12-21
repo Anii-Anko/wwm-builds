@@ -171,7 +171,6 @@ function renderDetail(id){
   <div class="card dsec" id="ds-iw"><h3>Inner Ways</h3>${slotCards(b.iw,"iw")}</div>
   <div class="card dsec" id="ds-ms"><h3>Mystic Skills</h3>${slotCards(b.ms,"ms")}</div>
   <div class="card dsec" id="ds-st" style="grid-column:1/-1"><h3>Stats</h3>${statView(b.stats,b)}</div>
-  ${ausrView(b)}
  </div>
  <h2 class="dsec" id="ds-rot" style="margin-top:32px">${T("Rotations")}</h2>
  <div id="d-rots">${rotsHtml(b)}</div>
