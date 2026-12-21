@@ -1,6 +1,12 @@
 // formular.js: Build-Formular: Inner-Way-Tier, Mystic-Slots, Path
 // Eintragen / Bearbeiten
 let editId=null,rots=[],formFor=undefined;
+// Bearbeitungssperre (SQL-Update 54): beim Öffnen holen, alle 2 Min. verlängern (gilt 5 Min.), beim Verlassen freigeben
+let lockId=null,lockT=null;
+const lockMsg=n=>T("{0} is editing this build right now. Please try again later.",n);
+async function lockGet(id){try{const {data,error}=await sb.rpc("build_sperren",{p_id:id});return error?null:data}catch(e){return null}}
+function lockStart(id){if(lockId===id)return;lockEnd();lockId=id;lockT=setInterval(()=>lockGet(id),120000)}
+function lockEnd(){if(lockT)clearInterval(lockT);lockT=null;if(lockId){const id=lockId;lockId=null;sb.rpc("build_sperren",{p_id:id,p_frei:true}).then(()=>{},()=>{})}}
 // Empfohlenes Mindest-Tier je Inner Way (1..6); fehlend = keine Angabe
 const tierOk=t=>{t=+t;return Number.isInteger(t)&&t>=1&&t<=6?t:0};
 const tierSel=(cls,t,lab)=>{t=tierOk(t);return `<select class="${cls}" aria-label="${lab}" title="${esc(T("Recommended minimum tier"))}"><option value="">Min. Tier</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===t?" selected":""}>T${n}</option>`).join("")}</select>`};

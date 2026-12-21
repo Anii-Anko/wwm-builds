@@ -137,6 +137,7 @@ function renderForm(){
  $("n-h").textContent=b?T("Edit build"):T("Add build");
  $("n-x").classList.toggle("hide",!b);
  $("n-msg").textContent="";
+ if(editId)lockStart(editId);
  if(formFor!==editId||!$("n-w1").options.length){fillForm(b);formFor=editId}
  entUi(b);
  bwPrefill();
@@ -147,7 +148,7 @@ function entUi(b){formDraft=!!(entOk&&b?.entwurf);
  $("n-sd").classList.toggle("hide",!entOk);$("fsave-d").classList.toggle("hide",!entOk);
  const l=formDraft?T("Publish build"):T("Save build");$("n-s").textContent=l;$("fsave-b").querySelector("span").textContent=l;$("fsave-b").setAttribute("aria-label",l);
  $("fsave-b").title=formDraft?T("Publish build: all members can see it"):T("Save build (Ctrl+S)")}
-$("n-x").addEventListener("click",()=>{const id=editId;editId=null;formFor=undefined;location.hash=id?"build-"+id:"builds"});
+$("n-x").addEventListener("click",()=>{const id=editId;lockEnd();editId=null;formFor=undefined;location.hash=id?"build-"+id:"builds"});
 $("nf").addEventListener("submit",async e=>{
  e.preventDefault();
  const w1=$("n-w1").value,w2=$("n-w2").value;
@@ -164,7 +165,8 @@ $("nf").addEventListener("submit",async e=>{
  const q=editId?sb.from("builds").update(row).eq("id",editId).select().single():sb.from("builds").insert(row).select().single();
  const {data,error}=await q;
  $("n-s").disabled=$("n-sd").disabled=false;
- if(error){$("n-msg").textContent=T("Saving failed: ")+error.message;return}
+ if(error){const g=/^build_gesperrt:(.*)$/.exec(error.message||"");$("n-msg").textContent=g?lockMsg(g[1]):T("Saving failed: ")+error.message;return}
+ if(editId)lockEnd();
  const wasDraft=!!editId&&!!builds.find(x=>x.id===editId)?.entwurf;
  if(!editId&&bwFor)await(data.entwurf?bwDraft(data.id):bwFulfill(data.id));else if(wasDraft&&!data.entwurf)await bwPublished(data.id);
  editId=null;formFor=undefined;await loadBuilds();location.hash="build-"+data.id;
