@@ -13,6 +13,8 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  // Ohne Server-ID nichts tun, sonst würden alle als Nicht-Mitglied ausgetragen.
+  if (!GUILD_ID) return json({ error: "Server-ID fehlt" }, 500);
   try {
     let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!key) {
