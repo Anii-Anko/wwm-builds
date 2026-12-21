@@ -28,9 +28,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@600&display=block&text=%E9%A3%8E" rel="stylesheet">
 <script>(()=>{let t="auto",st="ink";try{t=localStorage.getItem("wwm-theme")||"auto";localStorage.removeItem("wwm-style");const q=new URLSearchParams(location.search).get("stil");if(["klar","neon"].includes(q))st=q}catch(e){}
 const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+(st==="neon"?"Sora:wght@500;600;700&family=Inter:wght@400;500;600":"Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600")+"&display=swap";document.head.append(l)}d.dataset.theme=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):t})()</script>
-<link rel="stylesheet" href="css/basis.css?v=2026122118">
-<link rel="stylesheet" href="css/tusche-gold.css?v=2026122118">
-<link rel="stylesheet" href="css/bereiche.css?v=2026122118">
+<link rel="stylesheet" href="css/basis.css?v=2026122119">
+<link rel="stylesheet" href="css/tusche-gold.css?v=2026122119">
+<link rel="stylesheet" href="css/bereiche.css?v=2026122119">
 </head>
 <body>
 <header class="band">
@@ -73,7 +73,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <section id="v-feedback" class="hide">
 <h1>Requests &amp; suggestions</h1>
 <p class="meta">What is missing, what bugs you, which data is wrong? All entries are visible to all members, the site admin sets the status.</p>
-<div class="seg lxtabs fbtabs" id="fb-tabs" role="tablist" aria-label="Feedback"><button type="button" role="tab" data-ft="neu" class="on" aria-selected="true">New feedback</button><button type="button" role="tab" data-ft="liste" aria-selected="false">Submitted<span id="fb-tn" class="navn hide" title=""></span></button></div>
+<div class="seg lxtabs fbtabs" id="fb-tabs" role="tablist" aria-label="Feedback"><button type="button" role="tab" data-ft="neu" class="on" aria-selected="true">New feedback</button><button type="button" role="tab" data-ft="liste" aria-selected="false">Submitted<span id="fb-tn" class="navn hide" title=""></span></button><button type="button" role="tab" data-ft="gesucht" aria-selected="false">Wanted</button></div>
 <div id="fb-p-neu">
 <p class="hint" style="max-width:760px;margin-bottom:16px">💛 After a game update you help Anii a lot by sending in new icons as images (screenshots are fine). That way they can be added as soon as possible.</p>
 <form class="card" id="fb-form" style="max-width:760px;display:grid;gap:12px">
@@ -82,6 +82,10 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <div><label>Images (optional)</label><div class="fb-add"><label class="btn" for="fb-img" style="margin:0;cursor:pointer">+ Add images</label><input type="file" id="fb-img" accept="image/png,image/jpeg,image/webp" multiple><span class="small">PNG, JPG or WebP, max. 4 images, 20 MB each (larger ones are compressed automatically). You can also paste a screenshot into the text field (Ctrl+V). You and the admin see the images.</span></div><div class="fb-pics" id="fb-pv"></div></div>
 <div class="row"><button class="btn pri" id="fb-s">Submit</button><span class="small" id="fb-msg"></span></div>
 </form>
+</div>
+<div id="fb-p-gesucht" class="hide">
+<p class="hint" style="max-width:760px;margin-bottom:16px">These names and icons are still missing on the site. Click an entry, attach a screenshot from the game and send it. Thank you! 💛</p>
+<div id="fb-gs"></div>
 </div>
 <div id="fb-p-liste" class="hide">
 <p class="meta" id="fb-cnt" style="margin:0 0 10px"></p><p class="small" id="fb-msg2" aria-live="polite" style="margin:0 0 10px"></p>
@@ -275,30 +279,30 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 
 <button type="button" id="totop" title="Back to top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script defer src="js/basis.js?v=2026122118"></script>
-<script defer src="js/texte-de.js?v=2026122118"></script>
-<script defer src="js/tasten.js?v=2026122118"></script>
-<script defer src="js/kern.js?v=2026122118"></script>
-<script defer src="js/datenbank.js?v=2026122118"></script>
-<script defer src="js/feedback.js?v=2026122118"></script>
-<script defer src="js/login.js?v=2026122118"></script>
-<script defer src="js/spieldaten.js?v=2026122118"></script>
-<script defer src="js/builds.js?v=2026122118"></script>
-<script defer src="js/wuensche.js?v=2026122118"></script>
-<script defer src="js/neuigkeiten.js?v=2026122118"></script>
-<script defer src="js/live.js?v=2026122118"></script>
-<script defer src="js/cheatsheet.js?v=2026122118"></script>
-<script defer src="js/formular.js?v=2026122118"></script>
-<script defer src="js/rotation-editor.js?v=2026122118"></script>
-<script defer src="js/meine-rotationen.js?v=2026122118"></script>
-<script defer src="js/formular-sets-stats.js?v=2026122118"></script>
-<script defer src="js/einstellungen.js?v=2026122118"></script>
-<script defer src="js/trainer.js?v=2026122118"></script>
-<script defer src="js/lexikon.js?v=2026122118"></script>
-<script defer src="js/anleitung.js?v=2026122118"></script>
-<script defer src="js/videos.js?v=2026122118"></script>
-<script defer src="js/raids.js?v=2026122118"></script>
-<script defer src="js/profil.js?v=2026122118"></script>
-<script defer src="js/app.js?v=2026122118"></script>
+<script defer src="js/basis.js?v=2026122119"></script>
+<script defer src="js/texte-de.js?v=2026122119"></script>
+<script defer src="js/tasten.js?v=2026122119"></script>
+<script defer src="js/kern.js?v=2026122119"></script>
+<script defer src="js/datenbank.js?v=2026122119"></script>
+<script defer src="js/feedback.js?v=2026122119"></script>
+<script defer src="js/login.js?v=2026122119"></script>
+<script defer src="js/spieldaten.js?v=2026122119"></script>
+<script defer src="js/builds.js?v=2026122119"></script>
+<script defer src="js/wuensche.js?v=2026122119"></script>
+<script defer src="js/neuigkeiten.js?v=2026122119"></script>
+<script defer src="js/live.js?v=2026122119"></script>
+<script defer src="js/cheatsheet.js?v=2026122119"></script>
+<script defer src="js/formular.js?v=2026122119"></script>
+<script defer src="js/rotation-editor.js?v=2026122119"></script>
+<script defer src="js/meine-rotationen.js?v=2026122119"></script>
+<script defer src="js/formular-sets-stats.js?v=2026122119"></script>
+<script defer src="js/einstellungen.js?v=2026122119"></script>
+<script defer src="js/trainer.js?v=2026122119"></script>
+<script defer src="js/lexikon.js?v=2026122119"></script>
+<script defer src="js/anleitung.js?v=2026122119"></script>
+<script defer src="js/videos.js?v=2026122119"></script>
+<script defer src="js/raids.js?v=2026122119"></script>
+<script defer src="js/profil.js?v=2026122119"></script>
+<script defer src="js/app.js?v=2026122119"></script>
 </body>
 </html>

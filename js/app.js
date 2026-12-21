@@ -64,8 +64,8 @@ function route(){setTimeout(gpWatch,0);
 let setTab="tasten";
 function showSetTab(t){if(!$("set-"+t))t="tasten";setTab=t;document.querySelectorAll("#set-tabs [data-st]").forEach(b=>{const on=b.dataset.st===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});document.querySelectorAll("#v-einstellungen > .set-sec").forEach(p=>p.classList.toggle("hide",p.id!=="set-"+t));if(t!=="andere")$("kbo-msg").classList.add("hide")}
 // Feedback: Reiter „Neues Feedback“ (#feedback) und „Eingereicht“ (#feedback/liste)
-function showFbTab(t){t=t==="liste"?"liste":"neu";document.querySelectorAll("#fb-tabs [data-ft]").forEach(b=>{const on=b.dataset.ft===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});$("fb-p-neu").classList.toggle("hide",t!=="neu");$("fb-p-liste").classList.toggle("hide",t!=="liste")}
-$("fb-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-ft]");if(b)location.hash=b.dataset.ft==="liste"?"#feedback/liste":"#feedback"});
+function showFbTab(t){t=["liste","gesucht"].includes(t)?t:"neu";if(t==="gesucht")drawGesucht();document.querySelectorAll("#fb-tabs [data-ft]").forEach(b=>{const on=b.dataset.ft===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});$("fb-p-neu").classList.toggle("hide",t!=="neu");$("fb-p-liste").classList.toggle("hide",t!=="liste");$("fb-p-gesucht").classList.toggle("hide",t!=="gesucht")}
+$("fb-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-ft]");if(b)location.hash=b.dataset.ft==="neu"?"#feedback":"#feedback/"+b.dataset.ft});
 // Trainer: Reiter „Üben“ (#trainer) und „Meine Rotationen“ (#trainer/rotationen, alt: #rotationen)
 document.querySelectorAll(".trtabs").forEach(t=>t.addEventListener("click",e=>{const b=e.target.closest("[data-tt]");if(b)location.hash=b.dataset.tt==="rotationen"?"#trainer/rotationen":"#trainer"}));
 $("set-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b)location.hash="#einstellungen/"+b.dataset.st});
