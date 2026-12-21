@@ -111,9 +111,9 @@ function fillKbSel(){const sel=$("n-kb");if(!sel)return;const fk=formKb?ovKey(fo
 function kbSelHint(){const v=$("n-kb").value,h=$("n-kb-h");if(!v){h.textContent="";return}const o=v==="__keep"?normOv(formKb.ov):normOv((KP.profile.find(p=>p.id===v)||{}).ov);h.textContent=kbDesc(o)+"."}
 function readKbSel(){const v=$("n-kb").value;if(!v)return null;if(v==="__keep")return {name:formKb.name,ov:normOv(formKb.ov)};const p=KP.profile.find(x=>x.id===v);return p?{name:String(p.name||T("Profile")).slice(0,40),ov:normOv(p.ov)}:null}
 $("n-kb").addEventListener("change",kbSelHint);
-// Titel wird immer aus dem Use case erzeugt: „Rolle - Group/Solo build“ (nicht frei tippbar)
+// Titel wird immer aus dem Use case erzeugt: „Rolle - Group/Solo build“ (nicht frei tippbar, Tags „Group“/„Solo“)
 function genTitle(){const tg=[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),r=["DPS","Heal","Tank","Support"].filter(t=>tg.includes(t)).join("/"),
- m=["Group","Solo"].filter(t=>tg.includes(t+" build")),k=m.length?m.join("/")+" build":"";return [r,k].filter(Boolean).join(" - ")}
+ m=["Group","Solo"].filter(t=>tg.includes(t)),k=m.length?m.join("/")+" build":"";return [r,k].filter(Boolean).join(" - ")}
 $("n-tags").addEventListener("change",()=>{$("n-t").value=genTitle()});
 function fillForm(b){
  $("n-t").value=b?.titel||"";$("n-a").value=b?.autor||dname||"";formAutor=b?b.autor:null;$("n-d").value=b?.tipp||"";if(typeof ndPrev==="function")ndPrev();$("n-vid").value=b?.video||"";vidForm();formLink=b?.link||"";formKb=b?.kb||null;fillKbSel();
@@ -151,7 +151,7 @@ $("n-x").addEventListener("click",()=>{const id=editId;lockEnd();editId=null;for
 $("nf").addEventListener("submit",async e=>{
  e.preventDefault();
  const w1=$("n-w1").value,w2=$("n-w2").value;
- if(!$("n-t").value.trim()){$("n-msg").textContent=T("Please choose a role or Group/Solo build under Use case.");return}
+ if(!$("n-t").value.trim()){$("n-msg").textContent=T("Please choose a role or Group/Solo under Use case.");return}
  if(!w1||!w2){$("n-msg").textContent=T("Please choose both weapons.");return}
  const vRaw=$("n-vid").value.trim();if(vRaw&&!parseVid(vRaw)){$("n-msg").textContent=T("The video link is invalid. Please fix or clear it.");$("n-vid").focus();return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),...(rlvOf(r)?{lv:r.lv}:{}),s:cleanRot(r.s)})).filter(r=>r.s.length);
