@@ -374,3 +374,5 @@ button.rd-s.rd-open{width:100%;justify-content:space-between;cursor:pointer;font
 .rlv{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.02em;border:1px solid currentColor}.rlv-b{color:var(--acc)}.rlv-a{color:var(--hott)}
 .rlv-sw{margin-bottom:12px}.rlv-sw button.on,.r-lv button.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}.rlv-sw button.on[data-lv=a],.r-lv button.on[data-lv=a]{background:color-mix(in srgb,var(--hot) 18%,transparent);color:var(--hott)}
 .r-lv button{min-height:32px;padding:4px 10px}.rcard[hidden]{display:none}
+.bw-hm{display:inline-block;transform-origin:85% 85%;animation:bw-klopf 1.1s ease-in-out infinite}
+@keyframes bw-klopf{0%,100%{transform:rotate(0)}35%{transform:rotate(22deg)}50%{transform:rotate(-28deg)}58%{transform:rotate(-20deg)}66%{transform:rotate(-28deg)}80%{transform:rotate(0)}}
