@@ -15,7 +15,7 @@ Page: **https://anii-anko.github.io/wwm-builds/**
 - **Favorites**: Mark with the star, then find them in the *Favorites* tab.
 - **New / Changed**: The red dot marks builds since your last visit, the number at the menu item counts them. *Mark all as read* clears them.
 - **Add**: *+ Add build*. Almost everything is a selection, short hints are right in the form.
-- **Edit and delete**: Only the creator and admins. Deleting asks first, only the second click deletes for good.
+- **Edit and delete**: Only the creator. Deleting asks first, only the second click deletes for good.
 
 ### Viewing a build
 At the top you switch between **Details** and **Cheatsheet**, the bar next to it jumps to the sections (Martial Art, gear sets, Inner Ways, Mystic Skills, stats, rotations, explanation).
