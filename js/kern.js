@@ -97,7 +97,7 @@ function keyChip(x,cls="",sub="",rp=""){const {a,h,c,e}=step(x);const s=slots(a)
 
 // ===== Emoji-Auswahl für Kommentarfelder =====
 // EMO_BTN in eine Formular-.row setzen (oder EMO_BTN("id") für ein bestimmtes Textfeld): Klick öffnet die Auswahl, ein Emoji wird an der Cursorstelle ins Textfeld des Formulars eingefügt.
-const EMOJIS="😀 😂 🤣 😅 😊 😍 😘 😎 🤔 😮 😢 😭 😡 🥳 😴 🙈 👍 👎 👏 🙏 💪 👀 🤝 ✌️ 🔥 ✨ 💯 ❤️ 💔 🎉 ⚔️ 🗡️ 🏹 🛡️ 🐉 🌙 🌸 🍵 🏯 🏆 ⭐ 💀 💤 ✅ ❌ ❓ ❗ 🤷".split(" ");
+const EMOJIS=["😀 😃 😄 😁 😆 😅 😂 🤣 🥲 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫠 😏 😒 🙄 😬 😮‍💨 🤥 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👻 👽 🤖 😺 😹 😻 🙈 🙉 🙊","👍 👎 👌 🤌 🤏 ✌️ 🤞 🫶 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👋 🤚 ✋ 🖖 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💪 🦾 🫵 👀 👁️ 🧠 🫀 💋 🙇 🤦 🤷 💃 🕺 🧘 🏃 🧙 🧝 🧛 🥷 🦸","❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝 💯 💢 💥 💫 💦 💨 💬 💭 💤 ✨ ⭐ 🌟 🔥 ⚡ 🌈 ☀️ 🌙 ❄️ 🌊 🎉 🎊 🎁 🏆 🥇 🥈 🥉 🎯 🎮 🎲 🧩 🎵 🎶 🔔 📣 💡 🔑 💎 💰 🪙 ⏰ ⌛ 📌 📝 📅","⚔️ 🗡️ 🏹 🛡️ 🪓 🔪 🪄 🔮 🧪 💣 🧨 🏯 ⛩️ 🎎 🏮 🎐 🀄 🥢 🍵 🍶 🍜 🍙 🍡 🥟 🍚 🍣 🍕 🍔 🍟 🍰 🍪 🍫 🍺 🍻 🥂 ☕ 🧋","🐉 🐲 🦊 🐺 🐯 🐱 🐶 🐼 🐻 🐰 🐸 🐍 🦅 🦉 🐦 🐔 🐧 🐟 🦋 🐝 🐞 🦄 🐴 🌸 🌺 🌹 🌷 🌻 🍀 🍁 🍂 🌿 🌲 🎋 🍄 ⛰️ 🌋 🌕 🌑","✅ ☑️ ✔️ ❌ ❎ ➕ ➖ ❓ ❔ ❗ ❕ ‼️ ⁉️ ⚠️ 🚫 ⛔ 🆗 🆕 🆒 🔝 🔜 🔄 ⬆️ ⬇️ ⬅️ ➡️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪"].join(" ").split(" ");
 const EMO_BTN=ta=>`<span class="emo-w"><button type="button" class="ib emo-b"${ta?` data-ta="${ta}"`:""} aria-haspopup="true" aria-expanded="false" title="${esc(T("Insert emoji"))}" aria-label="${esc(T("Insert emoji"))}">🙂</button></span>`;
 // Fest am Fenster ausrichten (nicht vom Scrollbereich abgeschnitten), immer ganz sichtbar; o = Versatz, falls ein Vorfahr (z. B. backdrop-filter) der Bezugsrahmen ist
 function emoPlace(p,b){p.style.left=p.style.top="0px";const o=p.getBoundingClientRect(),r=b.getBoundingClientRect(),w=o.width,h=o.height,m=8;
