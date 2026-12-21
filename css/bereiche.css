@@ -435,3 +435,14 @@ button.rd-s.rd-open{width:100%;justify-content:space-between;cursor:pointer;font
 .rd-swp{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13.5px;font-weight:400;color:var(--mute)}.rd-swp input{width:auto;min-height:0}
 #n-d-tb .toolbar{margin:4px 0 10px}#n-d-prev{margin-top:8px}
 .nd-emo{display:flex;align-items:center;gap:8px;margin:0 0 8px}.nd-emo .small{margin:0}
+/* Build-Karte: Wappen links, Path groß, Waffen untereinander */
+.bc-top{display:flex;align-items:center;gap:15px}.bc-x{flex:1;min-width:0}
+.bc-em{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:12px;background:var(--pc,var(--card2));box-shadow:inset 0 0 0 1px var(--pk,var(--line2))}
+:root[data-style=ink] .bc-em{border-radius:5px}
+.bc-em .ico{width:48px;height:48px;margin:0;vertical-align:0;background:#fff}
+.bc-em.two{position:relative;background:linear-gradient(135deg,var(--pc) 50%,var(--pc2,var(--pc)) 50%)}
+.bc-em.two .ico{position:absolute;width:30px;height:30px;left:4px;top:4px}.bc-em.two .ico+.ico{left:auto;top:auto;right:4px;bottom:4px}
+.bc .bc-hd{align-items:flex-start}.bc .bc-hd h3{min-width:0;margin:0;line-height:1.12;overflow-wrap:break-word}:root[data-style=ink] .bc .bc-hd h3{font-size:23.5px}
+.bc .bc-w{flex-direction:column;gap:3px;margin-top:7px}.bc .bc-top+.bc-ft{margin-top:auto}.bc .bc-top{margin-bottom:14px}
+.bc-t .bc-z{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:420px){.bc-top{gap:12px}.bc-em{width:56px;height:56px}.bc-em .ico{width:40px;height:40px}.bc-em.two .ico{width:26px;height:26px}:root[data-style=ink] .bc .bc-hd h3{font-size:21px}}
