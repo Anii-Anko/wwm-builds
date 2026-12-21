@@ -2,7 +2,7 @@
 
 Status: aktiv
 Beschreibung: Gilden-Builds für Where Winds Meet: Rotationen, Tastenbelegung, Rotations-Trainer.
-Stand: Website läuft (Branch „website“), Datenbank auf Supabase. Zuletzt dazugekommen: Mini-Profile mit Stats und Abzeichen, Videogalerie, Build-Wünsche mit Herzchen, Feedback mit Kommentaren.
+Stand: Website läuft.
 Tags: Website, Supabase, Gilde
 
 ## Als Nächstes
