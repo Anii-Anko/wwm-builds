@@ -9,6 +9,8 @@ const toolActs=(R,X)=>ACTS.filter(a=>!a[0].startsWith("team_")&&!NOTOOL.has(a[0]
 {const h=document.querySelector("header");if(h&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty("--hdrh",h.offsetHeight+"px")).observe(h)}
 // Gruppen der Aktionsleiste im Rotations-Editor (Reihenfolge = Anzeige)
 const TBG=[["Attack",["light","heavy"]],["Skills",["martial","special","dual"]],["Defense",["defense","dodge","deflect"]],["Weapon",["swap","quick_swap","bow"]],["Mystic Skills",["mystic_1","mystic_2","mystic_3","mystic_4","mystic_5","mystic_6","mystic_7","mystic_8"]],["Other",["execute"]]];
+// Gruppen der Aktionsleiste bei der Erklärung zum Build (mehr Aktionen als im Rotations-Editor)
+const NBG=[["Attack",["light","heavy"]],["Skills",["martial","special","dual"]],["Defense",["defense","dodge","deflect"]],["Weapon",["swap","quick_swap","bow"]],["Bow",["bow_shoot","bow_aim"]],["Mystic Skills",["mystic_1","mystic_2","mystic_3","mystic_4","mystic_5","mystic_6","mystic_7","mystic_8"]],["Target & interaction",["lock","execute"]],["Team",["team_1","team_2","team_3","team_4","team_5"]]];
 // PB[el]: Zeilenumbruch vorgemerkt, der nächste per Klick eingefügte Schritt beginnt eine neue Zeile
 const BR_SVG='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5"/><path d="M9 10l-4 4 4 4"/></svg>';
 const RA={},RK={},KT={},PB={},tk=(ri,ki)=>ri+"-"+ki;
@@ -87,7 +89,8 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
     RA[el]=ri;RK[el]=ki;dragSrc=null;redraw();box.querySelector(`.rotbox[data-r="${ri}"]`)?.dispatchEvent(new Event("input",{bubbles:true}))};
   });
  });
- if(el==="n-rot")noteBar(tb);
+ // Erklärung zum Build: alle Aktionen (auch Mystic 5–8, Bogen, Anvisieren, Teammitglieder)
+ if(el==="n-rot")noteBar(NBG.map(([g,as])=>[g,ACTS.filter(x=>as.includes(x[0]))]).filter(([,xs])=>xs.length).map(([g,xs])=>`<div class="tgrp"><span class="tgl">${esc(T(g))}</span><div class="tgi">${xs.map(tb1).join("")}</div></div>`).join(""));
 }
 const drawRots=()=>rotEditor("n-rot",rots);
 // Erklärung zum Build (#n-d): eigene Aktionsleiste, Klick fügt "{aktion}" an der Cursor-Stelle ein, Ziehen in den Text geht auch. Vorschau zeigt die Icons.
