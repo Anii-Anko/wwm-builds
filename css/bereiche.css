@@ -126,6 +126,10 @@ a.card.pt:hover,:root[data-style=ink] a.card.pt:hover{--pt:36%;border-color:var(
 .cs-sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 18px}.cs-sc{display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0}.cs-att{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px;padding-top:6px;border-top:1px dashed var(--line2);font-size:13px}.cs-att span{display:inline-flex;align-items:center;gap:5px}.cs-att svg{width:16px;height:16px;flex-shrink:0}.cs-att .meta{font-size:11.5px}
 .cs-bps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.cs-bp{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 9px;border-radius:7px;background:var(--card);border:1px solid var(--line);font-size:13px}.cs-bp .sz{font-weight:700;color:var(--ink)}
 .cs-gd{margin-top:6px;font-size:13.5px;line-height:1.5}.cs-gi{white-space:nowrap}
+.cs-ah{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;font-size:12.5px;font-weight:700;color:var(--mute)}.cs-ah .meta{font-weight:400}
+.cs-al{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 6px}
+.cs-ai{display:flex;align-items:center;gap:8px;min-width:0;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 22%,transparent) var(--p),var(--card) var(--p))}
+.cs-an{flex:none;min-width:30px;text-align:right;font-size:14.5px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}.cs-am{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .cs-no{margin-top:6px;font-size:13px;color:var(--mute)}
 .cs-rot{margin-top:12px}.cs-r+.cs-r{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}.cs-rn{display:block;font-size:14px;margin-bottom:6px}
 .cs-sec{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center}.cs-sec+.cs-sec{margin-top:6px}.cs-sec.nl{grid-template-columns:minmax(0,1fr)}.cs-ttl::before,.cs-ttl::after{content:none!important;display:none!important}.cs-sl{font-size:12px;font-weight:700;color:var(--mute);line-height:1.2}.cs-sec.loop .cs-sl{color:var(--acc)}
