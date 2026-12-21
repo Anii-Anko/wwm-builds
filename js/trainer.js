@@ -71,7 +71,7 @@ function wRows(ids,cx,chip,sep='<span class="arrow">→</span>',key){const R=[];
  return `<div class="wrows">${R.map(r=>`<div class="wrow">${r.w?wLab(r.w,cx&&cx.full):"<span></span>"}${st(r)}</div>`).join("")}</div>`}
 const rng=(a,n)=>Array.from({length:n},(_,j)=>a+j);
 function drawInfo(){const el=$("tr-info");if(!el)return;
- const tp=$("tr-tipp"),tx=trB&&!trB.priv&&trB.tipp;tp.classList.toggle("hide",!tx);tp.innerHTML=tx?`<h2 style="margin-top:32px">${T("Explanation of the build")}</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(tx)}</p></div>`:"";
+ const tp=$("tr-tipp"),tx=trB&&!trB.priv&&trB.tipp;tp.classList.toggle("hide",!tx);tp.innerHTML=tx?`<h2 style="margin-top:32px">${T("Explanation of the build")}</h2><div class="card"><p style="white-space:pre-line;margin:0;line-height:1.7">${noteH(tx,trB)}</p></div>`:"";
  if(!trB){el.innerHTML=seq.length?`<span class="meta">${T("Private rotation without weapons. You can set Weapon 1 and 2 under “My Rotations”.")}</span>`:"";el.classList.toggle("hide",!seq.length);return}
  el.classList.remove("hide");const ws=trB.waffen.filter(Boolean),ms=(trB.ms||[]).filter(z=>z&&z.name);
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:baseline"><b>${trB.priv?esc(trB.titel)+` <span class="meta">(${T("private")})</span>`:`<a href="#build-${esc(trB.id)}">${esc(trB.titel)}</a>`}</b><span class="tag">${esc(pathsTxt(trB))}</span></div>
