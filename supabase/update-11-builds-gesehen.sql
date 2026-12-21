@@ -1,5 +1,5 @@
 -- Update 11: Pro Person merken, welche Builds schon angesehen wurden (Markierung „Neu“ / „Geändert“)
--- Einmal im Supabase SQL Editor ausführen.
+-- Am 21.12.2026 in der Datenbank ausgeführt.
 
 -- Zeitpunkt des letzten Ansehens je Person und Build
 create table if not exists public.builds_gesehen (
@@ -8,6 +8,7 @@ create table if not exists public.builds_gesehen (
   gesehen_am timestamptz not null default now(),
   primary key (user_id, build_id)
 );
+create index if not exists builds_gesehen_build_idx on public.builds_gesehen (build_id);
 -- Stichtag je Person: alles, was davor angelegt/geändert wurde, gilt als gelesen
 -- (wird beim ersten Besuch gesetzt und bei „Alle als gelesen markieren“ erneuert)
 create table if not exists public.builds_gesehen_ab (
@@ -20,12 +21,12 @@ alter table public.builds_gesehen_ab enable row level security;
 -- Nur eigene Zeilen lesen/schreiben
 drop policy if exists "gesehen eigene" on public.builds_gesehen;
 create policy "gesehen eigene" on public.builds_gesehen for all to authenticated
-  using (user_id = auth.uid() and public.ist_mitglied())
-  with check (user_id = auth.uid() and public.ist_mitglied());
+  using (user_id = (select auth.uid()) and (select public.ist_mitglied()))
+  with check (user_id = (select auth.uid()) and (select public.ist_mitglied()));
 drop policy if exists "gesehen_ab eigene" on public.builds_gesehen_ab;
 create policy "gesehen_ab eigene" on public.builds_gesehen_ab for all to authenticated
-  using (user_id = auth.uid() and public.ist_mitglied())
-  with check (user_id = auth.uid() and public.ist_mitglied());
+  using (user_id = (select auth.uid()) and (select public.ist_mitglied()))
+  with check (user_id = (select auth.uid()) and (select public.ist_mitglied()));
 
 revoke all on public.builds_gesehen, public.builds_gesehen_ab from anon;
 grant select, insert, update, delete on public.builds_gesehen, public.builds_gesehen_ab to authenticated;

@@ -1,3 +1,4 @@
+-- NICHT AUSFÜHREN: überholt. Fremde Builds sind auf der Website absichtlich auch für Admins gesperrt; es gelten die Regeln aus Update 29 und 51.
 -- Update 10: Builds ändern/löschen nur durch den Ersteller (Import-Builds nur Admins), Admins dürfen alles
 -- Einmal im Supabase SQL Editor ausführen.
 
