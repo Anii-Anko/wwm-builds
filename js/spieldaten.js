@@ -97,7 +97,7 @@ if(!hat&&!hf&&!hp&&!ha&&!hb&&!hs)return `<p class="meta">${T("Nothing entered.")
  const pp=`<ul class="stats-l good">${st.liste.map(v=>`<li>${esc(GT(v))}${stBadO(v,b)}</li>`).join("")}</ul>`,pa=`<ul class="stats-l nope">${st.nicht.map(v=>`<li>${esc(GT(v))}</li>`).join("")}</ul>`;
  const pb=`<table class="sw-t"><tbody>${st.werte.map(t=>`<tr><td>${esc(GT(t.n))}${stBadO(t.n,b)}</td><td>${zielTxt(t)}</td></tr>`).join("")}</tbody></table>`;
  const ps=`<table class="sw-t"><tbody>${st.special.map(t=>`<tr><td><b>${esc(GT(t.n))}</b>${stBadO(t.n,b)}</td></tr>`).join("")}</tbody></table>`;
- const pf=(mv?varSw(vs):"")+afs.map((af,i)=>`<div class="vx" data-vx="${i}"${i?" hidden":""}>${mv?`<p class="small vx-sum">${T("{0} total",af.reduce((s,t)=>s+t.x,0))}</p>`:""}<table class="sw-t"><tbody>${af.map(t=>`<tr><td class="afx">${t.x}×</td><td>${esc(GT(t.n))}${stBadO(t.n,b)}</td></tr>`).join("")}</tbody></table></div>`).join("");
+ const pf=(mv?varSw(vs):"")+afs.map((af,i)=>`<div class="vx" data-vx="${i}"${i!==varEmpf(vs)?" hidden":""}>${mv?`<p class="small vx-sum">${T("{0} total",af.reduce((s,t)=>s+t.x,0))}</p>`:""}<table class="sw-t"><tbody>${af.map(t=>`<tr><td class="afx">${t.x}×</td><td>${esc(GT(t.n))}${stBadO(t.n,b)}</td></tr>`).join("")}</tbody></table></div>`).join("");
  const pat=`<table class="sw-t"><tbody>${at.map(([g,v])=>`<tr><td class="att-i">${GICO[g]}</td><td>${esc(GT(v))}</td></tr>`).join("")}</tbody></table>`;
  const fr=[hat&&"minmax(0,1fr)",hf&&"minmax(0,1fr)",hb&&"minmax(0,1fr)",hp&&"minmax(0,1fr)",ha&&"minmax(0,1fr)",hs&&"minmax(0,1fr)"].filter(Boolean).join(" ");
  return `<div class="svcols" style="--svt:${fr}">${hat?col("att","Attunement","",pat):""}${hf?col("afx",T("Affixes"),mv?"":T("{0} total",affSum(st)),pf):""}${hb?col("bp","Breakpoints",hb,pb):""}${hs?col("sp","Special",hs,ps):""}${hp?col("good",T("Good"),hp,pp):""}${ha?col("avoid",T("Avoid"),ha,pa):""}</div>`};
@@ -141,11 +141,14 @@ const normAusr=a=>{const by={};for(const t of Array.isArray(a)?a:[]){if(!t||!GSL
 // Affixe aus der Ausrüstung zählen (sortiert nach Anzahl)
 // Affix-Varianten (z. B. Min / Max): daten.varianten=[{name,affixe,ausr}] ab 2 Varianten; Variante 1 steht zusätzlich in stats.affixe und ausr (älteres Format)
 const VARMAX=6;
-const normVar=(d,st,au)=>{const v=(Array.isArray(d.varianten)?d.varianten:[]).filter(x=>x&&typeof x==="object").slice(0,VARMAX).map(x=>({name:String(x.name||"").trim().slice(0,30),affixe:normAffixe(x.affixe),ausr:normAusr(x.ausr)}));return v.length>1?v:[{name:"",affixe:st.affixe,ausr:au}]};
+const normVar=(d,st,au)=>{const v=(Array.isArray(d.varianten)?d.varianten:[]).filter(x=>x&&typeof x==="object").slice(0,VARMAX).map(x=>({name:String(x.name||"").trim().slice(0,30),affixe:normAffixe(x.affixe),ausr:normAusr(x.ausr),...(x.empf===true?{empf:true}:{})}));let e=false;v.forEach(x=>{if(x.empf&&e)delete x.empf;else if(x.empf)e=true});return v.length>1?v:[{name:"",affixe:st.affixe,ausr:au}]};
+// Empfohlene Variante (vom Autor markiert): wird in der Ansicht vorausgewählt und mit ★ gekennzeichnet
+const varEmpf=vs=>Math.max(0,vs.findIndex(v=>v&&v.empf));
+const varStar=v=>v&&v.empf?` <span class="v-rec" title="${esc(T("Recommended"))}" aria-label="${esc(T("Recommended"))}">★</span>`:"";
 // Affixe: die selbst gewählte Liste zählt; nur wenn sie leer ist, aus der Beispiel-Ausrüstung zählen
 const varAff=v=>(v.affixe||[]).length?v.affixe:ausrAffixe(v.ausr);
 const varNm=(v,i)=>v.name||T("Variant {0}",i+1);
-const varSw=vs=>`<div class="seg vsw" role="tablist" aria-label="${esc(T("Affix variants"))}">${vs.map((v,i)=>`<button type="button" role="tab" data-vi="${i}"${i?"":' class="on"'} aria-selected="${!i}">${esc(varNm(v,i))}</button>`).join("")}</div>`;
+const varSw=vs=>{const e=varEmpf(vs);return `<div class="seg vsw" role="tablist" aria-label="${esc(T("Affix variants"))}">${vs.map((v,i)=>`<button type="button" role="tab" data-vi="${i}"${i!==e?"":' class="on"'} aria-selected="${i===e}">${esc(varNm(v,i))}${varStar(v)}</button>`).join("")}</div>`};
 // Umschalten in der Build-Ansicht: Affixe und Ausrüstung wechseln gemeinsam
 document.addEventListener("click",e=>{const t=e.target.closest(".vsw [data-vi]");if(!t)return;const i=t.dataset.vi;document.querySelectorAll(".vsw [data-vi]").forEach(x=>{const on=x.dataset.vi===i;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});document.querySelectorAll(".vx[data-vx]").forEach(x=>x.hidden=x.dataset.vx!==i)});
 const ausrAffixe=a=>{const c=new Map();for(const t of a||[])for(const x of t.sub)c.set(x.n,(c.get(x.n)||0)+1);return [...c].map(([n,x])=>({n,x})).sort((p,q)=>q.x-p.x)};
@@ -155,4 +158,4 @@ const okBkb=k=>!!(k&&typeof k==="object"&&k.ov&&typeof k.ov==="object"&&!Array.i
 // Build-Ansicht: Ausrüstung je Teil, ausklappbar
 const ausrView=b=>{const vs=b.var&&b.var.length?b.var:[{name:"",ausr:b.ausr||[]}];if(!vs.some(v=>v.ausr.length))return "";const mv=vs.length>1,nm=k=>T((GSLOTS.find(g=>g[0]===k)||[,k])[1]);
  const g=a=>`<div class="ausr-g">${a.map(t=>`<section class="svcol ausr-p"><h4>${esc(nm(t.s))}</h4><table class="sw-t"><tbody>${t.sub.map(x=>`<tr><td>${esc(GT(x.n))}${stBad(x.n,b)}</td><td class="afx">${esc(x.w)}</td></tr>`).join("")}</tbody></table>${t.att?`<p class="meta ausr-at">Attunement</p><table class="sw-t"><tbody><tr><td>${esc(GT(t.att.n))}</td><td class="afx">${esc(t.att.w)}</td></tr></tbody></table>`:""}</section>`).join("")}</div>`;
- return `<details class="card dsec ausr" id="ds-gear" style="grid-column:1/-1"><summary><h3>${T("Equipped gear")}${mv?"":` <span class="svc">${vs[0].ausr.length}</span>`}</h3></summary><p class="small ausr-hint">${T("Example of how the affixes can be spread across the gear pieces.")}</p>${mv?varSw(vs):""}${vs.map((v,i)=>`<div class="vx" data-vx="${i}"${i?" hidden":""}>${v.ausr.length?g(v.ausr):`<p class="meta">${T("Nothing entered.")}</p>`}</div>`).join("")}</details>`};
+ return `<details class="card dsec ausr" id="ds-gear" style="grid-column:1/-1"><summary><h3>${T("Equipped gear")}${mv?"":` <span class="svc">${vs[0].ausr.length}</span>`}</h3></summary><p class="small ausr-hint">${T("Example of how the affixes can be spread across the gear pieces.")}</p>${mv?varSw(vs):""}${vs.map((v,i)=>`<div class="vx" data-vx="${i}"${i!==varEmpf(vs)?" hidden":""}>${v.ausr.length?g(v.ausr):`<p class="meta">${T("Nothing entered.")}</p>`}</div>`).join("")}</details>`};

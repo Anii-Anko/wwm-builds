@@ -61,11 +61,12 @@ let fAusr=[];
 let fVar=[{name:"",affixe:[],ausr:[]}],fVi=0;
 function varSync(){fVar[fVi].affixe=fStats.affixe||[];fVar[fVi].ausr=readAusr()}
 function varShow(i){fVi=i;fStats.affixe=fVar[i].affixe;fAusr=fVar[i].ausr;drawAusr();drawAffixe();drawVar()}
-function drawVar(){const mv=fVar.length>1,h=`<div class="vbar-r"><div class="seg vbar-s">${fVar.map((v,i)=>`<button type="button" data-vi="${i}"${i===fVi?' class="on"':""}>${esc(varNm(v,i))}</button>`).join("")}</div>${fVar.length<VARMAX?`<button type="button" class="st-add v-add" title="${esc(T("New variant as a copy of the current one"))}">+ ${T("Variant")}</button>`:""}</div>${mv?`<div class="row vbar-n"><input class="v-name" type="text" maxlength="30" value="${esc(fVar[fVi].name)}" placeholder="${esc(T("Name, e.g. Min or Max"))}" aria-label="${esc(T("Variant name"))}"><button type="button" class="x v-del" aria-label="${esc(T("Remove variant"))}" title="${esc(T("Remove variant"))}">×</button></div>`:""}`;
+function drawVar(){const mv=fVar.length>1,h=`<div class="vbar-r"><div class="seg vbar-s">${fVar.map((v,i)=>`<button type="button" data-vi="${i}"${i===fVi?' class="on"':""}>${esc(varNm(v,i))}${varStar(v)}</button>`).join("")}</div>${fVar.length<VARMAX?`<button type="button" class="st-add v-add" title="${esc(T("New variant as a copy of the current one"))}">+ ${T("Variant")}</button>`:""}</div>${mv?`<div class="row vbar-n"><input class="v-name" type="text" maxlength="30" value="${esc(fVar[fVi].name)}" placeholder="${esc(T("Name, e.g. Min or Max"))}" aria-label="${esc(T("Variant name"))}"><label class="v-empf" title="${esc(T("This variant is preselected for readers and marked with ★."))}"><input type="checkbox" class="v-emp"${fVar[fVi].empf?" checked":""}> ${T("Recommended")}</label><button type="button" class="x v-del" aria-label="${esc(T("Remove variant"))}" title="${esc(T("Remove variant"))}">×</button></div>`:""}`;
  ["n-var","n-var-g"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML=h;
   el.querySelectorAll("[data-vi]").forEach(b=>b.onclick=()=>{if(+b.dataset.vi===fVi)return;varSync();varShow(+b.dataset.vi)});
-  const a=el.querySelector(".v-add");if(a)a.onclick=()=>{varSync();fVar.push({...JSON.parse(JSON.stringify(fVar[fVi])),name:""});varShow(fVar.length-1);const n=$(id).querySelector(".v-name");n&&n.focus()};
-  const n=el.querySelector(".v-name");if(n)n.oninput=e=>{fVar[fVi].name=e.target.value;document.querySelectorAll(".vbar-s [data-vi=\""+fVi+"\"]").forEach(b=>b.textContent=varNm(fVar[fVi],fVi));document.querySelectorAll(".v-name").forEach(x=>{if(x!==e.target)x.value=e.target.value})};
+  const a=el.querySelector(".v-add");if(a)a.onclick=()=>{varSync();{const c=JSON.parse(JSON.stringify(fVar[fVi]));delete c.empf;fVar.push({...c,name:""})}varShow(fVar.length-1);const n=$(id).querySelector(".v-name");n&&n.focus()};
+  const n=el.querySelector(".v-name");if(n)n.oninput=e=>{fVar[fVi].name=e.target.value;document.querySelectorAll(".vbar-s [data-vi=\""+fVi+"\"]").forEach(b=>b.innerHTML=esc(varNm(fVar[fVi],fVi))+varStar(fVar[fVi]));document.querySelectorAll(".v-name").forEach(x=>{if(x!==e.target)x.value=e.target.value})};
+  const m=el.querySelector(".v-emp");if(m)m.onchange=e=>{const on=e.target.checked;fVar.forEach((v,i)=>{if(on&&i===fVi)v.empf=true;else delete v.empf});drawVar()};
   const d=el.querySelector(".v-del");if(d)d.onclick=()=>{fVar.splice(fVi,1);varShow(Math.max(0,fVi-1))};
  })}
 function drawAusr(){const ws=statWs(),get=k=>fAusr.find(t=>t.s===k)||null;
@@ -148,7 +149,7 @@ $("nf").addEventListener("submit",async e=>{
  if(!w1||!w2){$("n-msg").textContent=T("Please choose both weapons.");return}
  const vRaw=$("n-vid").value.trim();if(vRaw&&!parseVid(vRaw)){$("n-msg").textContent=T("The video link is invalid. Please fix or clear it.");$("n-vid").focus();return}
  const rot=rots.map((r,i)=>({name:r.name.trim()||"Rotation "+(i+1),...(rlvOf(r)?{lv:r.lv}:{}),s:cleanRot(r.s)})).filter(r=>r.s.length);
- varSync();const vv=fVar.map(v=>({name:String(v.name||"").trim().slice(0,30),affixe:normAffixe(v.affixe),ausr:normAusr(v.ausr)}));
+ varSync();const vv=fVar.map(v=>({name:String(v.name||"").trim().slice(0,30),affixe:normAffixe(v.affixe),ausr:normAusr(v.ausr),...(v.empf&&fVar.length>1?{empf:true}:{})}));
  const row={titel:$("n-t").value.trim(),autor:formAutor||dname||T("Member"),martial_path:W2P[w1],tags:[...document.querySelectorAll("#n-tags input:checked")].map(x=>x.value),patch:$("n-v").value,
   daten:{waffen:[w1,w2],iw:readSlots("iw"),ms:readSlots("ms"),sets:fSets.filter(x=>x.name).map(({name,teile})=>({name,teile})),stats:normStats({...fStats,affixe:vv[0].affixe}),ausr:vv[0].ausr,...(vv.length>1?{varianten:vv}:{}),roll:{waffe:$("n-rw").value,ruestung:$("n-ra").value},rot,tipp:$("n-d").value.trim(),video:vRaw,link:formLink,kb:readKbSel()}};
  {const ob=editId&&builds.find(x=>x.id===editId);if(ob?.quelle_url)row.daten.quelle_url=ob.quelle_url}
