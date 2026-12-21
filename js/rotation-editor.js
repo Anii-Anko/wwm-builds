@@ -92,11 +92,22 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
 const drawRots=()=>rotEditor("n-rot",rots);
 // Erklärung zum Build (#n-d): eigene Aktionsleiste, Klick fügt "{aktion}" an der Cursor-Stelle ein, Ziehen in den Text geht auch. Vorschau zeigt die Icons.
 function ndPrev(){const a=$("n-d"),pv=$("n-d-prev");if(!a||!pv)return;pv.innerHTML=hasNtk(a.value)?noteH(a.value,{waffen:[$("n-w1").value,$("n-w2").value],ms:readSlots("ms")}):""}
+// Zeichenposition im Textfeld unter dem Mauszeiger (für Drop an der richtigen Stelle)
+function ndIdx(a,e){const cp=document.caretPositionFromPoint&&document.caretPositionFromPoint(e.clientX,e.clientY);if(cp&&cp.offsetNode===a)return cp.offset;
+ const cs=getComputedStyle(a),m=document.createElement("div"),r=a.getBoundingClientRect();
+ for(const k of["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","boxSizing","tabSize"])m.style[k]=cs[k];
+ Object.assign(m.style,{position:"fixed",left:r.left+"px",top:r.top-a.scrollTop+"px",width:r.width+"px",whiteSpace:"pre-wrap",overflowWrap:"break-word",visibility:"hidden",borderStyle:"solid"});
+ const v=a.value;m.innerHTML=[...v].map((c,i)=>`<span data-i="${i}">${esc(c)}</span>`).join("")+`<span data-i="${v.length}">\u200b</span>`;document.body.appendChild(m);
+ let best=v.length,bd=1e9;for(const sp of m.children){const b=sp.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom)continue;const d=Math.abs(e.clientX-b.left);if(d<bd){bd=d;best=+sp.dataset.i}}
+ if(bd===1e9){let ly=-1;for(const sp of m.children){const b=sp.getBoundingClientRect();if(b.bottom<=e.clientY&&b.bottom>=ly){ly=b.bottom;best=+sp.dataset.i+1}}best=Math.min(best,v.length)}
+ m.remove();return best}
+let ndSel=null;
 function noteBar(tb){const w=$("n-d-tb"),a=$("n-d");if(!w||!a)return;
  w.innerHTML=`<p class="small">${T("Drag actions or steps in here, or click an action while the cursor is in the text: it then shows everyone their own key.")}</p><div class="toolbar ntb">${tb}</div>`;
  w.querySelectorAll(".tool[data-act]").forEach(t=>{
-  t.onmousedown=e=>e.preventDefault();
-  t.onclick=()=>{const tok="{"+t.dataset.act+"}",f=document.activeElement===a,s=f?a.selectionStart:a.value.length,e=f?a.selectionEnd:a.value.length;a.focus();a.setRangeText(tok,s,e,"end");a.dispatchEvent(new Event("input",{bubbles:true}))};
+  t.onpointerdown=()=>{ndSel=document.activeElement===a?[a.selectionStart,a.selectionEnd]:null};
+  t.onclick=()=>{const tok="{"+t.dataset.act+"}",[s,e]=ndSel||[a.value.length,a.value.length];ndSel=null;a.focus();a.setRangeText(tok,s,e,"end");a.dispatchEvent(new Event("input",{bubbles:true}))};
   t.ondragstart=e=>{e.dataTransfer.setData("text/plain","{"+t.dataset.act+"}");e.dataTransfer.effectAllowed="copy"}});
- if(!a.dataset.nb){a.dataset.nb=1;a.addEventListener("input",ndPrev);a.addEventListener("drop",()=>setTimeout(()=>{dragSrc=null;ndPrev()},0))}
+ if(!a.dataset.nb){a.dataset.nb=1;a.addEventListener("input",ndPrev);a.addEventListener("dragover",e=>{if(e.dataTransfer.types.includes("text/plain")){e.preventDefault();e.dataTransfer.dropEffect="copy"}});
+  a.addEventListener("drop",e=>{const tok=e.dataTransfer.getData("text/plain");dragSrc=null;if(!/^\{[a-z][a-z0-9_:]*\}$/.test(tok))return;e.preventDefault();e.stopPropagation();const i=ndIdx(a,e);a.focus();a.setRangeText(tok,i,i,"end");a.dispatchEvent(new Event("input",{bubbles:true}))})}
  ndPrev()}
