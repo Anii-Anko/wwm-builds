@@ -87,5 +87,16 @@ function rotEditor(el,R,X){const redraw=()=>rotEditor(el,R,X),box=$(el);let rotA
     RA[el]=ri;RK[el]=ki;dragSrc=null;redraw();box.querySelector(`.rotbox[data-r="${ri}"]`)?.dispatchEvent(new Event("input",{bubbles:true}))};
   });
  });
+ if(el==="n-rot")noteBar(tb);
 }
 const drawRots=()=>rotEditor("n-rot",rots);
+// Erklärung zum Build (#n-d): eigene Aktionsleiste, Klick fügt "{aktion}" an der Cursor-Stelle ein, Ziehen in den Text geht auch. Vorschau zeigt die Icons.
+function ndPrev(){const a=$("n-d"),pv=$("n-d-prev");if(!a||!pv)return;pv.innerHTML=hasNtk(a.value)?noteH(a.value,{waffen:[$("n-w1").value,$("n-w2").value],ms:readSlots("ms")}):""}
+function noteBar(tb){const w=$("n-d-tb"),a=$("n-d");if(!w||!a)return;
+ w.innerHTML=`<p class="small">${T("Drag actions or steps in here, or click an action while the cursor is in the text: it then shows everyone their own key.")}</p><div class="toolbar ntb">${tb}</div>`;
+ w.querySelectorAll(".tool[data-act]").forEach(t=>{
+  t.onmousedown=e=>e.preventDefault();
+  t.onclick=()=>{const tok="{"+t.dataset.act+"}",f=document.activeElement===a,s=f?a.selectionStart:a.value.length,e=f?a.selectionEnd:a.value.length;a.focus();a.setRangeText(tok,s,e,"end");a.dispatchEvent(new Event("input",{bubbles:true}))};
+  t.ondragstart=e=>{e.dataTransfer.setData("text/plain","{"+t.dataset.act+"}");e.dataTransfer.effectAllowed="copy"}});
+ if(!a.dataset.nb){a.dataset.nb=1;a.addEventListener("input",ndPrev);a.addEventListener("drop",()=>setTimeout(()=>{dragSrc=null;ndPrev()},0))}
+ ndPrev()}

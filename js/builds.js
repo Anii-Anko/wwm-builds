@@ -176,7 +176,7 @@ function renderDetail(id){
  <h2 class="dsec" id="ds-rot" style="margin-top:32px">${T("Rotations")}</h2>
  <div id="d-rots">${rotsHtml(b)}</div>
  ${vid?`<h2 class="dsec" id="ds-vid" style="margin-top:32px">${T("Video")}</h2><div class="card">${vidBox(vid)}</div>`:""}
- ${b.tipp?`<h2 class="dsec" id="ds-tip" style="margin-top:32px">${T("Explanation")}</h2><div class="card"><p style="white-space:pre-line;margin:0">${esc(b.tipp)}</p></div>`:""}
+ ${b.tipp?`<h2 class="dsec" id="ds-tip" style="margin-top:32px">${T("Explanation")}</h2><div class="card"><p style="white-space:pre-line;margin:0;line-height:1.7">${noteH(b.tipp,b)}</p></div>`:""}
  <div id="d-vg" class="d-vg"></div>`;
  vgBuildBox(b);
  bindTr(document);
