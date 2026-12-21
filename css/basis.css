@@ -51,10 +51,7 @@ nav a:hover{color:var(--ink)}
 .navn{margin-left:6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--hot);color:#fff;font-size:11.5px;font-weight:700;line-height:19px;text-align:center;font-variant-numeric:tabular-nums;box-sizing:border-box}.navn.hide{display:none}
 /* Build-Kacheln (Liste): Kopf = Path + Neu/Geändert, Titel, Waffen, Fußzeile Meta | Tags */
 a.card.bc{display:flex;flex-direction:column;padding:18px 20px 16px}
-:root[data-style=ink] .bc .path,.bc .path{letter-spacing:.02em;text-transform:none;font-size:13px}
 .bc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px}
-.bc-hd .path{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bc .pb{padding:1px 7px 1px 5px;margin-right:7px}.bc .pb .ico{width:14px;height:14px}
 .bc .gs{position:static;flex:none;padding:1px 8px 1px 6px;font-size:11px;line-height:16px}.bc .gs i{width:7px;height:7px}
 .bc-r{display:flex;align-items:center;gap:6px;flex:none;margin:-4px -8px -4px 0}
 .fav{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;cursor:pointer;color:var(--mute2);transition:color .15s,background .15s}
