@@ -26,7 +26,7 @@ const msFromS=s=>{const m=(s||[]).map(String).find(x=>x.startsWith(MSMK));const 
 const msToMk=ms=>{const a=(ms||[]).slice(0,8).map(x=>String(x||"").replace(/\|/g,""));while(a.length&&!a[a.length-1])a.pop();return a.length?[MSMK+a.join("|")]:[]};
 function secs(s){const S=[];let c=null;for(const x of s||[]){const v=String(x);if(isMeta(v))continue;if(isMk(v)){let r=v.slice(1);const so=r.charAt(0)==="!";if(so)r=r.slice(1);const l=r.charAt(0)==="@";if(l)r=r.slice(1);const nl=r.indexOf("\n");c={n:nl<0?r:r.slice(0,nl),t:nl<0?"":r.slice(nl+1),loop:l,solo:so,s:[]};S.push(c)}else{if(!c){c={n:"",loop:false,solo:false,s:[]};S.push(c)}c.s.push(v)}}if(!S.length)S.push({n:"",loop:false,solo:false,s:[]});return S}
 const multi=S=>S.length>1||!!S[0].n||S[0].loop||!!S[0].solo||!!S[0].t;
-const SECT_MAX=600;const secT=k=>String(k.t||"").replace(/\r/g,"").trim().slice(0,SECT_MAX);
+const SECT_MAX=3000;const secT=k=>String(k.t||"").replace(/\r/g,"").trim().slice(0,SECT_MAX);
 const ser=S=>multi(S)?S.flatMap(k=>["#"+(k.solo?"!":"")+(k.loop?"@":"")+String(k.n||"").replace(/^[@!]+/,"").replace(/[\r\n]+/g," ").slice(0,40)+(secT(k)?"\n"+secT(k):""),...k.s]):S[0].s.slice();
 const onlySteps=s=>(s||[]).map(String).filter(x=>!isMk(x)&&!isMeta(x));
 const cleanRot=s=>{const S=secs(s).filter(k=>k.s.length);return S.length?ser(S):[]};
