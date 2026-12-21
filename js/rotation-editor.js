@@ -106,7 +106,7 @@ function ndIdx(a,e){const cp=document.caretPositionFromPoint&&document.caretPosi
  m.remove();return best}
 let ndSel=null;
 function noteBar(tb){const w=$("n-d-tb"),a=$("n-d");if(!w||!a)return;
- w.innerHTML=`<p class="small">${T("Drag actions or steps in here, or click an action while the cursor is in the text: it then shows everyone their own key.")}</p><div class="toolbar ntb">${tb}</div>`;
+ w.innerHTML=`<p class="small">${T("Drag actions or steps in here, or click an action while the cursor is in the text: it then shows everyone their own key.")}</p><div class="toolbar ntb">${tb}</div><div class="nd-emo">${EMO_BTN("n-d")}<span class="small">${T("Insert emoji")}</span></div>`;
  w.querySelectorAll(".tool[data-act]").forEach(t=>{
   t.onpointerdown=()=>{ndSel=document.activeElement===a?[a.selectionStart,a.selectionEnd]:null};
   t.onclick=()=>{const tok="{"+t.dataset.act+"}",[s,e]=ndSel||[a.value.length,a.value.length];ndSel=null;a.focus();a.setRangeText(tok,s,e,"end");a.dispatchEvent(new Event("input",{bubbles:true}))};
