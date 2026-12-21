@@ -128,7 +128,7 @@ function renderForm(){
  $("n-gate").classList.toggle("hide",ok);
  if(!ok)return;
  const b=editId&&builds.find(x=>x.id===editId)||null;
- if(editId&&!canEdit(b)){$("nf").classList.add("hide");$("n-gate").classList.remove("hide");$("n-gate").innerHTML=`<h3>${T("This is not your build")}</h3><p class="meta">${T("Only the creator and admins can edit it.")}</p><p><a class="btn" href="#build-${esc(editId)}">${T("Back to the build")}</a></p>`;editId=null;formFor=undefined;return}
+ if(editId&&!canEdit(b)){$("nf").classList.add("hide");$("n-gate").classList.remove("hide");$("n-gate").innerHTML=`<h3>${T("This is not your build")}</h3><p class="meta">${T("Only the creator can edit it.")}</p><p><a class="btn" href="#build-${esc(editId)}">${T("Back to the build")}</a></p>`;editId=null;formFor=undefined;return}
  $("n-h").textContent=b?T("Edit build"):T("Add build");
  $("n-x").classList.toggle("hide",!b);
  $("n-msg").textContent="";

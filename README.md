@@ -15,7 +15,7 @@ Unter **Builds** findest du alle Builds der Gilde als Karten. Oben filterst du n
 - **Favoriten**: Mit dem Stern merken, dann im Reiter *Favoriten* finden.
 - **Neu / Geändert**: Der rote Punkt markiert Builds seit deinem letzten Besuch, die Zahl am Menüpunkt zählt sie. *Alle als gelesen markieren* setzt sie zurück.
 - **Eintragen**: *+ Build eintragen*. Fast alles sind Auswahlfelder, kurze Hinweise stehen direkt im Formular.
-- **Ändern und Löschen**: Nur der Ersteller und Admins. Beim Löschen erscheint eine Rückfrage, erst der zweite Klick löscht endgültig.
+- **Ändern und Löschen**: Nur der Ersteller. Beim Löschen erscheint eine Rückfrage, erst der zweite Klick löscht endgültig.
 
 ### Build ansehen
 Oben schaltest du zwischen **Details** und **Cheatsheet** um, die Leiste daneben springt zu den Abschnitten (Martial Art, Gear-Sets, Inner Ways, Mystic Skills, Stats, Rotationen, Erklärung).
