@@ -1,6 +1,6 @@
 // tasten.js: Martial Paths, Aktionen, Standardbelegung, Tastatur- und Controller-Profile
 const PATHS=["Bellstrike - Bolt","Silkbind - Wings","Bellstrike - Splendor","Bellstrike - Umbra","Bamboocut - Wind","Bamboocut - Dust","Bamboocut - Kite","Bamboocut - Draught","Silkbind - Jade","Silkbind - Deluge","Stonesplit - Might","Stonesplit - Strength"];
-const TAGS=["PvE","PvP","DPS","Heal","Tank","Support","Group build","Solo build"];
+const TAGS=["PvE","PvP","DPS","Heal","Tank","Support","Group","Solo"];
 // Mystic Skill 5–8: Standard Alt+1 bis Alt+4 ist nicht sicher belegt (bitte im Spiel prüfen)
 // [id, Name im Spiel, Standard Tastatur, Standard Maus] (Standardbelegung PC laut game8, keyboardista, ofzenandcomputing)
 const ACTS=[
