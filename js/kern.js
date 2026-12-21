@@ -96,9 +96,9 @@ function keyChip(x,cls="",sub="",rp=""){const {a,h,c,e}=step(x);const s=slots(a)
  return `<span class="key ${cls}${sub&&sub.sk?" hsk":""}"${AH[a]?` title="${esc(ANm(a)+ahT(a))}"`:""}><span class="kg">${sub&&sub.sk||""}${body}</span><small>${c?`<span class="cdm">${cdSvg}</span>`:""}${esc(stepNm(x))}</small>${e?empB():""}${sub&&(sub.t||typeof sub==="string")?`<em class="ctx">${sub.i||""}<span>${esc(sub.t??sub)}</span></em>`:""}${rp?`<span class="rptn" title="${esc(T("Repeated {0} times",rp.split(/[×/]/).pop()))}">${esc(rp)}</span>`:""}</span>`}
 
 // ===== Emoji-Auswahl für Kommentarfelder =====
-// EMO_BTN in eine Formular-.row setzen: Klick öffnet die Auswahl, ein Emoji wird an der Cursorstelle ins Textfeld des Formulars eingefügt.
+// EMO_BTN in eine Formular-.row setzen (oder EMO_BTN("id") für ein bestimmtes Textfeld): Klick öffnet die Auswahl, ein Emoji wird an der Cursorstelle ins Textfeld des Formulars eingefügt.
 const EMOJIS="😀 😂 🤣 😅 😊 😍 😘 😎 🤔 😮 😢 😭 😡 🥳 😴 🙈 👍 👎 👏 🙏 💪 👀 🤝 ✌️ 🔥 ✨ 💯 ❤️ 💔 🎉 ⚔️ 🗡️ 🏹 🛡️ 🐉 🌙 🌸 🍵 🏯 🏆 ⭐ 💀 💤 ✅ ❌ ❓ ❗ 🤷".split(" ");
-const EMO_BTN=()=>`<span class="emo-w"><button type="button" class="ib emo-b" aria-haspopup="true" aria-expanded="false" title="${esc(T("Insert emoji"))}" aria-label="${esc(T("Insert emoji"))}">🙂</button></span>`;
+const EMO_BTN=ta=>`<span class="emo-w"><button type="button" class="ib emo-b"${ta?` data-ta="${ta}"`:""} aria-haspopup="true" aria-expanded="false" title="${esc(T("Insert emoji"))}" aria-label="${esc(T("Insert emoji"))}">🙂</button></span>`;
 // Fest am Fenster ausrichten (nicht vom Scrollbereich abgeschnitten), immer ganz sichtbar; o = Versatz, falls ein Vorfahr (z. B. backdrop-filter) der Bezugsrahmen ist
 function emoPlace(p,b){p.style.left=p.style.top="0px";const o=p.getBoundingClientRect(),r=b.getBoundingClientRect(),w=o.width,h=o.height,m=8;
  let x=Math.min(r.left,innerWidth-w-m),y=r.bottom+6;if(y+h>innerHeight-m)y=r.top-6-h;x=Math.max(m,x);y=Math.max(m,Math.min(y,innerHeight-h-m));
@@ -106,7 +106,7 @@ function emoPlace(p,b){p.style.left=p.style.top="0px";const o=p.getBoundingClien
 function emoClose(){document.querySelectorAll(".emo-p").forEach(p=>{p.previousElementSibling?.setAttribute("aria-expanded","false");p.remove()})}
 document.addEventListener("click",e=>{
  const b=e.target.closest(".emo-b"),pk=e.target.closest(".emo-p button");
- if(pk){const ta=pk.closest("form")?.querySelector("textarea");if(ta){const u=ta.dataset.cur!=null,s=u?ta.selectionStart:ta.value.length,en=u?ta.selectionEnd:s,v=pk.textContent;
+ if(pk){const bt=pk.closest(".emo-p").previousElementSibling,ta=(bt&&bt.dataset.ta&&$(bt.dataset.ta))||pk.closest("form")?.querySelector("textarea");if(ta){const u=ta.dataset.cur!=null,s=u?ta.selectionStart:ta.value.length,en=u?ta.selectionEnd:s,v=pk.textContent;
   if(ta.maxLength>0&&ta.value.length-(en-s)+v.length>ta.maxLength)return;
   ta.setRangeText(v,s,en,"end");ta.dispatchEvent(new Event("input",{bubbles:true}));ta.focus({preventScroll:true})}return}
  if(b){const open=b.nextElementSibling?.classList.contains("emo-p");emoClose();if(open)return;
@@ -115,5 +115,5 @@ document.addEventListener("click",e=>{
   emoPlace(p,b);p.querySelector("button").focus({preventScroll:true});return}
  if(!e.target.closest(".emo-p"))emoClose()});
 const emoRe=()=>{const p=document.querySelector(".emo-p");if(p)emoPlace(p,p.previousElementSibling)};addEventListener("resize",emoRe);document.addEventListener("scroll",emoRe,true);
-document.addEventListener("focusin",e=>{if(e.target.matches?.(".vg-kf textarea"))e.target.dataset.cur=1});
+document.addEventListener("focusin",e=>{if(e.target.matches?.(".vg-kf textarea,#n-d"))e.target.dataset.cur=1});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const p=document.querySelector(".emo-p");if(!p)return;e.stopPropagation();const b=p.previousElementSibling;emoClose();b?.focus()},true);
