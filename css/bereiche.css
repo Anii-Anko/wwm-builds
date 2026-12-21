@@ -409,3 +409,12 @@ button.rd-s.rd-open{width:100%;justify-content:space-between;cursor:pointer;font
 .rd-gsz .seg button.on{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-weight:600}
 .rd-team .rd-s{flex-wrap:nowrap}.rd-team .rd-sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd-gen .rd-n input[data-gn]{width:84px}
+/* Raids: Rollen-Symbole im Wuxia-Stil, Nah-/Fernkampf */
+.rd-ico{width:1.2em;height:1.2em;vertical-align:-.25em;fill:none;stroke:var(--rc,currentColor);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rd-rg{display:inline-block;font-size:11px;line-height:1.5;padding:0 7px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.rd-rg-ranged{border-style:dashed}
+.rd-rr{grid-template-columns:110px 150px minmax(0,1fr) auto auto auto}
+.rd-cnt1>span:first-child .rd-ico{width:26px;height:26px}
+@media(max-width:600px){.rd-rr{grid-template-columns:minmax(0,1fr) auto auto auto}.rd-rr .rd-rg,.rd-rr>span:empty{grid-row:2;grid-column:2}.rd-rr .rd-mk{grid-row:2;grid-column:3}.rd-rr .rd-x{grid-row:2;grid-column:4}}
+@media(max-width:600px){.rd-rr select[data-f=r]{grid-row:2;grid-column:1}.rd-rr select[data-f=p]{grid-row:3;grid-column:1/-1}
+ .rd-tbl thead{display:none}.rd-tbl tr{display:block;padding:8px 12px;border-bottom:1px solid var(--line)}.rd-tbl tr:last-child{border-bottom:0}.rd-tbl td{display:block;padding:3px 0;border:0}.rd-tbl tr.me{background:color-mix(in srgb,var(--acc) 8%,transparent)}.rd-tbl tr.me td{background:none}.rd-tbl .rd-chip{white-space:normal.rd-tbl td:last-child:has(>.small:only-child){display:none}}}

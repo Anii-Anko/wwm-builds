@@ -11,7 +11,15 @@ const rdOn=()=>!!isAdmin||rdPlaner;
 let rdAsk=null,rdReady=false;
 function rdInit(){if(rdAsk||!sb||!user||!member)return rdAsk;rdAsk=sb.rpc("ist_raid_planer").then(({data})=>{rdPlaner=!!data;rdReady=true});return rdAsk}
 const rdNwHide=x=>x.art==="raid"||x.art==="guide"||(x.art==="kommentar"&&String(x.ref||"")[0]==="g");
-const RD_ROLES=[["tank","Tank","🛡️"],["heal","Heal","💚"],["support","Support","✨"],["dps","DPS","⚔️"]];
+// Rollen-Symbole im Wuxia-Stil (Linien, currentColor): Schild mit Taiji, Fächer (Heal), Banner (Support), Jian-Schwert (DPS)
+const RD_SVG=d=>`<svg class="rd-ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const RD_ROLES=[["tank","Tank",RD_SVG('<path d="M12 2.8l7.5 3v5.4c0 5-3.2 8.3-7.5 10-4.3-1.7-7.5-5-7.5-10V5.8z"/><circle cx="12" cy="11.6" r="4"/><path d="M12 7.6a2 2 0 0 1 0 4a2 2 0 0 0 0 4"/>')],
+ ["heal","Heal",RD_SVG('<path d="M12 20L3.5 10.5A12.75 12.75 0 0 1 20.5 10.5Z"/><path d="M12 20L7.2 8.1M12 20V7.3M12 20l4.8-11.9"/><path d="M8.6 16.2a5 5 0 0 1 6.8 0"/><circle cx="12" cy="20" r=".9"/>')],
+ ["support","Support",RD_SVG('<path d="M6 2.5v19"/><path d="M6 4.5h12l-3 3.75 3 3.75H6"/><path d="M6 2.5l-1-1.2M6 2.5l1-1.2"/><path d="M9.5 6.5v3.5M12 6.5v3.5"/>')],
+ ["dps","DPS",RD_SVG('<path d="M20.5 3.5l-1 3.6-8.6 8.6-2.6-2.6 8.6-8.6z"/><path d="M6.6 11.9l5.5 5.5"/><path d="M9.3 14.7L5.4 18.6"/><circle cx="4.6" cy="19.4" r="1.1"/><path d="M4 20.4c-.4 1.4-1.3 2-2.3 2.1"/>')]];
+// Nah- oder Fernkampf je Martial Path (aus PROLE in builds.js)
+const rdRange=p=>{const x=(typeof PROLE!=="undefined"&&PROLE[p])||"";return /Ranged/.test(x)?"ranged":/Melee/.test(x)?"melee":""};
+const rdRangeH=p=>{const r=rdRange(p);return r?`<span class="rd-rg rd-rg-${r}" title="${esc(T(r==="ranged"?"Ranged":"Melee"))}">${T(r==="ranged"?"Ranged":"Melee")}</span>`:""};
 // Standard-Aufstellung je Teamgröße (im Vorschlag änderbar)
 const RD_COMP={10:{tank:1,heal:2,support:1,dps:6},5:{tank:1,heal:1,support:0,dps:3}};
 const RD_PRIO=["tank","heal","support"];
@@ -54,8 +62,8 @@ function rdDraw(){rdTabs();rdForm=false;const s=rdSub,B=$("rd-body"),top=$("rd-t
  if(s==="teams"){rdTeamsView();return}
  rdRoster()}
 // ===== Rollen aller Mitglieder =====
-const rdPathH=p=>p?`<span class="rd-pp">${esc(GT(p))}</span>`:"";
-const rdChip=(x,main)=>`<span class="rd-chip rd-${x.r}${main?" main":""}"><span aria-hidden="true">${rdRI(x.r)}</span>${esc(rdRN(x.r))}${x.p?` <span class="rd-pp">${esc(GT(x.p))}</span>`:""}</span>`;
+const rdPathH=p=>p?`<span class="rd-pp">${esc(GT(p))}</span>${rdRangeH(p)}`:"";
+const rdChip=(x,main)=>`<span class="rd-chip rd-${x.r}${main?" main":""}"><span aria-hidden="true">${rdRI(x.r)}</span>${esc(rdRN(x.r))}${x.p?` <span class="rd-pp">${esc(GT(x.p))}</span>${rdRangeH(x.p)}`:""}</span>`;
 function rdRoster(){$("rd-body").innerHTML=`<p class="meta rd-intro">${T("No weekly sign-up: enter once what you mainly play and what else you can play. The raid planners build the teams from this.")}</p>
 <section class="card rd-mine"><h2>${T("My raid roles")}</h2><div id="rd-roles-p"></div></section><div id="rd-all"></div>`;
  rdRolesDraw("rd-roles-p");rdRosterTbl()}
@@ -98,7 +106,7 @@ function rdCandOpts(r,cur){const ids=[...rdRollen.keys()].filter(id=>rdRollen.ge
  return ids.map(id=>`<option value="${esc(id)}"${id===cur?" selected":""}>${esc(rdName(id))}${rdRollen.get(id)?.[0]?.r===r?" ★":""}</option>`).join("")}
 function rdTeamCard(name,pl,o){o=o||{};const hum=pl.filter(s=>s.u).length,ord=r=>RD_ROLES.findIndex(x=>x[0]===r);
  const list=pl.map((s,i)=>[s,i]).sort((a,b)=>ord(a[0].r)-ord(b[0].r)||a[1]-b[1]);
- return `<article class="card rd-team${pl.some(s=>s.u===user.id)?" mine":""}"${o.id?` data-team="${o.id}"`:""}><div class="rd-th"><h3>${esc(name)}</h3><span class="small">${T("{0} players · {1} AI",hum,pl.length-hum)}</span>
+ return `<article class="card rd-team${pl.some(s=>s.u===user.id)?" mine":""}"${o.id?` data-team="${o.id}"`:""}><div class="rd-th"><h3>${esc(name)}</h3><span class="small">${T("{0} players · {1} AI",hum,pl.length-hum)}${(()=>{const m=pl.filter(x=>x.u&&rdRange(x.p)==="melee").length,r=pl.filter(x=>x.u&&rdRange(x.p)==="ranged").length;return m||r?" · "+T("{0} melee · {1} ranged",m,r):""})()}</span>
 ${o.id&&rdPlaner?`<button type="button" class="rd-x" data-tdel="${o.id}" title="${esc(T("Delete team"))}" aria-label="${esc(T("Delete team"))}">×</button>`:""}</div>
 <div class="rd-sl">${list.map(([s,i])=>rdSlotH(s,o.edit?o.edit+"|"+i:"")).join("")}</div></article>`}
 function rdTeamsView(){const B=$("rd-body"),sizes=[10,5];
@@ -220,7 +228,7 @@ async function rdSaveGuide(f){const id=+f.dataset.id||null,boss=$("rd-gb").value
 const rdEin=x=>{const e=Array.isArray(x.eintraege)&&x.eintraege.length?x.eintraege:(x.rollen||[]).map(r=>({r,p:""}));return e.filter(y=>y&&RD_ROLES.some(([k])=>k===y.r)).map(y=>({r:y.r,p:String(y.p||"")}))};
 let rdMy=null;
 function rdRolesDraw(id){const box=$(id||"rd-roles");if(!box||!user)return;
- const row=(x,i)=>`<div class="rd-rr rd-${x.r}${i?"":" main"}"><span class="rd-rk">${i?T("Alternative"):"★ "+T("Main")}</span><select data-ri="${i}" data-f="r" aria-label="${esc(T("Role"))}">${RD_ROLES.map(([k,l,ic])=>`<option value="${k}"${k===x.r?" selected":""}>${ic} ${esc(T(l))}</option>`).join("")}</select><select data-ri="${i}" data-f="p" aria-label="${esc(T("Martial Path"))}"><option value="">${T("Choose path …")}</option>${PATHS.map(p=>opt(p,p,p===x.p)).join("")}</select>${i?`<button type="button" class="btn sm rd-mk" data-rmain="${i}" title="${esc(T("Make this my main role"))}">★</button>`:"<span></span>"}<button type="button" class="rd-x" data-rx="${i}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))}">×</button></div>`;
+ const row=(x,i)=>`<div class="rd-rr rd-${x.r}${i?"":" main"}"><span class="rd-rk">${rdRI(x.r)} ${i?T("Alternative"):"★ "+T("Main")}</span><select data-ri="${i}" data-f="r" aria-label="${esc(T("Role"))}">${RD_ROLES.map(([k,l,ic])=>`<option value="${k}"${k===x.r?" selected":""}>${esc(T(l))}</option>`).join("")}</select><select data-ri="${i}" data-f="p" aria-label="${esc(T("Martial Path"))}"><option value="">${T("Choose path …")}</option>${PATHS.map(p=>opt(p,p,p===x.p)).join("")}</select>${rdRangeH(x.p)||"<span></span>"}${i?`<button type="button" class="btn sm rd-mk" data-rmain="${i}" title="${esc(T("Make this my main role"))}">★</button>`:"<span></span>"}<button type="button" class="rd-x" data-rx="${i}" title="${esc(T("Remove"))}" aria-label="${esc(T("Remove"))}">×</button></div>`;
  const draw=()=>{if(!rdMy)rdMy=(rdRollen.get(user.id)||[]).map(x=>({...x}));
   box.innerHTML=`${rdMy.length?`<div class="rd-rl">${rdMy.map(row).join("")}</div>`:`<p class="small">${T("No roles yet. Start with the role you mainly play.")}</p>`}
 <button type="button" class="btn sm" data-radd${rdMy.length>=12?" disabled":""}>${rdMy.length?T("+ Add alternative"):T("+ Add main role")}</button><p class="small set-hint" data-rm aria-live="polite"></p>`};
@@ -234,7 +242,7 @@ function rdRolesDraw(id){const box=$(id||"rd-roles");if(!box||!user)return;
   if(e.length)rdRollen.set(user.id,e.map(x=>({...x})));else rdRollen.delete(user.id);msg(T("Saved."));rdRosterTbl()};
  box._rd={draw,save,msg};
  if(!box.dataset.ok){box.dataset.ok=1;
-  box.addEventListener("change",e=>{const t=e.target;if(!t.matches("[data-ri]"))return;e.stopPropagation();rdMy[+t.dataset.ri][t.dataset.f]=t.value;if(t.dataset.f==="r")t.closest(".rd-rr").className="rd-rr rd-"+t.value+(+t.dataset.ri?"":" main");box._rd.save()});
+  box.addEventListener("change",e=>{const t=e.target;if(!t.matches("[data-ri]"))return;e.stopPropagation();rdMy[+t.dataset.ri][t.dataset.f]=t.value;box._rd.draw();box.querySelector(`[data-ri="${t.dataset.ri}"][data-f="${t.dataset.f}"]`)?.focus();box._rd.save()});
   box.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;e.stopPropagation();const R=box._rd;
    if(t.dataset.radd!=null){const used=new Set(rdMy.map(x=>x.r));rdMy.push({r:(RD_ROLES.find(([k])=>!used.has(k))||RD_ROLES[3])[0],p:""});R.draw();box.querySelector(`[data-ri="${rdMy.length-1}"][data-f="p"]`)?.focus();R.save();return}
    if(t.dataset.rmain!=null){const [x]=rdMy.splice(+t.dataset.rmain,1);rdMy.unshift(x);R.draw();R.save();return}
