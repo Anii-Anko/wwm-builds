@@ -108,7 +108,7 @@ const d=document.documentElement;d.dataset.style=st;if(st!=="ink"){const l=docum
 <div class="dbar fbar"><div class="dnav" id="fnav" role="navigation" aria-label="Jump to section"><button type="button" data-ds="gd">Basics</button><button type="button" data-ds="ma">Martial Art</button><button type="button" data-ds="iw">Inner Ways</button><button type="button" data-ds="ms">Mystic Skills</button><button type="button" data-ds="gs">Gear-Sets</button><button type="button" data-ds="st">Stats</button><button type="button" data-ds="kb">Key bindings</button><button type="button" data-ds="rot">Rotations</button><button type="button" data-ds="tip">Explanation</button></div><div id="fsave"><span id="fsave-msg" role="status" aria-live="polite"></span><button type="button" id="fsave-d" class="hide" title="Save draft: only visible to you" aria-label="Save draft"><span>Save draft</span></button><button type="button" class="pri" id="fsave-b" title="Save build (Ctrl+S)" aria-label="Save build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3"/><rect x="8" y="13" width="8" height="6" rx="1"/></svg><span>Save build</span></button></div></div>
 <div class="card fs dsec" id="fs-gd"><h3>Basics</h3>
 <div class="two">
-<div><label for="n-t">Title</label><input id="n-t" required maxlength="100" placeholder="e.g. DPS - Group build"></div>
+<div><label for="n-t">Title</label><input id="n-t" readonly tabindex="-1" maxlength="100" placeholder="Created from the use case, e.g. DPS - Group build" title="Created automatically from the use case"></div>
 <div><label for="n-a">Author</label><input id="n-a" readonly tabindex="-1" title="Automatically set to your Discord name"></div>
 </div>
 <div class="two">
