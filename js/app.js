@@ -108,7 +108,7 @@ function iselOpen(s,b,q){iselClose(false);const id="isel"+(++iselN);
   const mh=Math.min(380,Math.max(160,up?above:below));p.style.maxHeight=mh+"px";if(up){p.style.top="";p.style.bottom=(vh-r.top+4)+"px"}else{p.style.bottom="";p.style.top=(r.bottom+4)+"px"}};
  const setAct=i=>{items[act]?.classList.remove("act");act=i;const el=items[i];if(el){el.classList.add("act");inp.setAttribute("aria-activedescendant",el.id);el.scrollIntoView({block:"nearest"})}else inp.removeAttribute("aria-activedescendant")};
  const render=()=>{const f=inp.value.trim().toLowerCase();let h="",n=0;
-  const row=o=>{if(f&&!o.textContent.toLowerCase().includes(f))return "";const v=o.value;return `<div class="isel-o${v?"":" ph"}" role="option" id="${id}-${n++}" data-v="${esc(v)}" aria-selected="${o.selected&&!!v}"><span class="isi">${iselIco(s,v)}</span><span>${esc(o.textContent)}</span></div>`};
+  const row=o=>{if(f&&!(o.textContent+" "+o.value).toLowerCase().includes(f))return "";const v=o.value;return `<div class="isel-o${v?"":" ph"}" role="option" id="${id}-${n++}" data-v="${esc(v)}" aria-selected="${o.selected&&!!v}"><span class="isi">${iselIco(s,v)}</span><span>${esc(o.textContent)}</span></div>`};
   for(const c of s.children){if(c.tagName==="OPTGROUP"){const r=[...c.children].map(row).join("");if(r)h+=`<div role="group" aria-label="${esc(c.label)}"><div class="isel-g" aria-hidden="true">${esc(c.label)}</div>${r}</div>`}else if(c.tagName==="OPTION"&&!(f&&!c.value))h+=row(c)}
   L.innerHTML=h||`<div class="isel-none">${T("Nothing found.")}</div>`;p.classList.toggle("noi",!L.querySelector(".isi:not(:empty)"));items=[...L.querySelectorAll(".isel-o")];act=-1;
   const cur=f?0:Math.max(0,items.findIndex(x=>x.dataset.v===s.value));setAct(items.length?cur:-1)};

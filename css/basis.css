@@ -389,3 +389,4 @@ a.brand{color:inherit;text-decoration:none;cursor:pointer;border-radius:8px}a.br
 .vbar-n{display:flex;gap:6px;align-items:center;margin-top:6px;max-width:360px}
 .vbar-n .v-name{flex:1;min-width:0}
 .vsw button.on,.vbar-s button.on{background:var(--grad);color:var(--onacc);font-weight:600}
+.gt-en{cursor:help}
