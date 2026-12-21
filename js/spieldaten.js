@@ -142,7 +142,8 @@ const normAusr=a=>{const by={};for(const t of Array.isArray(a)?a:[]){if(!t||!GSL
 // Affix-Varianten (z. B. Min / Max): daten.varianten=[{name,affixe,ausr}] ab 2 Varianten; Variante 1 steht zusätzlich in stats.affixe und ausr (älteres Format)
 const VARMAX=6;
 const normVar=(d,st,au)=>{const v=(Array.isArray(d.varianten)?d.varianten:[]).filter(x=>x&&typeof x==="object").slice(0,VARMAX).map(x=>({name:String(x.name||"").trim().slice(0,30),affixe:normAffixe(x.affixe),ausr:normAusr(x.ausr)}));return v.length>1?v:[{name:"",affixe:st.affixe,ausr:au}]};
-const varAff=v=>{const g=ausrAffixe(v.ausr);return g.length?g:(v.affixe||[])};
+// Affixe: die selbst gewählte Liste zählt; nur wenn sie leer ist, aus der Beispiel-Ausrüstung zählen
+const varAff=v=>(v.affixe||[]).length?v.affixe:ausrAffixe(v.ausr);
 const varNm=(v,i)=>v.name||T("Variant {0}",i+1);
 const varSw=vs=>`<div class="seg vsw" role="tablist" aria-label="${esc(T("Affix variants"))}">${vs.map((v,i)=>`<button type="button" role="tab" data-vi="${i}"${i?"":' class="on"'} aria-selected="${!i}">${esc(varNm(v,i))}</button>`).join("")}</div>`;
 // Umschalten in der Build-Ansicht: Affixe und Ausrüstung wechseln gemeinsam

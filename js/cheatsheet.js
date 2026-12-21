@@ -15,7 +15,7 @@ function csHtml(b){
  const sCol=(sd,att,ic)=>{const l=b.sets.filter(x=>x&&x.name&&(SETCAT[x.name]==="Armor"?"a":"w")===sd);return l.length||att?`<div class="cs-sc"><div>${l.map(setR).join("")}</div>${att?`<div class="cs-att"><span class="meta">Attunement</span><span>${ic}${esc(GT(att))}</span></div>`:""}</div>`:""};
  const sets=sCol("w",b.roll.waffe,GICO.wa)+sCol("a",b.roll.ruestung,GICO.ruestung);
  const bp=st.werte.map(t=>`<span class="cs-bp"><span>${esc(GT(t.n))}</span>${zielTxt(t)}</span>`).join("");
- const ga=ausrAffixe(b.ausr),af=ga.length?ga:(st.affixe||[]);
+ const af=(st.affixe||[]).length?st.affixe:ausrAffixe(b.ausr);
  const afMx=Math.max(1,...af.map(t=>t.x)),afSm=af.reduce((s,t)=>s+t.x,0);
  const pr=af.length?`<div class="cs-gd"><div class="cs-ah"><span>${T("Affixes")}</span><span class="meta">${T("{0} total",afSm)}</span></div><div class="cs-al">${af.map(t=>`<div class="cs-ai" style="--p:${Math.round(t.x/afMx*100)}%"><b class="cs-an">${t.x}×</b><span class="cs-am">${esc(GT(t.n))}</span></div>`).join("")}</div></div>`:false?`<div class="cs-gd"><span class="meta">${T("Good")}:</span> ${st.liste.map(v=>`<span class="cs-gi">${esc(GT(v))}</span>`).join(", ")}</div>`:"";
  const no=false?`<div class="cs-no"><span class="meta">${T("Avoid")}:</span> ${st.nicht.map(v=>esc(GT(v))).join(", ")}</div>`:"";
