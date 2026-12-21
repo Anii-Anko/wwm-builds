@@ -44,7 +44,7 @@ function route(){setTimeout(gpWatch,0);
  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(v==="detail"||v==="neu"?"builds":v==="rotationen"?"trainer":v)));
  $("set-b")?.classList.toggle("on",v==="einstellungen");
  cap=null;on=false;held=null;goBtn();$("capov").classList.add("hide");
- if(v!=="neu"&&v!=="detail")editId=null;
+ if(v!=="neu"){lockEnd();if(v!=="detail")editId=null}
  if(v!=="neu")bwFor=null;
  if(v!=="videos")vgClose(true);
  if(v==="videos")renderVideos(h.slice(7));

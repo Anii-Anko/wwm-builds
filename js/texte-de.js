@@ -92,3 +92,4 @@ if(LANG==="de"){const GAME_EN={};for(const[e,d]of Object.entries(GAME_DE))GAME_E
  const scan=r=>{if(r.nodeType===3){tip(r);return}if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);while(w.nextNode())tip(w.currentNode)};
  scan(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")tip(m.target);else m.addedNodes.forEach(scan)}}).observe(document.body,{childList:true,subtree:true,characterData:true})}
 Object.assign(I18N_DE,{"This variant is preselected for readers and marked with ★.":"Diese Variante ist beim Lesen vorausgewählt und mit ★ markiert."});
+Object.assign(I18N_DE,{"{0} is editing this build right now. Please try again later.":"{0} bearbeitet diesen Build gerade. Bitte versuch es später nochmal."});
