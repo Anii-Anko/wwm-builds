@@ -34,8 +34,6 @@ async function startLive(){
   .on("postgres_changes",{event:"*",schema:"public",table:"feedback_reaktionen"},()=>lvLater("k",()=>lvFeedback(false)))
   .on("postgres_changes",{event:"*",schema:"public",table:"aktivitaet"},()=>lvLater("n",nwRefresh))
   .on("postgres_changes",{event:"*",schema:"public",table:"news_versteckt"},()=>lvLater("n",nwRefresh))
-  .on("postgres_changes",{event:"*",schema:"public",table:"raids"},()=>lvLater("r",rdLive))
-  .on("postgres_changes",{event:"*",schema:"public",table:"raid_anmeldungen"},()=>lvLater("r",rdLive))
   .on("postgres_changes",{event:"*",schema:"public",table:"raid_guides"},()=>lvLater("r",rdLive))
   .on("postgres_changes",{event:"*",schema:"public",table:"raid_rollen"},()=>lvLater("r",rdLive))
   .on("postgres_changes",{event:"*",schema:"public",table:"raid_teams"},()=>lvLater("r",rdLive))

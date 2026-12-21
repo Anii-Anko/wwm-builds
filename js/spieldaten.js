@@ -117,8 +117,6 @@ const attFam=w=>(W2P[w]||"").split(" - ")[0];
 const attW=w=>ATT_W_FAM.includes(attFam(w))?[attFam(w)+" Penetration"]:[];
 const attA=w=>[w+" Charged Skill DMG Boost",w+" Martial Art Skill DMG Boost",w+" Special Skill DMG Boost",...(ATT_A_EXTRA[w]||[])];
 const ALLW=G.paths.flatMap(p=>p[1]);
-const ROLLW=[...ATT_W_ALL,...ATT_W_FAM.map(f=>f+" Penetration")];
-const ROLLA=[...ALLW.flatMap(attA),...ATT_A_ALL];
 // Gruppen [Label, Werte] für das Dropdown; ohne Waffen: alles
 function attGroups(side,ws){ws=[...new Set(ws.filter(Boolean))];
  if(side==="w"){if(!ws.length)return [[T("General"),ATT_W_ALL],[T("Attribute type"),ATT_W_FAM.map(f=>f+" Penetration")]];
@@ -130,8 +128,6 @@ const opt=(v,t,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(GT(t?
 const weaponOpts=sel=>opt("",T("Choose weapon"),!sel)+G.paths.map(([p,ws])=>`<optgroup label="${esc(GT(p))}">${ws.map(w=>opt(w,w,w===sel)).join("")}</optgroup>`).join("");
 const iwOpts=sel=>opt("",T("Choose Inner Way"),!sel)+`<optgroup label="${esc(GT("Universal"))}">${G.iwAll.map(n=>opt(n,rarOf(n)?.[0]===0?GT(n)+" ★":n,n===sel)).join("")}</optgroup>`+G.paths.map(([p,,iw])=>`<optgroup label="${esc(GT(p))}">${iw.map(n=>opt(n,rarOf(n)?.[0]===0?GT(n)+" ★":n,n===sel)).join("")}</optgroup>`).join("");
 const msOpts=sel=>opt("",T("Choose Mystic Skill"),!sel)+G.mystic.map(n=>opt(n,n,n===sel)).join("");
-const listOpts=(arr,ph,sel)=>opt("",ph,!sel)+arr.map(n=>opt(n,n,n===sel)).join("");
-const actOpts=()=>ACTS.filter(a=>!a[0].startsWith("team_")).concat(ACTS.filter(a=>a[0].startsWith("team_"))).map(([a,n])=>opt(a,n)).join("");
 
 // Ausrüstung je Teil (optional): ausr = [{s:"lw"|…, sub:[{n:"Stat",w:"85.164"}], att:{n:"Attunement",w:"12.8"}}]; Werte als Text. (d.gear ist das alte Set-Format, daher eigener Schlüssel)
 const GSLOTS=[["lw","Left Weapon"],["rw","Right Weapon"],["helmet","Helmet"],["chest","Chestpiece"],["disc","Disc"],["pendant","Pendant"],["greaves","Greaves"],["bracer","Bracer"]];
@@ -155,7 +151,3 @@ const ausrAffixe=a=>{const c=new Map();for(const t of a||[])for(const x of t.sub
 const fromRow=r=>{const d=r.daten||{},st=normStats(d.stats),vr=normVar(d,st,normAusr(d.ausr));st.affixe=vr[0].affixe;return {id:r.id,quelle:r.quelle||"user",quelle_url:d.quelle_url||"",owner:r.owner,titel:r.titel,autor:r.autor,path:r.martial_path,tags:r.tags||[],patch:r.patch||"",link:d.link||"",waffen:d.waffen||["",""],iw:d.iw||[],ms:d.ms||[],sets:(d.sets||(d.gear||[]).filter(Boolean).map(n=>({name:n,teile:4}))).map(x=>({...x,name:setName(x.name)})),stats:st,ausr:vr[0].ausr,var:vr,rot:d.rot||[],roll:d.roll||{},tipp:d.tipp||"",video:typeof d.video==="string"?d.video:"",kb:okBkb(d.kb)?{name:String(d.kb.name||T("Bindings")).slice(0,40),ov:d.kb.ov}:null,geaendert:r.geaendert_am,erstellt:r.erstellt_am,entwurf:!!r.entwurf,fuer:Array.isArray(r.entwurf_fuer)?r.entwurf_fuer:[]}};
 // Empfohlene Tastaturbelegung im Build: daten.kb={name,ov} (ov = nur Abweichungen von der Standardbelegung)
 const okBkb=k=>!!(k&&typeof k==="object"&&k.ov&&typeof k.ov==="object"&&!Array.isArray(k.ov));
-// Build-Ansicht: Ausrüstung je Teil, ausklappbar
-const ausrView=b=>{const vs=b.var&&b.var.length?b.var:[{name:"",ausr:b.ausr||[]}];if(!vs.some(v=>v.ausr.length))return "";const mv=vs.length>1,nm=k=>T((GSLOTS.find(g=>g[0]===k)||[,k])[1]);
- const g=a=>`<div class="ausr-g">${a.map(t=>`<section class="svcol ausr-p"><h4>${esc(nm(t.s))}</h4><table class="sw-t"><tbody>${t.sub.map(x=>`<tr><td>${esc(GT(x.n))}${stBad(x.n,b)}</td><td class="afx">${esc(x.w)}</td></tr>`).join("")}</tbody></table>${t.att?`<p class="meta ausr-at">Attunement</p><table class="sw-t"><tbody><tr><td>${esc(GT(t.att.n))}</td><td class="afx">${esc(t.att.w)}</td></tr></tbody></table>`:""}</section>`).join("")}</div>`;
- return `<details class="card dsec ausr" id="ds-gear" style="grid-column:1/-1"><summary><h3>${T("Equipped gear")}${mv?"":` <span class="svc">${vs[0].ausr.length}</span>`}</h3></summary><p class="small ausr-hint">${T("Example of how the affixes can be spread across the gear pieces.")}</p>${mv?varSw(vs):""}${vs.map((v,i)=>`<div class="vx" data-vx="${i}"${i!==varEmpf(vs)?" hidden":""}>${v.ausr.length?g(v.ausr):`<p class="meta">${T("Nothing entered.")}</p>`}</div>`).join("")}</details>`};

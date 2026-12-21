@@ -26,7 +26,6 @@ const RD_PRIO=["tank","heal","support"];
 const rdRN=r=>T((RD_ROLES.find(x=>x[0]===r)||[,r])[1]);
 const rdRI=r=>(RD_ROLES.find(x=>x[0]===r)||[,,""])[2];
 const rdNorm=s=>String(s||"").trim().toLowerCase();
-const rdGuideFor=boss=>rdGuides.find(g=>rdNorm(g.boss)===rdNorm(boss))||null;
 const rdName=id=>{const m=mpGet(id);return m?m.name:"?"};
 // Für alte News-Einträge „Raid geplant“
 const rdWhen=d=>new Date(d).toLocaleDateString(LOC,{weekday:"long",day:"numeric",month:"long"})+" · "+new Date(d).toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"});
@@ -210,9 +209,8 @@ async function rdKSend(){const ta=$("rd-kt"),t=ta.value.trim(),m=/^guide\/(\d+)$
 function rdGuideForm(id){const g=id?rdGuides.find(x=>x.id===id):null;
  if(!rdPlaner)return `<p class="meta">${T("Only the raid planners can write guides.")}</p>`;
  if(id&&!g)return `<p class="meta">${T("Guide not found.")} <a href="#raids/guides">${T("All guides")}</a></p>`;
- const sugg=[];
  return `<form class="card rd-f" id="rd-gf" data-id="${g?g.id:""}" autocomplete="off"><h2>${g?T("Edit guide"):T("Write guide")}</h2>
-<div><label for="rd-gb">${T("Boss")}</label><input id="rd-gb" maxlength="80" required list="rd-gbl" value="${esc(g?g.boss:"")}" placeholder="${esc(T("Name of the boss"))}"><datalist id="rd-gbl">${sugg.map(b=>`<option value="${esc(b)}">`).join("")}</datalist></div>
+<div><label for="rd-gb">${T("Boss")}</label><input id="rd-gb" maxlength="80" required value="${esc(g?g.boss:"")}" placeholder="${esc(T("Name of the boss"))}"></div>
 <div><label for="rd-gv">${T("Video (optional)")}</label><input id="rd-gv" type="url" inputmode="url" spellcheck="false" maxlength="500" value="${esc(g?g.video:"")}" placeholder="https://youtu.be/…" aria-describedby="rd-gvh"><p class="small" id="rd-gvh" aria-live="polite"></p><div id="rd-gvp"></div></div>
 <div><label for="rd-gt">${T("Explanation")}</label><textarea id="rd-gt" rows="14" maxlength="20000" placeholder="${esc(T("Phases, mechanics, what each role has to do …"))}">${esc(g?g.text:"")}</textarea><p class="small">${T("Formatting: ## Heading, - list, **bold**, *italic*, links as https://… An empty line starts a new paragraph.")}</p></div>
 <div class="row"><button class="pri" type="submit" id="rd-gs">${g?T("Save"):T("Publish guide")}</button><a class="btn" href="${g?"#raids/guide/"+g.id:"#raids/guides"}">${T("Cancel")}</a><span class="small" id="rd-gm" aria-live="polite"></span></div></form>`}

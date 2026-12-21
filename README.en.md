@@ -81,7 +81,7 @@ A click on a tile opens the video large, with the comments on the right. 🙂 in
 - Some webhosts block playback of their files on other sites. Test your video after adding it.
 
 ## Feedback
-Two tabs: **New feedback** to report requests, bugs and wrong data, **Submitted** with all entries (number = open ones). Everyone sees all entries.
+Three tabs: **New feedback** to report requests, bugs and wrong data, **Submitted** with all entries (number = open ones) and **Wanted** with names and icons still missing on the site. Everyone sees all entries.
 
 ![Submitted feedback with likes, status and expanded comments](img/anleitung/en/feedback.webp)
 
