@@ -46,9 +46,7 @@ function drawSpecial(){const l=fStats.special=fStats.special||[],ws=statWs();
  $("n-special").querySelector(".sw-add").onclick=()=>{l.push({n:"",t:""});drawSpecial();const x=[...$("n-special").querySelectorAll(".sw-n")].pop();x&&x.focus()};
 }
 function drawAffixe(){const l=fStats.affixe=fStats.affixe||[],ws=statWs(),sum=l.reduce((s,t)=>s+(+t.x>0?+t.x:0),0);
- // Ist Ausrüstung eingetragen, kommen die Affixe daraus (wie in der Build-Ansicht): nur anzeigen, Änderung über „Ausrüstung“
- const ga=ausrAffixe($("n-ausr").querySelector(".ausr-p")?readAusr():fAusr);
- if(ga.length){$("n-affixe").innerHTML=`<p class="small af-calc">${T("Calculated from “Equipped gear”. To change them, edit the gear pieces there.")}</p><table class="sw-t"><tbody>${ga.map(t=>`<tr><td class="afx">${t.x}×</td><td>${esc(GT(t.n))}</td></tr>`).join("")}</tbody></table><p class="small af-sum">${T("{0} total",ga.reduce((s,t)=>s+t.x,0))}</p>`;return}
+
  $("n-affixe").innerHTML=l.map((t,i)=>`<div class="row sw-row${stRowBad(t.n,ws)}" data-i="${i}">${swGrip(i)}<select class="sw-n" aria-label="Affix ${i+1}">${statOpts(t.n,T("Choose stat"),ws)}</select><span class="sw-dash">×</span><input class="sw-x" type="number" min="1" max="99" step="1" value="${esc(t.x??"")}" aria-label="${esc(T("Count"))} ${i+1}">${swMv(i,l.length)}<button type="button" class="x sw-del" aria-label="${esc(T("Remove entry"))}">×</button></div>`).join("")+`${l.length?`<p class="small af-sum">${T("{0} total",sum)}</p>`:""}<button type="button" class="st-add sw-add">+ Affix</button>`;
  $("n-affixe").querySelectorAll(".sw-row").forEach(r=>{const t=l[+r.dataset.i];
   r.querySelector(".sw-n").onchange=e=>{t.n=e.target.value;drawAffixe()};
@@ -120,7 +118,7 @@ function fillForm(b){
  $("n-iw").innerHTML=[0,1,2,3].map(i=>slotRow("iw",i,b?.iw[i])).join("");
  $("n-ms").innerHTML=[0,1,2,3,4,5,6,7].map(i=>slotRow("ms",i,b?.ms[i])).join("");bindSlots();msSet(1+Math.max(3,...[0,1,2,3,4,5,6,7].filter(i=>b?.ms?.[i]?.name||b?.ms?.[i]?.alt)));
  fSets=b?JSON.parse(JSON.stringify(b.sets)):[{name:"",teile:4,side:"w"},{name:"",teile:4,side:"a"}];drawSets();
- fStats=b?normStats(b.stats):{liste:[],nicht:[],werte:[],special:[],affixe:[]};drawStats();drawWerte();drawSpecial();fVar=b&&b.var?JSON.parse(JSON.stringify(b.var)):[{name:"",affixe:[],ausr:[]}];fVi=0;fStats.affixe=fVar[0].affixe;fAusr=fVar[0].ausr;drawAusr();drawAffixe();drawVar();$("n-werte").closest(".fs").querySelector('.sv-tabs [data-sv="bp"]').click();
+ fStats=b?normStats(b.stats):{liste:[],nicht:[],werte:[],special:[],affixe:[]};drawStats();drawWerte();drawSpecial();fVar=b&&b.var?JSON.parse(JSON.stringify(b.var)):[{name:"",affixe:[],ausr:[]}];fVar.forEach(v=>{if(!(v.affixe||[]).length&&v.ausr.length)v.affixe=ausrAffixe(v.ausr)});fVi=0;fStats.affixe=fVar[0].affixe;fAusr=fVar[0].ausr;drawAusr();drawAffixe();drawVar();$("n-werte").closest(".fs").querySelector('.sv-tabs [data-sv="bp"]').click();
  rots=b?JSON.parse(JSON.stringify(b.rot)):[NEWROT()];drawRots();
 }
 function renderForm(){
@@ -166,5 +164,3 @@ $("nf").addEventListener("submit",async e=>{
  editId=null;formFor=undefined;await loadBuilds();location.hash="build-"+data.id;
 });
 
-// Ausrüstung geändert: Affix-Zählung im Reiter „Affixe“ mitziehen
-$("n-ausr").addEventListener("change",e=>{if(e.target.matches(".au-n"))drawAffixe()});
