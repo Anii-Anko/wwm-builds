@@ -403,5 +403,4 @@ a.card.rd-gt{display:grid;gap:4px;text-decoration:none;color:var(--ink)}.rd-gt b
 .bc-em.two .ico{position:absolute;width:30px;height:30px;left:4px;top:4px}.bc-em.two .ico+.ico{left:auto;top:auto;right:4px;bottom:4px}
 .bc .bc-hd{align-items:flex-start}.bc .bc-hd h3{min-width:0;margin:0;line-height:1.12;overflow-wrap:break-word}:root[data-style=ink] .bc .bc-hd h3{font-size:23.5px}
 .bc .bc-w{flex-direction:column;gap:3px;margin-top:7px}.bc .bc-top+.bc-ft{margin-top:auto}.bc .bc-top{margin-bottom:14px}
-.bc-t .bc-z{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:420px){.bc-top{gap:12px}.bc-em{width:56px;height:56px}.bc-em .ico{width:40px;height:40px}.bc-em.two .ico{width:26px;height:26px}:root[data-style=ink] .bc .bc-hd h3{font-size:21px}}
