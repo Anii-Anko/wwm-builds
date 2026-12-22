@@ -93,3 +93,4 @@ if(LANG==="de"){const GAME_EN={};for(const[e,d]of Object.entries(GAME_DE))GAME_E
 Object.assign(I18N_DE,{"This variant is preselected for readers and marked with ★.":"Diese Variante ist beim Lesen vorausgewählt und mit ★ markiert."});
 Object.assign(I18N_DE,{"{0} is editing this build right now. Please try again later.":"{0} bearbeitet diesen Build gerade. Bitte versuch es später nochmal."});
 Object.assign(I18N_DE,{"Add reaction":"Reaktion hinzufügen","Reaction failed: ":"Reaktion fehlgeschlagen: "});
+Object.assign(I18N_DE,{"Last updated: {0}":"Zuletzt aktualisiert: {0}"});
